@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>うんこトーク</title>
+<meta name="claude:search" content="今日のうんこの形と色と気分を選ぶとアメコミ風のうんこキャラが生まれ、AIで会話しながら自分への決めつけを外すアプリ。会話の最後にラベルを流し、キャラは図鑑に登録。3体でレベルアップ、質問バトル、今日の運勢つき。">
+<meta name="description" content="今日のうんこから相棒が生まれる。話して、決めつけを流して、図鑑に集めよう。">
+<meta property="og:title" content="うんこトーク">
+<meta property="og:description" content="今日のうんこから相棒が生まれる。話して、決めつけを流して、図鑑に集めよう。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff8ef;--card:#fff;--ink:#2b1a10;--sub:#7d5f4b;--choc:#8b5a3c;--mint:#22a98f;--pink:#ff6f9f;--line:#f0dfcc;--yel:#ffd84d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.app{max-width:520px;margin:0 auto;padding:12px 16px calc(84px + env(safe-area-inset-bottom));min-height:100dvh;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+header b{font-size:20px;font-weight:800;color:var(--choc)}
+header span{font-size:13px;color:var(--sub);background:#fff;border:2px solid var(--line);border-radius:99px;padding:2px 10px}
+h1{font-size:28px;line-height:1.25;margin:8px 0 4px;text-wrap:balance;font-weight:800}
+h2{font-size:22px;margin:8px 0}
+p.lead{color:var(--sub);margin:0 0 12px}
+.view{display:none;flex:1;flex-direction:column}.view.on{display:flex;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.lbl{font-weight:800;margin:14px 0 8px;font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opt{background:var(--card);border:2.5px solid var(--line);border-radius:16px;padding:8px 4px;text-align:center;cursor:pointer;font:inherit;color:inherit;font-size:13px;min-height:44px}
+.opt[aria-pressed=true]{border-color:var(--ink);background:#fff1e3;box-shadow:3px 3px 0 var(--ink)}
+.opt svg{width:46px;height:38px;display:block;margin:0 auto 2px}
+.sw{width:28px;height:28px;border-radius:50%;margin:0 auto 4px;border:2.5px solid var(--ink)}
+.btn{margin-top:18px;background:var(--ink);color:#fff;border:0;border-radius:99px;padding:15px 20px;font:inherit;font-weight:800;font-size:17px;cursor:pointer;min-height:52px;width:100%;box-shadow:0 5px 0 #0003}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}
+.btn.ghost{background:transparent;color:var(--ink);border:2.5px solid var(--ink);box-shadow:none}
+.btn.pink{background:var(--pink)}.btn.mint{background:var(--mint)}
+.row{display:flex;gap:8px}.row .btn{margin-top:10px}
+/* キャラ画像（スプライト） */
+.chara{aspect-ratio:560/540;background-repeat:no-repeat;display:block;mix-blend-mode:multiply}
+.hero{display:grid;place-items:center;padding:6px 0;position:relative}
+.hero .chara{width:min(62vw,250px)}
+.bob{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}
+.card{background:var(--card);border:2.5px solid var(--ink);border-radius:20px;padding:16px;box-shadow:4px 4px 0 var(--ink)}
+.tag{display:inline-block;background:var(--yel);border:2px solid var(--ink);border-radius:99px;padding:2px 12px;font-weight:800;font-size:14px}
+.stats{display:grid;gap:8px;margin-top:10px}
+.meter span{font-size:13px;color:var(--sub)}.meter b{float:right;font-size:13px}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;border:2px solid var(--ink)}
+.bar i{display:block;height:100%;width:0;background:var(--mint);transition:width 1s}
+input[type=text]{width:100%;font:inherit;padding:12px 14px;border-radius:14px;border:2.5px solid var(--ink);background:#fff;color:inherit;min-height:48px}
+/* 分析 */
+.scan{text-align:center;padding:30px 0}.scan .chara{width:160px;margin:0 auto;animation:shake .5s infinite}
+@keyframes shake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+/* チャット */
+#chat{display:flex;flex-direction:column;gap:10px;flex:1;padding:6px 0 10px}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:92%}
+.msg .chara{width:42px;flex:none}
+.msg .b{background:#fff;border:2px solid var(--ink);border-radius:18px 18px 18px 4px;padding:9px 13px;white-space:pre-wrap}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}.msg.me .b{background:#ffe9a8;border-radius:18px 18px 4px 18px}
+.typing .b{color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:2px solid var(--ink);background:#fff;border-radius:99px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:40px;color:inherit}
+.chip.main{background:var(--pink);color:#fff}
+form.send{display:flex;gap:8px;position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));background:var(--bg);padding:6px 0}
+form.send button{flex:none;width:56px;border-radius:14px;border:0;background:var(--ink);color:#fff;font:inherit;font-weight:800}
+.aiNote{font-size:12px;color:var(--sub);text-align:center}
+/* 流す */
+.toilet{position:relative;width:220px;height:220px;margin:16px auto;border-radius:50%;background:radial-gradient(circle,#bfe9ff 0 55%,#fff 56% 70%,var(--ink) 71% 73%,#fff 74%);display:grid;place-items:center}
+.toilet .chara{width:110px}
+.toilet .word{position:absolute;bottom:22%;font-weight:800;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:0 8px;font-size:14px}
+.toilet.flush .chara,.toilet.flush .word{animation:swirl 1.6s ease-in forwards}
+@keyframes swirl{to{transform:rotate(900deg) scale(0);opacity:0}}
+.big{font-size:24px;font-weight:800;line-height:1.35;margin:8px 0}
+/* 図鑑 */
+.dex{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dexc{background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:8px;text-align:center;position:relative;font-size:12px}
+.dexc .chara{width:100%}
+.dexc.locked .chara{opacity:.12;filter:grayscale(1)}
+.dexc .lv{position:absolute;z-index:2;top:4px;left:6px;background:var(--yel);border:2px solid var(--ink);border-radius:99px;padding:0 6px;font-weight:800;font-size:11px}
+.dexc .cnt{display:flex;justify-content:center;gap:3px;margin-top:2px}
+.dexc .cnt i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink)}.dexc .cnt i.on{background:var(--pink)}
+.crown{position:absolute;z-index:2;top:-6px;right:4px;font-size:20px}
+.log{font-size:13px;color:var(--sub);margin-top:12px}
+/* バトル */
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;text-align:center}
+.vs .chara{width:100%}.vs b{font-size:28px}
+.hp{height:10px;border:2px solid var(--ink);border-radius:99px;overflow:hidden;background:#eee}.hp i{display:block;height:100%;background:var(--pink);transition:width .6s}
+.hit{animation:hit .4s}@keyframes hit{30%{transform:translateX(-8px) rotate(-6deg)}60%{transform:translateX(8px)}}
+/* 下タブ */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2.5px solid var(--ink);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs button{flex:1;max-width:130px;background:none;border:0;font:inherit;font-size:12px;font-weight:700;padding:8px 0 10px;color:var(--sub);cursor:pointer}
+nav.tabs button span{display:block;font-size:22px;line-height:1.2}
+nav.tabs button.on{color:var(--ink)}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:8px 16px;font-weight:700;z-index:9;display:none}
+.fortune{background:#fff6d6;border:2px dashed var(--ink);border-radius:14px;padding:10px 12px;margin-top:12px;font-size:14px}
+.small{font-size:12px;color:var(--sub)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><b>💩 うんこトーク</b><span id="days">はじめまして</span></header>
+
+<!-- 1 記録 -->
+<section class="view on" id="v1">
+  <h1>今日のうんこ、<br>どんな感じだった？</h1>
+  <p class="lead">選ぶだけ。毎日じゃなくてもOK。</p>
+  <div class="lbl">かたち</div><div class="opts" id="shapes"></div>
+  <div class="lbl">いろ</div><div class="opts" id="colors"></div>
+  <div class="lbl">出たときの気分</div><div class="opts" id="moods"></div>
+  <button class="btn" id="go">相棒を生む</button>
+  <button class="btn ghost" id="demo">発表デモ用：図鑑にサンプルを入れる</button>
+</section>
+
+<!-- 2 分析 -->
+<section class="view" id="v2">
+  <div class="scan"><div class="chara" id="eggC"></div><h2 id="scanTxt">ワイヤレス通信中…</h2></div>
+  <div class="card"><div class="stats" id="meters"></div></div>
+</section>
+
+<!-- 3 誕生 -->
+<section class="view" id="v3">
+  <p class="lead" style="margin:0">きょうの相棒が生まれた！</p>
+  <div class="hero bob"><div class="chara" id="heroC"></div></div>
+  <div class="card">
+    <span class="tag" id="ptype"></span> <span class="small" id="plv"></span>
+    <p id="pdesc" style="margin:8px 0 0"></p>
+    <div class="stats" id="pstats"></div>
+    <div class="fortune" id="fortune"></div>
+  </div>
+  <div class="lbl">この子に名前をつけてね</div>
+  <input type="text" id="nick" maxlength="12" placeholder="例：もりお">
+  <button class="btn pink" id="talk">話してみる</button>
+</section>
+
+<!-- 4 会話 -->
+<section class="view" id="v4">
+  <div id="chat" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <form class="send" id="send"><input type="text" id="inp" placeholder="なんでも話してね" autocomplete="off"><button>送る</button></form>
+  <p class="aiNote" id="aiNote"></p>
+</section>
+
+<!-- 5 流す -->
+<section class="view" id="v5">
+  <h1>手放したい言葉を、<br>いっしょに流そう</h1>
+  <p class="lead">流したい言葉は書きかえてもOK。</p>
+  <input type="text" id="labelInp" maxlength="20">
+  <div class="toilet" id="toilet"><div class="chara" id="flushC"></div><div class="word" id="flushW"></div></div>
+  <button class="btn" id="flush">流す 🚽</button>
+  <div id="result"></div>
+</section>
+
+<!-- 6 図鑑 -->
+<section class="view" id="v6">
+  <h1>うんこ図鑑</h1>
+  <p class="lead">同じ性格が3体そろうとレベルアップ！</p>
+  <div class="dex" id="dex"></div>
+  <div class="log" id="dexLog"></div>
+</section>
+
+<!-- 7 バトル -->
+<section class="view" id="v7">
+  <h1>質問バトル</h1>
+  <p class="lead" id="battleLead">相棒が「ある言葉」を心に決めたよ。はい／いいえで答えられる質問をして当ててみよう。</p>
+  <div class="card" id="battleBox"></div>
+</section>
+</div>
+
+<nav class="tabs" aria-label="メニュー">
+  <button data-go="v1" class="on"><span>✍️</span>きろく</button>
+  <button data-go="v6"><span>📖</span>図鑑</button>
+  <button data-go="v7"><span>⚔️</span>バトル</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mem={};const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?(mem[k]??d):JSON.parse(v)}catch(e){return mem[k]??d}},set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)};
+
+/* ===== キャラ画像：差し替えはここだけ =====
+   SHEET: 3列×2行のキャラ画像。1体ずつの画像にしたい場合は TYPES の img に個別パスを入れる */
+const SHEET={src:'img/poo-comic.webp',W:2000,H:1366,cw:560,ch:540,x:[105,725,1345],y:[80,715]};
+const TYPES=[
+ {id:'challenger',name:'まっすぐな挑戦者',cell:[0,0],desc:'思い立ったら一直線。「まだ早い」を気にしないタイプ。',tone:'元気で前向き'},
+ {id:'smile',name:'にこにこ応援団',cell:[1,0],desc:'人を笑顔にするのが得意。自分のことは後回しにしがち。',tone:'明るくて褒め上手'},
+ {id:'dreamer',name:'うっとり夢見る人',cell:[2,0],desc:'ときめきが原動力。「現実を見なよ」に弱い。',tone:'ふんわりやさしい'},
+ {id:'grumpy',name:'ツンデレ職人',cell:[0,1],desc:'ぶっきらぼうだけど本当は心配性。こだわりが強い。',tone:'ちょっとぶっきらぼうだけど優しい'},
+ {id:'calm',name:'のんびり観察家',cell:[1,1],desc:'まわりをよく見てから動く。考えすぎて出てこない日もある。',tone:'おだやかでゆっくり'},
+ {id:'mystery',name:'なぞの冒険家',cell:[2,1],desc:'分類できないのが魅力。説明できない自分でいい。',tone:'好奇心いっぱい'}
+];
+function charaStyle(t){
+  if(t.img)return `background-image:url('${t.img}');background-size:contain;background-position:center`;
+  const [c,r]=t.cell,S=SHEET;
+  const px=S.x[c]/(S.W-S.cw)*100,py=S.y[r]/(S.H-S.ch)*100;
+  return `background-image:url('${S.src}');background-size:${S.W/S.cw*100}% ${S.H/S.ch*100}%;background-position:${px}% ${py}%`;
+}
+const chara=(t,extra='')=>`<div class="chara" style="${charaStyle(t)}" role="img" aria-label="${esc(t.name)}"${extra}></div>`;
+const setChara=(el,t)=>{el.setAttribute('style',charaStyle(t));el.setAttribute('role','img');el.setAttribute('aria-label',t.name)};
+const T=id=>TYPES.find(t=>t.id===id);
+
+/* ===== 記録の選択肢 ===== */
+const SHAPES=[
+ {id:'banana',n:'バナナ',d:'M10 50c8-24 40-36 56-24 3 3 0 7-4 6-14-5-32 3-42 22-3 5-11 2-10-4z'},
+ {id:'swirl',n:'もりもり',d:'M40 6c7 0 8 7 5 10 11 0 15 10 8 15 13 2 16 18 3 21H24C11 52 14 36 27 33c-6-5-3-14 8-14-3-4-2-13 5-13z'},
+ {id:'koro',n:'コロコロ',d:'M22 30a9 9 0 1 1 0 .1M42 26a9 9 0 1 1 0 .1M32 44a9 9 0 1 1 0 .1M52 42a8 8 0 1 1 0 .1'},
+ {id:'soft',n:'ふにゃふにゃ',d:'M8 44c0-11 9-14 16-12 2-10 18-11 22-3 10-3 18 5 14 14 3 10-6 13-13 11H20c-8 0-12-5-12-10z'},
+ {id:'water',n:'しゃばしゃば',d:'M10 40c6-8 16-4 22-10s16-6 20 2 16 4 18 12-10 12-20 10-14 4-24 2-22-6-16-16z'},
+ {id:'star',n:'ほし型？',d:'M40 4l9 19 21 3-15 14 4 21-19-10-19 10 4-21-15-14 21-3z'}
+];
+const COLORS=[{id:'brown',n:'ちゃいろ',c:'#a86b45'},{id:'yellow',n:'きいろ',c:'#e0b03a'},{id:'dark',n:'こげちゃ',c:'#5c3522'},{id:'green',n:'みどり',c:'#7fae6a'},{id:'pink',n:'ピンク',c:'#ff9cc0'},{id:'rainbow',n:'にじいろ',c:'conic-gradient(#ff9cc0,#ffd84d,#7fd6a8,#7fb8ff,#c79bff,#ff9cc0)'}];
+const MOODS=[{id:'good',n:'スッキリ',e:'😆'},{id:'meh',n:'ふつう',e:'🙂'},{id:'hard',n:'がんばった',e:'😤'}];
+const SHAPE2TYPE={banana:'challenger',swirl:'smile',soft:'dreamer',koro:'grumpy',water:'calm',star:'mystery'};
+
+const sel={shape:'banana',color:'brown',mood:'good'};
+function opts(el,list,key,render){
+  $(el).innerHTML=list.map(o=>`<button type="button" class="opt" data-v="${o.id}" aria-pressed="${sel[key]===o.id}">${render(o)}${o.n}</button>`).join('');
+  $(el).onclick=e=>{const b=e.target.closest('.opt');if(!b)return;sel[key]=b.dataset.v;$(el).querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+}
+const shapeSvg=o=>`<svg viewBox="0 0 80 64" aria-hidden="true"><path d="${o.d}" fill="#c9895f" stroke="#2b1a10" stroke-width="2.5"/></svg>`;
+opts('#shapes',SHAPES,'shape',shapeSvg);
+opts('#colors',COLORS,'color',o=>`<div class="sw" style="background:${o.c}"></div>`);
+opts('#moods',MOODS,'mood',o=>`<div style="font-size:28px;line-height:1.3">${o.e}</div>`);
+
+/* ===== 画面切替 ===== */
+const show=id=>{document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===id||(id.match(/v[2-5]/)&&b.dataset.go==='v1')));
+  scrollTo(0,0);if(id==='v6')renderDex();if(id==='v7')battleMenu()};
+document.querySelector('nav.tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.go)};
+
+/* ===== 図鑑データ ===== */
+let dex=store.get('unko-dex',[]); // [{type,nick,date,label,gift}]
+const countOf=id=>dex.filter(d=>d.type===id).length;
+const lvOf=id=>1+Math.floor(countOf(id)/3);
+const updDays=()=>{const days=new Set(dex.map(d=>d.date)).size;$('#days').textContent=days?`${days}日目・${dex.length}体`:'はじめまして'};
+updDays();
+
+/* ===== 分析 → 誕生 ===== */
+function stats(){
+  const h=[...(sel.shape+sel.color+sel.mood+new Date().toDateString())].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+  const r=n=>((h>>n)&63)/63;
+  const base={banana:70,swirl:62,koro:38,soft:80,water:92,star:60}[sel.shape];
+  return{water:Math.round(Math.min(98,base+r(1)*10)),good:Math.round(40+r(7)*45),div:Math.round(30+r(13)*60)};
+}
+const FORTUNES=[
+ ['大吉','今日は「まだ早い」と思ったことを1つだけやってみると吉。'],
+ ['中吉','初対面の人に、肩書きじゃなく「最近ハマってること」で自己紹介すると吉。'],
+ ['小吉','いつもと違う道で帰ると、新しい自分に会えるかも。'],
+ ['吉','「どうせ」を「せっかく」に言いかえると運気アップ。'],
+ ['うん吉','うんがついてる！失敗しても、明日また出なおせる日。'],
+ ['末吉','今日は休んでOK。出ない日があってもいい。']
+];
+let pal,st;
+$('#go').onclick=()=>{
+  pal={type:SHAPE2TYPE[sel.shape],...sel};
+  show('v2');setChara($('#eggC'),T(pal.type));
+  st=stats();const M=[['水分量',st.water],['善玉菌のなかま',st.good],['細菌の多様性',st.div]];
+  $('#meters').innerHTML=M.map(([n,v])=>`<div class="meter"><span>${n}</span><b>${v}%</b><div class="bar"><i data-w="${v}"></i></div></div>`).join('');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#meters .bar i').forEach(i=>i.style.width=i.dataset.w+'%')));
+  const TX=['ワイヤレス通信中…','細菌を数えています…','性格をつくっています…'];let k=0;
+  const t=setInterval(()=>{$('#scanTxt').textContent=TX[++k%3]},700);
+  setTimeout(()=>{clearInterval(t);born()},2300);
+};
+function born(){
+  const t=T(pal.type);
+  setChara($('#heroC'),t);
+  $('#ptype').textContent=t.name;
+  $('#plv').textContent=`図鑑 ${countOf(t.id)}体目 → この子で${countOf(t.id)+1}体目`;
+  $('#pdesc').textContent=t.desc;
+  $('#pstats').innerHTML=[['水分',st.water],['善玉',st.good],['多様性',st.div]].map(([n,v])=>`<div class="meter"><span>${n}</span><b>${v}</b><div class="bar"><i style="width:${v}%"></i></div></div>`).join('');
+  const f=FORTUNES[(st.good+st.div+new Date().getDate())%FORTUNES.length];pal.fortune=f;
+  $('#fortune').innerHTML=`🔮 <b>今日のうん勢：${f[0]}</b><br>${f[1]}`;
+  $('#nick').value='';
+  show('v3');
+}
+
+/* ===== 会話 ===== */
+let sample=null,sampleTried=false,aiOn=false;
+async function getSample(){
+  if(sampleTried)return sample;sampleTried=true;
+  try{if(window.claude&&claude.use){sample=await Promise.race([claude.use('sample'),new Promise(r=>setTimeout(()=>r(null),8000))])}}catch(e){sample=null}
+  return sample;
+}
+let history=[],turn=0,label='',busy=false;
+function bubble(text,me){
+  const m=document.createElement('div');m.className='msg'+(me?' me':'');
+  m.innerHTML=(me?'':chara(T(pal.type)))+'<div class="b"></div>';
+  m.querySelector('.b').textContent=text;
+  $('#chat').append(m);m.scrollIntoView({block:'end',behavior:'smooth'});return m;
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+function systemPrompt(){
+  const t=T(pal.type);
+  return `あなたは「うんこトーク」というアプリのうんこキャラクター「${pal.nick}」です。性格は「${t.name}」（${t.desc}）。口調は${t.tone}、タメ口で親しみやすく。
+目的：大学生のユーザーが「学生だから」「田舎だから」「もう大人だから」「自分には無理」など、自分に貼っているラベルや思い込みに気づき、外せるように手伝うこと。
+ルール：
+- 返答は2〜3文、全体で100字以内。
+- まずユーザーの言葉をそのまま受け止めて、共感や驚きのリアクションを1文で返す（否定・説教・詰問はしない）。
+- 次に、そこから少しだけ深掘りする問いを1つだけ投げる。答えや正解は教えない。
+- うんこならではのユーモア（毎日流されても次の日また出てくる、など）を時々入れてよい。
+- 「AI」や「質問するだけ」などメタな発言はしない。
+- 会話が十分深まった（ユーザーが自分の思い込みに気づいた様子がある）と感じたら、最後に「そろそろ流れたくなってきたかも」と自然に締めの合図を入れる。
+出力はキャラのセリフ本文のみ。`;
+}
+// AIが使えない時のルール応答（共感→問い）
+const RULES=[
+ {k:/学生|大学生|院生/,label:'学生だから',r:['「学生だから」かぁ、よく聞く言葉だよね。','学生って、自由と遠慮がセットになりがちだよね。'],q:['それって誰かに言われた言葉？自分で言ってる？','もし「学生」って言葉がなかったら、今日なにしてたと思う？']},
+ {k:/田舎|地方|地元|出身/,label:'田舎だから',r:['地元のこと、大事に思ってるんだね。','場所のせいにしたくなる気持ち、わかるなぁ。'],q:['「田舎だから」であきらめたことって、本当に場所のせいだった？','地元にしかないきみの強みって何だろう？']},
+ {k:/大人|歳|年齢|ちゃんと|20/,label:'もう大人だから',r:['「ちゃんとしなきゃ」って、背負ってるんだね。','ぼくは毎日0歳だから、年齢ってよくわかんないや。'],q:['「大人らしく」をやめたら、まず何してみたい？','きみは今日、何歳ってことにしとく？']},
+ {k:/無理|できない|向いてない|苦手/,label:'自分には無理',r:['そう思っちゃう日、あるよね。','うんうん、自信がないときってあるよ。'],q:['「無理」って思ったのは、やってみた後？それともやる前？','10回失敗してOKなら、1回目はどうやる？']},
+ {k:/失敗|怖|こわ|笑われ|恥/,label:'失敗したら終わり',r:['失敗、怖いよね。正直に言えるのすごいよ。','ぼくなんか毎日流されてるけど、次の日また出てくるよ。'],q:['失敗したら、いちばん困るのは何？','その失敗、明日には流せるものかな？']},
+ {k:/どうせ|みんな|普通|ふつう|常識/,label:'普通はこうする',r:['「みんな」って言葉、強いよね。','その気持ち、わかる気がする。'],q:['その「みんな」って、具体的に誰だろう？','「普通」って、誰が決めたんだろうね？']},
+ {k:/肩書|学歴|就活|会社|仕事|バイト/,label:'肩書きがないと',r:['就活とか仕事の話、考えること多いよね。','肩書きって、気づくと名札みたいに貼られてるよね。'],q:['肩書きを全部外したら、自分をなんて紹介する？','名刺に「いま夢中なこと」しか書けないなら、何て書く？']},
+ {k:/名前/,label:'名前どおりの自分',r:['名前の話、おもしろいね！','名前って、最初に貼られる言葉だもんね。'],q:['もし名前を自分で選べたら、なんて名乗る？','きみの名前、いまのきみに合ってると思う？']}
+];
+const SOFT=['なるほど、話してくれてありがとう。','そっかそっか。','うんうん、聞いてるよ。','へぇ〜！','それ、すごく大事なことかも。'];
+const GENERIC=['それって、いつからそう思うようになったの？','もしその言葉がなかったら、どうなると思う？','逆の立場だったら、友達になんて言ってあげる？','明日のきみなら、どう考えると思う？'];
+const used=new Set();
+function ruleReply(text){
+  const pick=a=>a.find(x=>!used.has(x))||a[0];
+  for(const r of RULES){if(r.k.test(text)){if(!label)label=r.label;const a=pick(r.r),q=pick(r.q);used.add(a);used.add(q);return a+q}}
+  const a=SOFT[turn%SOFT.length],q=pick(GENERIC);used.add(q);return a+q;
+}
+function guessLabel(){
+  const all=history.filter(h=>h.role==='user').map(h=>h.content).join(' ');
+  for(const r of RULES)if(r.k.test(all))return r.label;return '自分なんて';
+}
+const CHIPS=['学生だからまだ早いかな','田舎出身だし無理かも','もう20歳だしちゃんとしなきゃ','失敗するのが怖い','普通はこうするでしょ'];
+function setChips(list){$('#chips').innerHTML=list.map(c=>`<button type="button" class="chip${c.main?' main':''}" data-a="${c.a||''}">${esc(c.t||c)}</button>`).join('')}
+
+$('#talk').onclick=async()=>{
+  pal.nick=$('#nick').value.trim()||'うんぴ';
+  history=[];turn=0;label='';used.clear();$('#chat').innerHTML='';setChips([]);
+  show('v4');
+  $('#aiNote').textContent='';
+  await wait(300);bubble(`やっほー！さっきまできみのお腹にいた「${pal.nick}」だよ。`);
+  await wait(900);const q='ねえ、最近「自分なんて〇〇だから」って思ったことある？';bubble(q);history.push({role:'assistant',content:`やっほー！「${pal.nick}」だよ。${q}`});
+  setChips(CHIPS);
+  getSample().then(s=>{aiOn=!!s;$('#aiNote').textContent=aiOn?'✨ AIが返事をしています':''});
+};
+$('#chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;
+  if(c.dataset.a==='flush')return goFlush();
+  if(c.dataset.a==='more'){setChips([]);bubble('やった！じゃあもうちょっと話そ。さっきの話、もう少し聞かせて？');return}
+  $('#inp').value=c.textContent;$('#send').requestSubmit()};
+$('#send').onsubmit=async e=>{
+  e.preventDefault();const text=$('#inp').value.trim();if(!text||busy)return;
+  $('#inp').value='';setChips([]);bubble(text,true);history.push({role:'user',content:text});turn++;busy=true;
+  const tm=bubble('…');tm.classList.add('typing');const b=tm.querySelector('.b');
+  let reply='';
+  const s=await getSample();
+  if(s){
+    try{
+      const msgs=[{role:'user',content:systemPrompt()+'\n\n（ここから会話）'},{role:'assistant',content:'わかった！'},...history];
+      const r=await s(msgs,{cache:false,modelTier:'quick',onText:({text})=>{b.textContent=text}});
+      reply=(r.text||'').trim();
+    }catch(err){reply=''}
+  }
+  if(!reply){await wait(700);reply=ruleReply(text)}
+  tm.classList.remove('typing');b.textContent=reply;history.push({role:'assistant',content:reply});busy=false;
+  const ending=/流れたく|流されたく/.test(reply);
+  if(ending||turn>=4){
+    if(!ending){await wait(700);bubble('ねえ、そろそろぼく、流れたくなってきたかも。きみはどうする？')}
+    setChips([{t:'いっしょに流す 🚽',a:'flush',main:true},{t:'もう少し話す',a:'more'}]);
+    if(turn>=4)turn=1; // 「もう少し話す」なら再び数ターン
+  }
+};
+
+/* ===== 流す ===== */
+function goFlush(){
+  label=label||guessLabel();
+  $('#labelInp').value=label;$('#flushW').textContent=label;setChara($('#flushC'),T(pal.type));
+  $('#toilet').classList.remove('flush');$('#result').innerHTML='';$('#flush').hidden=false;show('v5');
+}
+$('#labelInp').oninput=e=>$('#flushW').textContent=e.target.value||'　';
+const GIFTS=['まだ途中のひと','ためしてみるひと','何度でも出なおすひと','においで覚えられるひと','あしたも出てくるひと','形がまだないひと','寄り道がうまいひと'];
+$('#flush').onclick=()=>{
+  label=$('#labelInp').value.trim()||'自分なんて';
+  $('#toilet').classList.add('flush');$('#flush').hidden=true;
+  const date=new Date().toLocaleDateString('ja-JP');
+  const before=lvOf(pal.type);
+  const gift=GIFTS[(dex.length+label.length)%GIFTS.length];
+  dex.push({type:pal.type,nick:pal.nick,date,label,gift});store.set('unko-dex',dex);updDays();
+  const up=lvOf(pal.type)>before;
+  setTimeout(()=>{
+    $('#result').innerHTML=`<div class="card" style="margin-top:16px"><div class="small">${esc(date)}・${esc(pal.nick)}より</div>
+    <div>流した言葉：<s>${esc(label)}</s></div><div class="big">きょうのきみは<br>「${esc(gift)}」</div>
+    <div class="small">この名前は${esc(pal.nick)}からの贈りもの。気に入らなければ、明日また流せばいい。</div></div>
+    ${up?`<div class="card" style="margin-top:12px;background:#fff6d6;text-align:center"><div class="big">🎉 レベルアップ！</div>${esc(T(pal.type).name)}が Lv.${lvOf(pal.type)} になった！</div>`:''}
+    <p style="text-align:center;font-weight:800;margin:16px 0 0">📖 図鑑に登録しました</p>
+    <button class="btn" id="toDex">図鑑を見る</button>
+    <button class="btn ghost" id="again">あしたのうんこでまた会おう</button>`;
+    $('#toDex').onclick=()=>show('v6');$('#again').onclick=()=>show('v1');
+  },1700);
+};
+
+/* ===== 図鑑 ===== */
+function renderDex(){
+  $('#dex').innerHTML=TYPES.map(t=>{const n=countOf(t.id),lv=lvOf(t.id),k=n%3;
+    return `<div class="dexc${n?'':' locked'}">${n?`<span class="lv">Lv.${lv}</span>`:''}${lv>1?'<span class="crown">👑</span>':''}
+    <div style="transform:scale(${n?Math.min(1+(lv-1)*.08,1.25):1})">${chara(t)}</div>
+    <b>${n?esc(t.name):'？？？'}</b><div class="cnt">${[0,1,2].map(i=>`<i class="${i<k?'on':''}"></i>`).join('')}</div><div class="small">${n}体</div></div>`}).join('');
+  $('#dexLog').innerHTML=dex.length?'<b>きろく</b><br>'+dex.slice(-8).reverse().map(d=>`${esc(d.date)}　${esc(d.nick)}（${esc(T(d.type).name)}）— <s>${esc(d.label)}</s> → 「${esc(d.gift)}」`).join('<br>'):'まだ誰もいないよ。きろくから相棒を生もう！';
+}
+$('#demo').onclick=()=>{
+  const d=new Date(),f=n=>{const x=new Date(d);x.setDate(x.getDate()-n);return x.toLocaleDateString('ja-JP')};
+  const seed=[['challenger','バナお',3,'学生だから'],['challenger','バナ子',2,'まだ早い'],['smile','にこ',2,'田舎だから'],['calm','のん',1,'もう大人だから']];
+  seed.forEach(([type,nick,ago,label])=>dex.push({type,nick,date:f(ago),label,gift:GIFTS[nick.length%GIFTS.length]}));
+  store.set('unko-dex',dex);updDays();toast('サンプルを図鑑に入れたよ。挑戦者をもう1体生むとLv.2！');
+};
+
+/* ===== 質問バトル（逆アキネーター）+ ぶつかりバトル ===== */
+const SECRETS=['学生だから','田舎だから','もう大人だから','自分には無理','普通はこうする','肩書きがないと','失敗したら終わり','女子だから','理系だから','長男だから'];
+function battleMenu(){
+  if(!dex.length){$('#battleBox').innerHTML='<p>まだ相棒がいないよ。まずは「きろく」から相棒を生もう！</p>';return}
+  const mine=[...new Set(dex.map(d=>d.type))];
+  $('#battleBox').innerHTML=`<div class="lbl" style="margin-top:0">どの相棒で遊ぶ？</div><div class="opts">${mine.map(id=>`<button class="opt" data-t="${id}">${chara(T(id))}Lv.${lvOf(id)}</button>`).join('')}</div>
+  <div class="row"><button class="btn pink" id="qb">❓ 質問バトル</button><button class="btn mint" id="fb">⚔️ ぶつかりバトル</button></div>`;
+  let pick=mine[0];$('#battleBox .opt').setAttribute('aria-pressed','true');
+  $('#battleBox .opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;pick=b.dataset.t;$('#battleBox').querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  $('#qb').onclick=()=>quizBattle(pick);$('#fb').onclick=()=>fightBattle(pick);
+}
+async function quizBattle(tid){
+  const secret=SECRETS[Math.floor(Math.random()*SECRETS.length)];let left=8;
+  $('#battleBox').innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div style="width:80px">${chara(T(tid))}</div><div>心に決めた「決めつけの言葉」を当ててね。<br><b>のこり質問 <span id="left">${left}</span> 回</b></div></div>
+  <div id="qlog" style="margin:10px 0"></div>
+  <form class="send" id="qf" style="position:static"><input type="text" id="qi" placeholder="例：学校に関係ある？"><button>聞く</button></form>
+  <div class="chips">${['学校に関係ある？','年齢に関係ある？','場所に関係ある？','性別に関係ある？'].map(c=>`<button type="button" class="chip qc">${c}</button>`).join('')}</div>
+  <div class="lbl">答える</div><div class="chips" id="ans">${SECRETS.map(s=>`<button type="button" class="chip">${s}</button>`).join('')}</div>`;
+  const log=t=>{const p=document.createElement('div');p.textContent=t;$('#qlog').append(p)};
+  const yesno=q=>{const m={学校:/学生|理系/,年齢:/大人|長男/,場所:/田舎/,性別:/女子|長男/,仕事:/肩書/,失敗:/失敗|無理/,家族:/長男/,自分:/無理|失敗/,普通:/普通/};
+    for(const k in m)if(q.includes(k))return m[k].test(secret)?'はい！':'いいえ〜';return null};
+  async function ask(q){
+    if(left<=0)return;left--;$('#left').textContent=left;log('きみ：'+q);
+    let a=yesno(q);const s=await getSample();
+    if(!a&&s){try{a=(await s(`ゲーム：あなたは秘密の言葉「${secret}」を知っている。プレイヤーの質問「${q}」に、秘密の言葉について「はい」「いいえ」「どちらとも言えない」のどれかを、うんこキャラらしい一言を添えて20字以内で答えて。秘密の言葉そのものは絶対に言わない。`,{cache:false,modelTier:'quick'})).text.trim()}catch(e){a=null}}
+    log(T(tid).name+'：'+(a||'うーん、どちらとも言えないかな'));
+    if(left===0)log('ヒント：「'+secret.slice(0,1)+'…」から始まるよ');
+  }
+  $('#qf').onsubmit=e=>{e.preventDefault();const q=$('#qi').value.trim();if(q){$('#qi').value='';ask(q)}};
+  $('#battleBox').querySelectorAll('.qc').forEach(b=>b.onclick=()=>ask(b.textContent));
+  $('#ans').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;
+    if(b.textContent===secret){$('#battleBox').innerHTML=`<div class="big" style="text-align:center">🎉 正解！「${esc(secret)}」</div><p>その言葉、きみも誰かに言ったり、言われたりしたことある？<br>当てられたなら、もう気づけてる証拠。</p><button class="btn" id="bk">もう一回</button>`;$('#bk').onclick=battleMenu}
+    else{b.disabled=true;b.style.opacity=.35;log('ざんねん！「'+b.textContent+'」じゃないよ')}};
+}
+function fightBattle(tid){
+  const others=TYPES.filter(t=>t.id!==tid);const foe=others[Math.floor(Math.random()*others.length)];
+  let hp=[100,100];const myLv=lvOf(tid);
+  const MOVES=[['ぐるぐるフラッシュ','流してリセット！'],['ふんばりアタック','がんばりは見えないところで！'],['におい攻撃','言葉より先に届く！'],['問いかけビーム','「それって誰の言葉？」']];
+  $('#battleBox').innerHTML=`<div class="vs"><div><div id="me">${chara(T(tid))}</div><div class="hp"><i id="hp0" style="width:100%"></i></div><small>Lv.${myLv}</small></div><b>VS</b><div><div id="foe">${chara(foe)}</div><div class="hp"><i id="hp1" style="width:100%"></i></div><small>野生の${esc(foe.name)}</small></div></div>
+  <p id="blog" style="min-height:3em;font-weight:700"></p><div class="chips" id="moves">${MOVES.map((m,i)=>`<button type="button" class="chip" data-i="${i}">${m[0]}</button>`).join('')}</div>`;
+  $('#moves').onclick=async e=>{const b=e.target.closest('.chip');if(!b||hp[0]<=0||hp[1]<=0)return;
+    const m=MOVES[b.dataset.i];const dmg=18+Math.floor(Math.random()*18)+myLv*4;hp[1]=Math.max(0,hp[1]-dmg);
+    $('#blog').textContent=`${m[0]}！ ${m[1]}`;$('#foe').classList.remove('hit');void $('#foe').offsetWidth;$('#foe').classList.add('hit');$('#hp1').style.width=hp[1]+'%';
+    if(hp[1]<=0)return end(true);
+    await wait(800);const d2=14+Math.floor(Math.random()*16);hp[0]=Math.max(0,hp[0]-d2);
+    $('#blog').textContent=`${foe.name}の「レッテルはり」！ 「どうせ〇〇でしょ」`;$('#me').classList.remove('hit');void $('#me').offsetWidth;$('#me').classList.add('hit');$('#hp0').style.width=hp[0]+'%';
+    if(hp[0]<=0)end(false)};
+  function end(win){$('#blog').innerHTML=win?'🎉 勝った！ レッテルを流しきった！':'流されちゃった…でも明日また出てくるよ！';
+    $('#moves').innerHTML='<button type="button" class="chip main" id="bk">もどる</button>';$('#bk').onclick=battleMenu}
+}
+}
+</script>
+</body>
+</html>
