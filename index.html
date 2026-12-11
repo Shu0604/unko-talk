@@ -928,7 +928,7 @@ const HOSTS=[
  {e:'🫓',name:'食べさせ合う家',rule:'相手の口にごはんを運ぶ',pc:['人の口にごはんを運んでる！？ はずかしくない…？','それは「あなたを大事に思ってるよ」っていう気持ちの伝え方なんだって。','ぼくも一口もらったら、なんだか家族になれた気がした。','やさしさの形って、言葉だけじゃないんだ。'],value:'やさしさの形は、いろいろある',msg:['人の口にごはんを！？','大事に思う気持ちなんだって','家族になれた気がした','やさしさの形はいろいろ'],ph:[['🫓','😳','🙌'],['🫓','💞','👐'],['🫓','🤗','🏠'],['💞','🌍','💡']],bg:'#fff0e6,#ffb38f'},
  {e:'🐟',name:'においの強い発酵食の町',rule:'においの強い発酵食が大好き',pc:['うっ、すごいにおい…くさい！','町の人はこのにおいを「おいしそう！」って言ってる。','鼻をつまんで一口…あれ、深い味！','ぼくだって、においで嫌われがち。「くさい」で決めつけられるつらさ、知ってたのに。'],value:'においだけで、決めつけない',msg:['うっ、すごいにおい！','町の人は「おいしそう」だって','あれ、深い味！','においで決めつけない'],ph:[['🐟','🤢','💨'],['🐟','😍','🏘️'],['🐟','😋','✨'],['💩','🐟','💡']],bg:'#e6f6fb,#8fd0e6'}];
 const STAGE=['とまどい','よく見てみた','やってみた','わかった'],BIAS=[90,65,40,15];
-const DUR=[['発表デモ（1分）',60e3,'demo'],['2日（毎朝2通）',0,'m2'],['4日（毎朝1通）',0,'m4']];
+const DUR=[['発表デモ（1分）',60e3,'demo'],['2日（朝とお昼に1通ずつ）',0,'m2'],['4日（毎朝1通）',0,'m4']];
 /* 手紙は朝7〜9時ごろ（うんこが出やすい時間）に届く。デモだけは1分で4通 */
 const hash01=n=>{const x=Math.sin(n%1e7+1)*1e4;return x-Math.floor(x)};
 const morningMode=t=>t&&(t.mode==='m2'||t.mode==='m4');
@@ -936,7 +936,7 @@ function schedOf(t){
   if(!morningMode(t))return [0,1,2,3].map(i=>t.start+t.dur*i/4);
   const per=t.mode==='m2'?2:1,d=new Date(t.start);d.setHours(7,0,0,0);if(d.getTime()<=t.start)d.setDate(d.getDate()+1);
   return [0,1,2,3].map(i=>{const day=new Date(d);day.setDate(d.getDate()+Math.floor(i/per));const k=i%per;
-    const min=per===2?k*60+Math.floor(hash01(t.start+i)*55):Math.floor(hash01(t.start+i)*115);return day.getTime()+min*6e4});
+    const min=per===2&&k===1?300+Math.floor(hash01(t.start+i)*55):Math.floor(hash01(t.start+i)*115);return day.getTime()+min*6e4});
 }
 const tripEnd=t=>morningMode(t)?schedOf(t)[3]:t.start+t.dur;
 const fmtT=ts=>{const d=new Date(ts);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
@@ -956,7 +956,7 @@ function renderTrip(){
   $('#tripBox').innerHTML=`<div class="lbl">だれが旅に出る？</div><div class="opts" id="tWho">${mine.map(id=>`<button type="button" class="opt" data-t="${id}" aria-pressed="${tsel.type===id}">${chara(T(id))}${esc(nickOf(id))}</button>`).join('')}</div>
   <div class="lbl">どこへ行く？</div><div class="hosts" id="tWhere">${HOSTS.map((h,i)=>`<button type="button" class="host" data-i="${i}" aria-pressed="${tsel.host===i}"><span class="e">${h.e}</span><b>${esc(h.name)}</b>「${esc(h.rule)}」があたりまえ</button>`).join('')}</div>
   <div id="tFeel"></div>
-  <div class="lbl">どれくらい行く？</div><div class="opts" id="tDur">${DUR.map((d,i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${tsel.dur===i}">${d[0]}</button>`).join('')}</div><p class="small" style="margin:4px 0 0">📮 手紙は毎朝7〜9時ごろ、うんこが出やすい時間に写真つきで届くよ（デモは1分で4通）。</p>
+  <div class="lbl">どれくらい行く？</div><div class="opts" id="tDur">${DUR.map((d,i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${tsel.dur===i}">${d[0]}</button>`).join('')}</div><p class="small" style="margin:4px 0 0">📮 手紙は朝7〜9時ごろ（うんこが出やすい時間）に写真つきで届くよ。「2日」はお昼12時ごろにも1通。デモは1分で4通。</p>
   <button class="btn pink" id="tGo"${tsel.host==null||tsel.first==null?' disabled':''}>✈️ いってらっしゃい！</button>
   ${trips.length?`<div class="log"><b>たびのきろく</b><br>${trips.slice(-6).reverse().map(r=>`${esc(r.date)}　${esc(r.nick)} → ${esc(HOSTS[r.host].name)}：「${esc(r.value)}」（${FIRST.find(f=>f[2]===r.before)[1]} → ${AFTER.find(f=>f[2]===r.after)[1]}）`).join('<br>')}</div>`:''}`;
   const feel=()=>{$('#tFeel').innerHTML=tsel.host==null?'':`<div class="lbl">「${esc(HOSTS[tsel.host].rule)}」って、いまどう思う？</div><div class="feel">${FIRST.map(f=>`<button type="button" class="opt" data-v="${f[2]}" aria-pressed="${tsel.first===f[2]}"><div>${f[0]}</div>${f[1]}</button>`).join('')}</div>`;
@@ -1076,7 +1076,7 @@ function renderAway(){
   <p class="v3lead" style="font-size:20px">${done?`${esc(trip.nick)}が帰ってきた！`:`${esc(trip.nick)}は「${esc(h.name)}」に滞在中`}</p>
   <div class="card"><div class="meter"><span>旅の進みぐあい</span><b>${done?'おわり！':left(end-now)}</b><div class="bar"><i style="width:${Math.round(f*100)}%"></i></div></div>
   <div class="meter bias" style="margin-top:8px"><span>${esc(trip.nick)}の「決めつけメーター」</span><b>${n?BIAS[n-1]:100}</b><div class="bar"><i style="width:${n?BIAS[n-1]:100}%"></i></div></div>
-  ${!done&&morningMode(trip)?`<p class="small nextpc" style="margin:8px 0 0">📮 つぎの手紙は <b>${fmtT(sch[n])}</b> ごろ届くよ（朝7〜9時、うんこが出やすい時間）</p>`:''}</div>
+  ${!done&&morningMode(trip)?`<p class="small nextpc" style="margin:8px 0 0">📮 つぎの手紙は <b>${fmtT(sch[n])}</b> ごろ届くよ（${new Date(sch[n]).getHours()>=12?'お昼のおたより':'朝7〜9時、うんこが出やすい時間'}）</p>`:''}</div>
   <div id="pcs">${STAGE.map((st,i)=>i<n?`<div class="pc"${drawn&&i<+drawn?' style="animation:none"':''}><span class="st">📮 ${i+1}通目・${st}</span>${morningMode(trip)?` <span class="small">${fmtT(sch[i])} 着</span>`:''}${pcPhoto(h,i,trip.type,morningMode(trip)?sch[i]:0)}</div>`:`<div class="pc lock"><span class="st">📮 ${i+1}通目</span><div class="small">${morningMode(trip)?`${fmtT(sch[i])} ごろ届く予定`:'まだ届いていないよ'}</div></div>`).join('')}</div>
   ${done?'<button class="btn pink" id="tHome">🏠 おかえり！を言う</button>':''}`;
   $('#tripBox').dataset.n=n;
