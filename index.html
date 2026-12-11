@@ -487,7 +487,7 @@ function tone(f1,f2,dur,type='sine',vol=.15,delay=0){const c=AC();if(!c)return;c
 const sfx={
   tap(){tone(900,600,.06,'triangle',.08);buzz(8)},
   pick(){tone(520,1040,.09,'sine',.14);buzz(15)},                    /* 選んだ：ぽんっ */
-  shutter(){tone(2400,1200,.04,'square',.06);tone(1600,800,.05,'square',.05,.06);buzz([20,40,20])},
+  shutter(){buzz(20)}, /* シャッター音は鳴らさない（振動だけ） */
   born(){[523,659,784,1047].forEach((f,i)=>tone(f,f,.16,'triangle',.13,i*.11));buzz([30,60,30,60,80])},
   flush(){const c=AC();buzz([60,40,60,40,200]);if(!c)return;          /* ジャーッ：水のノイズ＋渦のゴボゴボ */
     const t=c.currentTime,len=2.6,buf=c.createBuffer(1,c.sampleRate*len,c.sampleRate),d=buf.getChannelData(0);
@@ -970,50 +970,107 @@ function memories(tid){
   <button class="btn ghost" id="bk">もどる</button>`;
   $('#bk').onclick=()=>tripMenu(tid);if($('#toTrip'))$('#toTrip').onclick=()=>show('v9');
 }
-async function quizBattle(tid){
-  setBattleHead('質問バトル','相棒が「ある言葉」を心に決めたよ。はい／いいえで答えられる質問をして当ててみよう。');
-  const secret=SECRETS[Math.floor(Math.random()*SECRETS.length)];let left=8;
-  $('#battleBox').innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div style="width:80px">${chara(T(tid))}</div><div>心に決めた「決めつけの言葉」を当ててね。<br><b>のこり質問 <span id="left">${left}</span> 回</b></div></div>
-  <div id="qlog" style="margin:10px 0"></div>
-  <form class="send" id="qf" style="position:static"><input type="text" id="qi" placeholder="例：学校に関係ある？"><button>聞く</button></form>
-  <div class="chips">${['学校に関係ある？','年齢に関係ある？','場所に関係ある？','性別に関係ある？'].map(c=>`<button type="button" class="chip qc">${c}</button>`).join('')}</div>
-  <div class="lbl">答える</div><div class="chips" id="ans">${SECRETS.map(s=>`<button type="button" class="chip">${s}</button>`).join('')}</div>`;
-  const log=t=>{const p=document.createElement('div');p.textContent=t;$('#qlog').append(p)};
-  const yesno=q=>{const m={学校:/学生|理系/,年齢:/大人|長男/,場所:/田舎/,性別:/女子|長男/,仕事:/肩書/,失敗:/失敗|無理/,家族:/長男/,自分:/無理|失敗/,普通:/普通/};
-    for(const k in m)if(q.includes(k))return m[k].test(secret)?'はい！':'いいえ〜';return null};
-  let asking=false;
-  async function ask(q){
-    if(left<=0||asking)return;asking=true;left--;$('#left').textContent=left;log('きみ：'+q);
-    let a=yesno(q);const s=await getSample();
-    if(!a&&s){try{a=(await s(`ゲーム：あなたは秘密の言葉「${secret}」を知っている。プレイヤーの質問「${q}」に、秘密の言葉について「はい」「いいえ」「どちらとも言えない」のどれかを、うんこキャラらしい一言を添えて20字以内で答えて。秘密の言葉そのものは絶対に言わない。`,{cache:false,modelTier:'quick'})).text.trim()}catch(e){a=null}}
-    log(T(tid).name+'：'+(a||'うーん、どちらとも言えないかな'));
-    if(left===0)log('ヒント：「'+secret.slice(0,1)+'…」から始まるよ');
-    asking=false;
-  }
-  $('#qf').onsubmit=e=>{e.preventDefault();const q=$('#qi').value.trim();if(q){$('#qi').value='';ask(q)}};
-  $('#battleBox').querySelectorAll('.qc').forEach(b=>b.onclick=()=>ask(b.textContent));
-  $('#ans').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;
-    if(b.textContent===secret){addWin('quiz');const used=8-left,mega=used<=2;burst(['🎉','❓','⭐','💩'],mega?4:1);$('#battleBox').innerHTML=`<div class="big" style="text-align:center">🎉 正解！「${esc(secret)}」</div>${mega?`<div class="tag" style="display:block;text-align:center;margin:8px auto;width:fit-content;background:var(--pink);color:#fff">🔥 ヒント${used}回で正解！ うんこクラッカー4倍！</div>`:''}<p>その言葉、きみも誰かに言ったり、言われたりしたことある？<br>当てられたなら、もう気づけてる証拠。</p><button class="btn" id="bk">もう一回</button>`;$('#bk').onclick=battleMenu}
-    else{b.disabled=true;b.style.opacity=.35;log('ざんねん！「'+b.textContent+'」じゃないよ')}};
+/* ===== 質問バトル：決めつけ言葉を10問以内で当てる（AIなし・どちらが当てるか選べる） ===== */
+const QS=[['school','学校や勉強に関係ある？'],['age','年齢に関係ある？'],['place','住んでいる場所に関係ある？'],['gender','性別に関係ある？'],['family','家族に関係ある？'],
+ ['work','仕事やお金に関係ある？'],['ability','「できる・できない」の話？'],['compare','まわりと比べる話？'],['fail','失敗に関係ある？'],['self','自分で自分に言いがち？']];
+const WORDS=[['学生だから','school'],['理系だから','school ability'],['みんなと同じに','school compare'],['田舎だから','place'],['もう大人だから','age'],['若いくせに','age compare'],
+ ['もう遅い','age self'],['自分には無理','ability self'],['才能がない','ability'],['失敗したら終わり','fail self'],['前に失敗したから','fail'],['普通はこうする','compare'],
+ ['肩書きがないと','work'],['お金がないから','work self'],['女子だから','gender'],['長男だから','gender family'],['親が言うから','family']].map(([w,a])=>({w,a:a.split(' ')}));
+const MAXQ=10,has=(x,k)=>x.a.includes(k);
+function quizBattle(tid){
+  setBattleHead('質問バトル','「決めつけの言葉」を、はい／いいえの質問で10回以内に当てるゲーム。');
+  $('#battleBox').innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div style="width:80px">${chara(T(tid))}</div><div>どっちが当てる？</div></div>
+  <div class="row"><button class="btn pink" id="qm1" style="flex:1">🙋 きみが当てる</button><button class="btn mint" id="qm2" style="flex:1">💩 相棒が当てる</button></div>
+  <p class="small">ことばの候補（${WORDS.length}こ）：${WORDS.map(x=>x.w).join('・')}</p><button class="btn ghost" id="bk">もどる</button>`;
+  $('#qm1').onclick=()=>quizYouGuess(tid);$('#qm2').onclick=()=>quizPartnerGuess(tid);$('#bk').onclick=battleMenu;
 }
+const quizEnd=(win,msg,used=10)=>{if(win){addWin('quiz');burst(['🎉','❓','⭐','💩'],used<=3?4:1)}
+  $('#battleBox').innerHTML=`<div class="big" style="text-align:center">${win?'🎉 成功！':'😵 ざんねん…'}</div><p>${msg}</p><p class="small">その言葉、誰かに言ったり、言われたりしたことある？　質問していくと、言葉の正体が見えてくるね。</p><button class="btn" id="bk">もどる</button>`;$('#bk').onclick=battleMenu};
+/* A：相棒が言葉を決めて、きみが質問して当てる */
+function quizYouGuess(tid){
+  const secret=WORDS[Math.floor(Math.random()*WORDS.length)];let used=0;const out=new Set(),asked=new Set();
+  const draw=(line='')=>{
+    $('#battleBox').innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div style="width:72px">${chara(T(tid))}</div><div><b>のこり ${MAXQ-used} 回</b><br><span class="small">質問も、はずれの答えも1回ずつ使うよ</span></div></div>
+    <p style="font-weight:800;min-height:1.5em">${line}</p>
+    <div class="lbl">質問する</div><div class="chips" id="qq">${QS.map(([k,q])=>`<button type="button" class="chip" data-k="${k}" ${asked.has(k)?'disabled style="opacity:.35"':''}>${q}</button>`).join('')}</div>
+    <div class="lbl">答える（ちがうと思うものは消えていくよ）</div><div class="chips" id="qa">${WORDS.map((x,i)=>`<button type="button" class="chip" data-i="${i}" ${out.has(i)?'disabled style="opacity:.25;text-decoration:line-through"':''}>${x.w}</button>`).join('')}</div>`;
+    $('#qq').onclick=e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;const k=b.dataset.k;asked.add(k);used++;const yes=has(secret,k);
+      WORDS.forEach((x,i)=>{if(has(x,k)!==yes)out.add(i)});
+      if(used>=MAXQ)return quizEnd(false,`10回使い切っちゃった。正解は「${secret.w}」でした。`);
+      draw(`${T(tid).name}：「${QS.find(q=>q[0]===k)[1]}」…${yes?'はい！':'いいえ〜'}`)};
+    $('#qa').onclick=e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;used++;const x=WORDS[b.dataset.i];
+      if(x===secret)return quizEnd(true,`${used}回で当てた！ 相棒が決めていたのは「${secret.w}」。`,used);
+      out.add(+b.dataset.i);if(used>=MAXQ)return quizEnd(false,`10回使い切っちゃった。正解は「${secret.w}」でした。`);
+      draw(`ざんねん、「${x.w}」じゃないよ`)};
+  };draw();
+}
+/* B：きみが言葉を心に決めて、相棒が質問して当てる */
+function quizPartnerGuess(tid){
+  let cand=WORDS.slice(),used=0;const asked=new Set(),nm=T(tid).name;
+  $('#battleBox').innerHTML=`<p>下の言葉から<b>1つ心に決めて</b>ね（押さなくていいよ）。<br>${nm}が「はい／いいえ」で聞いて、10回以内に当てにいくよ。</p><p class="small">${WORDS.map(x=>x.w).join('・')}</p><button class="btn mint" id="go">決めた！</button>`;
+  const next=()=>{
+    if(!cand.length)return quizEnd(false,`${nm}「あれ？ どの言葉にも合わない…答えがまちがってたかも？」`);
+    if(used>=MAXQ)return quizEnd(false,`${nm}「10回じゃ当てられなかった…くやしい！」 きみの勝ち。`);
+    if(cand.length===1){const g=cand[0];used++;
+      $('#battleBox').innerHTML=`<div class="hero"><div class="chara bob" style="${charaStyle(T(tid))};width:120px"></div></div><p class="big" style="text-align:center">「${g.w}」でしょ！</p><div class="row"><button class="btn pink" id="y" style="flex:1">せいかい</button><button class="btn ghost" id="n" style="flex:1">ちがう</button></div>`;
+      $('#y').onclick=()=>quizEnd(true,`${nm}が${used}回で当てた！ 言葉はちゃんと質問すれば、正体が見えてくる。`);
+      $('#n').onclick=()=>{cand=cand.filter(x=>x!==g);next()};return}
+    /* いちばん候補を半分に分けられる質問をえらぶ */
+    let best=null,score=-1;for(const [k,q] of QS){if(asked.has(k))continue;const y=cand.filter(x=>has(x,k)).length,s=Math.min(y,cand.length-y);if(s>score){score=s;best=[k,q]}}
+    if(!best||score===0){const g=cand[Math.floor(Math.random()*cand.length)];cand=[g,...cand.filter(x=>x!==g)];cand.length=1;return next()}
+    asked.add(best[0]);used++;
+    $('#battleBox').innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div style="width:72px">${chara(T(tid))}</div><div><b>${used}問目</b>（のこり ${MAXQ-used}）<br><span class="small">候補はあと ${cand.length} こ</span></div></div>
+    <p class="big">「${best[1]}」</p><div class="row"><button class="btn pink" id="y" style="flex:1">はい</button><button class="btn ghost" id="n" style="flex:1">いいえ</button></div>`;
+    const ans=v=>{cand=cand.filter(x=>has(x,best[0])===v);next()};$('#y').onclick=()=>ans(true);$('#n').onclick=()=>ans(false);
+  };
+  $('#go').onclick=next;
+}
+/* ===== ぶつかりバトル：相手の言葉を読んで「返し」で防ぐ。攻撃・防御には回数制限 ===== */
+const FOE_ATK=[ /* 相手の攻撃 3タイプ → 効く返し */
+ {k:'kime',n:'決めつけ',lines:['どうせ〇〇でしょ','きみってそういう人だよね','〇〇っぽいもんね']},
+ {k:'kura',n:'比べる',lines:['みんなはできてるよ','あの子はもっとすごい','平均より下だね']},
+ {k:'futu',n:'ふつう押しつけ',lines:['ふつうはこうするよ','常識でしょ','それ変わってるね']}];
+const GUARDS=[{k:'kime',n:'🛡️ それ、誰の言葉？',say:'問い返した！ 決めつけがほどけた'},{k:'kura',n:'🛡️ わたしはわたし',say:'比べるのをやめた！'},{k:'futu',n:'🛡️ ジャーッと流す',say:'ふつうを流した！'}];
 function fightBattle(tid){
-  setBattleHead('ぶつかりバトル','レッテルをはってくる相手に、技でこたえよう！');
-  const others=TYPES.filter(t=>t.id!==tid);const foe=others[Math.floor(Math.random()*others.length)];
-  let hp=[100,100];const myLv=lvOf(tid);
-  const MOVES=[['ぐるぐるフラッシュ','流してリセット！'],['ふんばりアタック','がんばりは見えないところで！'],['におい攻撃','言葉より先に届く！'],['問いかけビーム','「それって誰の言葉？」']];
-  $('#battleBox').innerHTML=`<div class="vs"><div><div id="me">${chara(T(tid))}</div><div class="hp"><i id="hp0" style="width:100%"></i></div><small>Lv.${myLv}</small></div><b>VS</b><div><div id="foe">${chara(foe)}</div><div class="hp"><i id="hp1" style="width:100%"></i></div><small>野生の${esc(foe.name)}</small></div></div>
-  <p id="blog" style="min-height:3em;font-weight:700"></p><div class="chips" id="moves">${MOVES.map((m,i)=>`<button type="button" class="chip" data-i="${i}">${m[0]}</button>`).join('')}</div>`;
-  let fighting=false;
-  $('#moves').onclick=async e=>{const b=e.target.closest('.chip');if(!b||fighting||hp[0]<=0||hp[1]<=0)return;fighting=true;
-    const m=MOVES[b.dataset.i];const dmg=18+Math.floor(Math.random()*18)+myLv*4;hp[1]=Math.max(0,hp[1]-dmg);
-    $('#blog').textContent=`${m[0]}！ ${m[1]}`;$('#foe').classList.remove('hit');void $('#foe').offsetWidth;$('#foe').classList.add('hit');$('#hp1').style.width=hp[1]+'%';
-    if(hp[1]<=0)return end(true);
-    await wait(800);const d2=14+Math.floor(Math.random()*16);hp[0]=Math.max(0,hp[0]-d2);
-    $('#blog').textContent=`${foe.name}の「レッテルはり」！ 「どうせ〇〇でしょ」`;$('#me').classList.remove('hit');void $('#me').offsetWidth;$('#me').classList.add('hit');$('#hp0').style.width=hp[0]+'%';
-    fighting=false;
-    if(hp[0]<=0)end(false)};
-  function end(win){if(win){addWin('fight');burst(['🎉','⚔️','⭐','💩'])}$('#blog').innerHTML=win?'🎉 勝った！ レッテルを流しきった！':'流されちゃった…でも明日また出てくるよ！';
-    $('#moves').innerHTML='<button type="button" class="chip main" id="bk">もどる</button>';$('#bk').onclick=battleMenu}
+  setBattleHead('ぶつかりバトル','相手の言葉をよく読んで、こうげきか、ぴったりの「返し」をえらぼう！');
+  const others=TYPES.filter(t=>t.id!==tid),foe=others[Math.floor(Math.random()*others.length)],myLv=lvOf(tid);
+  let hp=[100,100],turn=1,beam=3,shield=4,charge=false,busy=false;const MAXT=10;
+  let atk;const nextAtk=()=>{atk=FOE_ATK[Math.floor(Math.random()*3)];atk.line=atk.lines[Math.floor(Math.random()*3)]};nextAtk();
+  const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const draw=msg=>{
+    $('#battleBox').innerHTML=`<div class="vs"><div><div id="me">${chara(T(tid))}</div><div class="hp"><i id="hp0" style="width:${hp[0]}%"></i></div><small>Lv.${myLv}　HP ${hp[0]}</small></div><b>VS</b><div><div id="foe">${chara(foe)}</div><div class="hp"><i id="hp1" style="width:${hp[1]}%"></i></div><small>${esc(foe.name)}　HP ${hp[1]}</small></div></div>
+    <p class="small" style="margin:6px 0 0">ターン ${turn}/${MAXT}${charge?'　🔥ためている（次のこうげき2倍）':''}</p>
+    <p id="blog" style="min-height:2.6em;font-weight:700;margin:4px 0">${msg}</p>
+    <div class="card" style="padding:8px 12px;margin:0 0 8px;background:#fff4e0">💬 ${esc(foe.name)}がかまえている：「${atk.line}」</div>
+    <div class="lbl" style="margin-top:0">こうげき</div><div class="chips" id="am">
+      <button type="button" class="chip" data-a="punch">👊 ぐるぐるパンチ</button>
+      <button type="button" class="chip" data-a="beam" ${beam?'':'disabled style="opacity:.35"'}>❓ 問いかけビーム（のこり${beam}）</button>
+      <button type="button" class="chip" data-a="charge" ${charge?'disabled style="opacity:.35"':''}>💪 ふんばってためる</button></div>
+    <div class="lbl">返し（ぼうぎょ・のこり${shield}回）</div><div class="chips" id="gm">${GUARDS.map(g=>`<button type="button" class="chip" data-g="${g.k}" ${shield?'':'disabled style="opacity:.35"'}>${g.n}</button>`).join('')}</div>
+    <details class="small"><summary>相性のヒント</summary>決めつけ（どうせ〇〇でしょ）→「それ、誰の言葉？」／比べる（みんなは〜）→「わたしはわたし」／ふつう押しつけ（ふつうは〜）→「ジャーッと流す」</details>`;
+    $('#am').onclick=e=>{const b=e.target.closest('.chip');if(b&&!b.disabled)act({a:b.dataset.a})};
+    $('#gm').onclick=e=>{const b=e.target.closest('.chip');if(b&&!b.disabled)act({g:b.dataset.g})};
+  };
+  const hit=id=>{const el=$(id);if(!el)return;el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit')};
+  async function act(c){if(busy)return;busy=true;let log='',foeDmg=R(16,24);
+    if(c.a){let d=0;
+      if(c.a==='punch')d=R(10,16)+myLv*2;
+      if(c.a==='beam'){beam--;d=R(22,30)+myLv*3}
+      if(c.a==='charge'){charge=true;log='💪 ふんばってパワーをためた！ '}
+      else{if(charge){d*=2;charge=false}hp[1]=Math.max(0,hp[1]-d);log=`${c.a==='beam'?'❓ 問いかけビーム':'👊 ぐるぐるパンチ'}！ ${d}ダメージ！ `}
+      hp[0]=Math.max(0,hp[0]-foeDmg);log+=`→ 「${atk.line}」で${foeDmg}ダメージを受けた…`}
+    else{shield--;const g=GUARDS.find(x=>x.k===c.g);
+      if(g.k===atk.k){const cd=R(14,20)+myLv*2;hp[1]=Math.max(0,hp[1]-cd);log=`✨ ぴったり！ ${g.say} ノーダメージ＋はね返して${cd}ダメージ！`}
+      else{const half=Math.round(foeDmg/2);hp[0]=Math.max(0,hp[0]-half);log=`🛡️ 返しがずれた…（相手は「${atk.n}」だった）${half}ダメージ`}}
+    hit(hp[1]<100?'#foe':'#me');draw(log);hit('#me');
+    await wait(500);busy=false;
+    if(hp[1]<=0)return end(true);if(hp[0]<=0)return end(false);
+    if(turn>=MAXT)return end(hp[0]>hp[1],true);
+    turn++;nextAtk();draw(log)}
+  function end(win,timeup){if(win){addWin('fight');burst(['🎉','⚔️','⭐','💩'],hp[0]>=70?4:1)}
+    $('#battleBox').innerHTML=`<div class="big" style="text-align:center">${win?'🎉 勝った！':'💧 流されちゃった…'}</div><p>${timeup?'10ターン終了。HPが多い方の勝ち！<br>':''}${win?'相手の言葉をちゃんと読んで、返せたね。':'言葉に飲まれた日もある。明日また生まれ直そう！'}</p><button class="btn" id="re">もう一回</button><button class="btn ghost" id="bk">もどる</button>`;
+    $('#re').onclick=()=>fightBattle(tid);$('#bk').onclick=battleMenu}
+  draw('相手がこっちを見ている…！');
 }
 }
 </script>
