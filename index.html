@@ -100,6 +100,9 @@ nav.tabs button.on{color:var(--ink)}
 .kit input{width:22px;height:22px;flex:none;accent-color:var(--mint)}.kit small{display:block;font-weight:400;color:var(--sub)}
 .cam{display:flex;gap:12px;align-items:center;margin-top:4px}
 .cam label{flex:1;margin:0;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.camv{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
+.camv.on{display:flex}.camv video{width:min(92vw,480px);aspect-ratio:1;object-fit:cover;border-radius:20px;background:#222}
+.camv .row{width:min(92vw,480px)}.camv .btn.ghost{color:#fff;border-color:#fff}.camv p{color:#fff;margin:0;text-align:center}
 .cam canvas{width:72px;height:72px;border-radius:14px;border:2.5px solid var(--ink);display:none;object-fit:cover}
 .auto{font-size:13px;color:var(--sub);margin:6px 0 0;min-height:1em}
 .hint{background:#e9f8f3;border:2px solid var(--ink);border-radius:14px;padding:10px 12px;margin-top:12px;font-size:14px}
@@ -126,7 +129,8 @@ nav.tabs button.on{color:var(--ink)}
 <section class="view on" id="v1">
   <h1>今日のうんこ、<br>どんな感じだった？</h1>
   <p class="lead">撮るか、選ぶだけ。毎日じゃなくてもOK。</p>
-  <div class="cam"><label class="btn ghost"><input type="file" id="cam" accept="image/*" capture="environment" hidden>📷 写真で色を読み取る</label><canvas id="camC" width="144" height="144" aria-label="撮った写真"></canvas></div>
+  <div class="cam"><button type="button" class="btn ghost" id="camOpen" style="flex:1;margin:0">📷 カメラを起動</button><input type="file" id="cam" accept="image/*" capture="environment" hidden><canvas id="camC" width="144" height="144" aria-label="撮った写真"></canvas></div>
+  <div class="camv" id="camV" role="dialog" aria-label="カメラ"><p>まんなかに入れて「撮る」を押してね</p><video id="camVid" playsinline muted autoplay></video><div class="row"><button type="button" class="btn ghost" id="camX">やめる</button><button type="button" class="btn pink" id="camShot">📸 撮る</button></div></div>
   <p class="auto" id="auto">写真はスマホの中だけで読み取り、保存も送信もしません。</p>
   <div class="lbl">かたち</div><div class="opts" id="shapes"></div>
   <div class="lbl">いろ</div><div class="opts" id="colors"></div>
@@ -286,15 +290,28 @@ opts('#shapes',SHAPES,'shape',shapeSvg);
 opts('#colors',COLORS,'color',o=>`<div class="sw" style="background:${o.c}"></div>`);
 opts('#moods',MOODS,'mood',o=>`<div style="font-size:28px;line-height:1.3">${o.e}</div>`);
 const pick=(el,v)=>$(el).querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
+function analyze(src,w,h){
+  const cv=$('#camC'),ctx=cv.getContext('2d'),m=Math.min(w,h);
+  ctx.drawImage(src,(w-m)/2,(h-m)/2,m,m,0,0,cv.width,cv.height);cv.style.display='block';
+  photo=readPhotoColor(cv);
+  if(!photo.auto){$('#auto').textContent='うまく読み取れなかった…明るいところでもう一度撮るか、下から選んでね。';photo=null;return}
+  sel.color=photo.auto;pick('#colors',photo.auto);
+  $('#auto').innerHTML=`📷 自動判定：<b>${COLORS.find(c=>c.id===photo.auto).n}</b>。ちがったら下で選び直してね。${photo.warn?'<br>⚠️ 気になる色が少し見えたよ。あとで「からだのヒント」を見てね。':''}`;
+}
+/* カメラをアプリの中で起動。使えない端末ではスマホのカメラアプリにまかせる */
+let camStream=null;
+const camStop=()=>{if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}$('#camV').classList.remove('on')};
+$('#camOpen').onclick=async()=>{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#cam').click();return}
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}
+  catch(e){$('#cam').click();return}
+  const v=$('#camVid');v.srcObject=camStream;$('#camV').classList.add('on');try{await v.play()}catch(e){}
+};
+$('#camX').onclick=camStop;
+$('#camShot').onclick=()=>{const v=$('#camVid');if(!v.videoWidth)return;analyze(v,v.videoWidth,v.videoHeight);camStop()};
 $('#cam').onchange=e=>{
   const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),img=new Image();
-  img.onload=()=>{const cv=$('#camC'),ctx=cv.getContext('2d'),m=Math.min(img.width,img.height);
-    ctx.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,cv.width,cv.height);URL.revokeObjectURL(url);cv.style.display='block';
-    photo=readPhotoColor(cv);e.target.value='';
-    if(!photo.auto){$('#auto').textContent='うまく読み取れなかった…明るいところでもう一度撮るか、下から選んでね。';photo=null;return}
-    sel.color=photo.auto;pick('#colors',photo.auto);
-    $('#auto').innerHTML=`📷 自動判定：<b>${COLORS.find(c=>c.id===photo.auto).n}</b>。ちがったら下で選び直してね。${photo.warn?'<br>⚠️ 気になる色が少し見えたよ。あとで「からだのヒント」を見てね。':''}`;
-  };img.src=url;
+  img.onload=()=>{analyze(img,img.width,img.height);URL.revokeObjectURL(url);e.target.value=''};img.src=url;
 };
 
 /* ===== 画面切替 ===== */
