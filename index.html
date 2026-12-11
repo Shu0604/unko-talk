@@ -65,8 +65,13 @@ input[type=text]{width:100%;font:inherit;padding:12px 14px;border-radius:14px;bo
 .pick .big{font-size:28px;min-width:56px;display:flex;flex-direction:column;align-items:center;line-height:1.1;border-radius:16px}.pick .big small{font-size:11px}
 .help{display:grid;gap:6px;margin-top:8px}.help a{display:block;background:#eef8ff;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;color:inherit;text-decoration:none}.help b{font-size:18px}
 .mem{margin:12px 0}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal b{font-size:12px}
+.cal .cd{aspect-ratio:1;border-radius:10px;border:1.5px solid #e6d9c8;background:#fff;font:inherit;font-size:12px;padding:0;cursor:pointer;color:inherit}.cal .cd.today{outline:3px solid #ffd93d}.cal .cd.sel{outline:3px solid var(--ink)}
+.calpal{margin:10px 0 4px;background:#fffaf2;border:2px dashed var(--ink);border-radius:14px;padding:10px}.pal{display:flex;flex-wrap:wrap;gap:16px 8px;margin-top:6px;padding-bottom:12px}.pal button{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);position:relative;cursor:pointer}.pal button span{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font-size:10px;white-space:nowrap}.pal .clr{width:auto;border-radius:99px;padding:0 12px;background:#fff;font:inherit;font-size:13px}
 .cal i{aspect-ratio:1;border-radius:10px;border:1.5px solid #e6d9c8;display:grid;place-items:center;font-size:12px;font-style:normal;background:#fff}.cal i.e{border:0;background:none}.cal i.today{outline:3px solid #ffd93d}
-.room{display:flex;flex-wrap:wrap;gap:6px}.room span{background:#fff6d6;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;font-weight:700}
+.room{display:flex;flex-wrap:wrap;gap:10px;padding:8px;background:linear-gradient(#fff6e8 70%,#f1dcc0 70%);border-radius:14px;border:2px solid var(--ink)}
+.room .fv{position:relative;width:62px;height:62px;border-radius:16px;border:2px solid var(--ink);background:#fff;font:inherit;cursor:pointer;display:grid;place-items:center;box-shadow:2px 2px 0 var(--ink);transition:transform .15s}
+.room .fv .fe{font-size:34px;line-height:1}.room .fv .fn{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%) scale(.6);opacity:0;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;font-weight:800;padding:3px 8px;border-radius:8px;white-space:nowrap;transition:.15s;z-index:2}
+.room .fv.open .fn{opacity:1;transform:translateX(-50%) scale(1)}.room .fv.open{transform:translateY(-3px)}
 .chip{border:2px solid var(--ink);background:#fff;border-radius:99px;padding:8px 14px;font:inherit;font-size:16px;cursor:pointer;min-height:44px;color:inherit}
 .chip.main{background:var(--pink);color:#fff}
 form.send{display:flex;gap:8px;position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));background:var(--bg);padding:6px 0}
@@ -196,6 +201,13 @@ nav.tabs button.on{color:var(--ink)}
 .depart b{position:relative;z-index:2;font-size:22px;background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:8px 14px;box-shadow:3px 3px 0 var(--ink);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 .depart .dme{width:130px;position:relative;z-index:2;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#fff 60%,#e6f7ff);border:3px solid var(--ink);padding:10px;box-shadow:0 0 0 6px rgba(255,255,255,.35)}
 .photo .me .chara,.away .chara{mix-blend-mode:multiply}
+.chara.rbw{position:relative;isolation:isolate}
+.chara.bz{background:none;mix-blend-mode:normal}.chara.bz svg,.bzop svg,.bzbig svg{width:100%;height:auto;display:block;overflow:visible}
+.bzop{width:56px;margin:0 auto}
+.bzprev:not(:empty){display:flex;gap:12px;align-items:center;background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:10px 12px;margin-top:8px}.bzbig{width:96px;flex:none;animation:bob 2.4s ease-in-out infinite}
+.chara.rbw::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#ff4d4d,#ffa63d,#ffe14d,#5ccf7a,#4ab3ff,#8a6bff,#ff6fc8,#ff4d4d);mix-blend-mode:color;pointer-events:none;animation:rbwmove 4s linear infinite}
+@keyframes rbwmove{to{filter:hue-rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.chara.rbw::after{animation:none}}
 .depart .dskip{position:absolute;right:14px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:3;border:2px solid var(--ink);background:#fff;border-radius:99px;padding:8px 16px;font:inherit;font-weight:800}
 .d1 .toi{font-size:130px;line-height:1;order:2}.d1 .dme{order:1;animation:dropIn 1.6s ease-in forwards}.d1 b{order:3}
 @keyframes dropIn{0%{transform:translateY(-40px)}55%{transform:translateY(60px) rotate(200deg) scale(.8)}100%{transform:translateY(150px) rotate(620deg) scale(.1);opacity:0}}
@@ -224,6 +236,7 @@ nav.tabs button.on{color:var(--ink)}
 .dexbar{height:14px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;margin:4px 0 12px}
 .dexbar i{display:block;height:100%;background:var(--pink);transition:width .8s}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.src{display:block;font-size:11px;color:#8a7a6a;margin-top:4px}
 </style>
 </head>
 <body>
@@ -237,7 +250,7 @@ nav.tabs button.on{color:var(--ink)}
   <div class="cam"><button type="button" class="btn ghost" id="camOpen" style="flex:1;margin:0">📷 カメラを起動</button><input type="file" id="cam" accept="image/*" capture="environment" hidden><canvas id="camC" width="144" height="144" aria-label="撮った写真"></canvas></div>
   <div class="camv" id="camV" role="dialog" aria-label="カメラ"><p id="camMsg">まんなかに入れて「撮る」を押してね</p><div class="camf"><video id="camVid" playsinline muted autoplay></video><div class="guide" id="camGuide"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="row"><button type="button" class="btn ghost" id="camX">やめる</button><button type="button" class="btn pink" id="camShot">📸 撮る</button></div></div>
   <p class="auto" id="auto">写真はスマホの中だけで読み取り、保存も送信もしません。</p>
-  <div class="lbl">かたち</div><div class="opts" id="shapes"></div>
+  <div class="lbl">かたち</div><div class="opts" id="shapes"></div><div id="bzPrev" class="bzprev" aria-live="polite"></div>
   <div class="lbl">いろ</div><div class="opts" id="colors"></div>
   <div class="lbl">出たときの気分</div><div class="opts" id="moods"></div>
   <label class="kit"><input type="checkbox" id="kit"><span>🧬 DNA検査キットの結果も読み込む<small>月1回くらい。属レベルで6種類の菌のバランスを調べます（キットを撮らない時はデモ値）</small></span></label>
@@ -355,8 +368,10 @@ function charaStyle(t){
   const px=S.x[c]/(S.W-S.cw)*100,py=S.y[r]/(S.H-S.ch)*100;
   return `background-image:url('${S.src}');background-size:${S.W/S.cw*100}% ${S.H/S.ch*100}%;background-position:${px}% ${py}%`;
 }
-const chara=(t,extra='')=>`<div class="chara" style="${charaStyle(t)}" role="img" aria-label="${esc(t.name)}"${extra}></div>`;
-const setChara=(el,t)=>{el.setAttribute('style',charaStyle(t));el.setAttribute('role','img');el.setAttribute('aria-label',t.name)};
+const chara=(t,extra='')=>{const sv=t.bz?bristolSvg(t.bz,t.col):'';return sv?`<div class="chara bz" role="img" aria-label="${esc(t.name)}"${extra}>${sv}</div>`:`<div class="chara${t.rbw?' rbw':''}" style="${charaStyle(t)}" role="img" aria-label="${esc(t.name)}"${extra}></div>`};
+const PT=()=>({...T(pal.type),rbw:pal.color==='rainbow',bz:pal.shape,col:pal.color});
+const TL=id=>{const d=dex.filter(x=>x.type===id).slice(-1)[0];return {...T(id),rbw:!!(d&&d.rbw),bz:d&&d.shape,col:d&&d.color}};
+const setChara=(el,t)=>{const sv=t.bz?bristolSvg(t.bz,t.col):'';el.innerHTML=sv;el.classList.toggle('bz',!!sv);if(sv)el.removeAttribute('style');else el.setAttribute('style',charaStyle(t));el.classList.toggle('rbw',!sv&&!!t.rbw);el.setAttribute('role','img');el.setAttribute('aria-label',t.name)};
 const T=id=>TYPES.find(t=>t.id===id);
 
 /* ===== 記録の選択肢 ===== */
@@ -406,11 +421,56 @@ function opts(el,list,key,render){
   $(el).innerHTML=list.map(o=>`<button type="button" class="opt" data-v="${o.id}" aria-pressed="${sel[key]===o.id}">${render(o)}${o.n}</button>`).join('');
   $(el).onclick=e=>{const b=e.target.closest('.opt');if(!b)return;sel[key]=b.dataset.v;$(el).querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 }
-const shapeSvg=o=>(o.b?`<small style="display:block;font-size:12px;color:var(--sub)">タイプ${o.b}</small>`:'<small style="display:block;font-size:12px;color:var(--sub)">あそび</small>')+`<svg viewBox="0 0 80 64" aria-hidden="true"><path d="${o.d}" fill="#c9895f" stroke="#2b1a10" stroke-width="2.5"/></svg>`;
+const shapeSvgOld=o=>(o.b?`<small style="display:block;font-size:12px;color:var(--sub)">タイプ${o.b}</small>`:'<small style="display:block;font-size:12px;color:var(--sub)">あそび</small>')+`<svg viewBox="0 0 80 64" aria-hidden="true"><path d="${o.d}" fill="#c9895f" stroke="#2b1a10" stroke-width="2.5"/></svg>`;
+/* ブリストルスケールのキャラクター（タイプ1〜7）。えらんだ形と色で、相棒の見た目が決まる */
+const OL='#2b1a10';
+function bzFace(cx,cy,s,m){
+  const eye=(x,shut)=>shut?`<path d="M${x-5*s} ${cy} q${5*s} ${4*s} ${10*s} 0" fill="none" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="${cy}" rx="${6*s}" ry="${7*s}" fill="#fff" stroke="${OL}" stroke-width="${2.2*s}"/><circle cx="${x+1.2*s}" cy="${cy+1*s}" r="${3.2*s}" fill="${OL}"/><circle cx="${x+2.4*s}" cy="${cy-1*s}" r="${1*s}" fill="#fff"/>`;
+  const L=cx-9*s,R=cx+9*s,my=cy+12*s;let h='';
+  if(m==='grumpy')h=eye(L)+eye(R)+`<path d="M${L-6*s} ${cy-10*s} l${10*s} ${4*s}M${R+6*s} ${cy-10*s} l${-10*s} ${4*s}" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/><path d="M${cx-6*s} ${my+2*s} q${6*s} ${-4*s} ${12*s} 0" fill="none" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/>`;
+  else if(m==='sleepy')h=eye(L,1)+eye(R,1)+`<ellipse cx="${cx}" cy="${my}" rx="${3*s}" ry="${2.4*s}" fill="${OL}"/><text x="${R+9*s}" y="${cy-8*s}" font-size="${9*s}" font-weight="900" fill="${OL}">z</text>`;
+  else if(m==='wow')h=eye(L)+eye(R)+`<ellipse cx="${cx}" cy="${my}" rx="${3.6*s}" ry="${4.4*s}" fill="${OL}"/>`;
+  else if(m==='dizzy')h=`<path d="M${L-4*s} ${cy-4*s}l${8*s} ${8*s}M${L+4*s} ${cy-4*s}l${-8*s} ${8*s}M${R-4*s} ${cy-4*s}l${8*s} ${8*s}M${R+4*s} ${cy-4*s}l${-8*s} ${8*s}" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/><path d="M${cx-8*s} ${my} q${2*s} ${-3*s} ${4*s} 0 t${4*s} 0 t${4*s} 0 t${4*s} 0" fill="none" stroke="${OL}" stroke-width="${2.4*s}" stroke-linecap="round"/>`;
+  else h=eye(L)+eye(R)+`<path d="M${cx-8*s} ${my-2*s} q${8*s} ${10*s} ${16*s} 0z" fill="${OL}"/><path d="M${cx-4*s} ${my+2.6*s} q${4*s} ${3*s} ${8*s} 0" fill="#ff8fa3"/>`;
+  return h+`<ellipse cx="${L-4*s}" cy="${cy+8*s}" rx="${3.4*s}" ry="${2*s}" fill="#ff8fa3" opacity=".55"/><ellipse cx="${R+4*s}" cy="${cy+8*s}" rx="${3.4*s}" ry="${2*s}" fill="#ff8fa3" opacity=".55"/>`;
+}
+let bzN=0;
+function bristolSvg(shape,color){
+  const C=(COLORS.find(c=>c.id===color)||COLORS[0]),rb=color==='rainbow',gid='bzg'+(++bzN);
+  const F=rb?`url(#${gid})`:C.c,def=rb?`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".2" stop-color="#ffb347"/><stop offset=".4" stop-color="#ffe066"/><stop offset=".6" stop-color="#6ddc8b"/><stop offset=".8" stop-color="#6bb8ff"/><stop offset="1" stop-color="#b48cff"/></linearGradient></defs>`:'';
+  const circ=(a,w)=>a.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" ${w}/>`).join('');
+  const blobs=a=>circ(a,`fill="${OL}" stroke="${OL}" stroke-width="7"`)+circ(a,`fill="${F}"`);
+  const tube=(d,w)=>`<path d="${d}" fill="none" stroke="${OL}" stroke-width="${w+7}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${F}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const shine=(x,y,r=5)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.6}" fill="#fff" opacity=".45" transform="rotate(-25 ${x} ${y})"/>`;
+  let b='';
+  switch(shape){
+   case 'koro':{const L=[[60,52,20],[28,72,13],[92,74,12],[46,96,10],[82,26,9],[24,40,8]];
+     b=L.map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${F}" stroke="${OL}" stroke-width="3.2"/>`+shine(x-r*.4,y-r*.45,r*.28)+(i?`<circle cx="${x-r*.3}" cy="${y-r*.05}" r="${r*.13}" fill="${OL}"/><circle cx="${x+r*.3}" cy="${y-r*.05}" r="${r*.13}" fill="${OL}"/>`:'')).join('')+bzFace(60,48,.82,'smile');break}
+   case 'gotsu':{const L=[[20,66,15],[38,56,18],[60,52,19],[82,56,18],[100,66,15],[48,74,14],[72,74,14]];
+     b=blobs(L)+shine(36,46,6)+bzFace(60,56,.9,'grumpy');break}
+   case 'hibi':b=tube('M20 70 Q60 36 100 70',34)+shine(42,50,6)+`<path d="M38 50 l5 6 l-4 5 M58 40 l3 7 l-4 5 l3 4 M80 49 l-4 6 l4 5" fill="none" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/>`+bzFace(60,60,.82,'smile');break;
+   case 'banana':b=tube('M16 52 Q60 98 104 52',32)+shine(30,58,6)+shine(88,58,5)+bzFace(60,66,.9,'smile');break;
+   case 'soft':{const E=[[30,74,19,15],[60,60,24,19],[92,74,19,15]];
+     b=E.map(([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${F}" stroke="${OL}" stroke-width="3.2"/>`+shine(x-rx*.35,y-ry*.45,rx*.22)).join('')+bzFace(60,58,.85,'sleepy');break}
+   case 'doro':{const fz=[[18,80,7],[26,64,7],[36,52,8],[50,42,8],[64,38,9],[78,42,8],[90,52,8],[100,66,7],[104,80,7],[60,82,30]];
+     b=blobs(fz)+`<path d="M22 92 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0" fill="${F}" stroke="${OL}" stroke-width="3"/>`+`<circle cx="30" cy="100" r="4" fill="${F}" stroke="${OL}" stroke-width="2.4"/><circle cx="94" cy="102" r="3" fill="${F}" stroke="${OL}" stroke-width="2.4"/>`+bzFace(62,66,.9,'dizzy');break}
+   case 'water':b=`<ellipse cx="60" cy="84" rx="50" ry="16" fill="${F}" stroke="${OL}" stroke-width="3.2" opacity=".85"/><ellipse cx="60" cy="84" rx="34" ry="9" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/><ellipse cx="60" cy="84" rx="18" ry="4.5" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>`+
+     `<path d="M30 30 q-8 12 0 16 q8 -4 0 -16z" fill="${F}" stroke="${OL}" stroke-width="2.6" opacity=".9"/><path d="M92 22 q-6 9 0 12 q6 -3 0 -12z" fill="${F}" stroke="${OL}" stroke-width="2.4" opacity=".9"/><path d="M74 46 q-5 7 0 10 q5 -3 0 -10z" fill="${F}" stroke="${OL}" stroke-width="2.2" opacity=".9"/>`+bzFace(60,76,.78,'wow');break;
+   default:return '';
+  }
+  return `<svg viewBox="0 0 120 116" aria-hidden="true">${def}${b}</svg>`;
+}
+
+const shapeSvg=o=>(o.b?`<small style="display:block;font-size:12px;color:var(--sub)">タイプ${o.b}</small>`:'<small style="display:block;font-size:12px;color:var(--sub)">あそび</small>')+(o.b?`<div class="bzop">${bristolSvg(o.id,sel.color)}</div>`:shapeSvgOld(o).replace(/^<small[^>]*>[^<]*<\/small>/,''));
+const BZ_TALK={koro:'コロコロに分かれてるよ。水分少なめかも？',gotsu:'ゴツゴツかたまってるよ。ちょっとかため！',hibi:'ひびわれソーセージ。もうすこしでバナナ！',banana:'つるんとバナナ。いちばん理想のかたち！',soft:'ふにゃっとやわらか。まあまあいい感じ！',doro:'どろどろ。おなか、だいじょうぶかな？',water:'みずみたい。おなかを休めてね。'};
+function updBz(){const box=$('#bzPrev');if(!box)return;const o=SHAPES.find(x=>x.id===sel.shape);
+  $('#shapes').querySelectorAll('.opt').forEach(b=>{const x=SHAPES.find(s=>s.id===b.dataset.v);const d=b.querySelector('.bzop');if(d&&x)d.innerHTML=bristolSvg(x.id,sel.color)});
+  box.innerHTML=o&&o.b?`<div class="bzbig">${bristolSvg(o.id,sel.color)}</div><div><b>タイプ${o.b}：${esc(o.n)}</b><div class="small">${BZ_TALK[o.id]||''}</div><div class="small">この形と色のキャラが生まれるよ</div></div>`:'';}
 opts('#shapes',SHAPES,'shape',shapeSvg);
 opts('#colors',COLORS,'color',o=>`<div class="sw" style="background:${o.c}"></div>`);
 opts('#moods',MOODS,'mood',o=>`<div style="font-size:28px;line-height:1.3">${o.e}</div>`);
-const pick=(el,v)=>$(el).querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
+$('#shapes').addEventListener('click',()=>setTimeout(updBz));$('#colors').addEventListener('click',()=>setTimeout(updBz));setTimeout(updBz);
+const pick=(el,v)=>{$(el).querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));updBz()};
 /* 写真から形を読む：うんこの部分を切り出し、数・細長さ・でこぼこ・ひび・ふちのくずれでタイプ1〜7に分ける（目安） */
 function readPhotoShape(src,w,h){
   const N=128,cv=document.createElement('canvas');cv.width=cv.height=N;const ctx=cv.getContext('2d',{willReadFrequently:true}),m=Math.min(w,h);
@@ -638,7 +698,7 @@ $('#go').onclick=()=>{
   const kit=$('#kit').checked;
   research.push({t:new Date().toISOString(),photo:!!photo,auto:photo?photo.auto:'',autoShape:photo&&photo.shape||'',warn:photo&&photo.warn||'',color:sel.color,shape:sel.shape,mood:sel.mood,kit,kitPhoto:kit&&!!kitGenes,genes:kit&&kitGenes?kitGenes.join('/'):''});store.set('unko-research',research);
   pal={type:SHAPE2TYPE[sel.shape],...sel,genes:kit?(kitGenes||readKit()):null,kitPhoto:kit&&!!kitGenes};
-  show('v2');setChara($('#eggC'),T(pal.type));
+  show('v2');setChara($('#eggC'),PT());
   const photoHtml=`<div class="meter"><span>📷 写真から読めたこと</span><div>かたち：<b style="float:none">${nameOf(SHAPES,sel.shape)}</b>　いろ：<b style="float:none">${nameOf(COLORS,sel.color)}</b></div></div>`;
   $('#meters').innerHTML=photoHtml+(kit?`<div class="lbl" style="margin:6px 0 0">🧬 ${pal.kitPhoto?'キットの写真から読んだ':'6種類の'}菌のバランス${pal.kitPhoto?'':'（デモ値）'}</div>`+GENERA.map((x,i)=>`<div class="meter"><span>${x.n}</span><b>${pal.genes[i]}%</b><div class="bar"><i data-w="${pal.genes[i]}" style="background:${x.c}"></i></div></div>`).join(''):'');
   $('#scanNote').textContent=(kit?'':'🧬 DNAキットを使うと、見た目ではわからない中身（6種類の菌のバランス）が相棒の「遺伝子」になるよ。')+'※体調の目安とキャラづくり用です。医療の診断ではありません。';
@@ -652,7 +712,7 @@ const NICKS=['もりお','うんぴ','バナお','つるり','ぷりん','もこ
 $('#dice').onclick=()=>{const n=NICKS[Math.floor(Math.random()*NICKS.length)];$('#nick').value=n;toast('「'+n+'」はどう？')};
 function born(){
   const t=T(pal.type);
-  setChara($('#heroC'),t);
+  setChara($('#heroC'),PT());if(pal.color==='rainbow')setTimeout(()=>toast('🌈 にじいろのうんこが生まれた！'),600);
   $('#ptype').textContent=t.name;
   $('#plv').textContent=`図鑑 ${countOf(t.id)}体目 → この子で${countOf(t.id)+1}体目`;
   $('#pdesc').textContent=t.desc;
@@ -700,7 +760,7 @@ async function getSample(){
 let history=[],turn=0,label='',busy=false;
 function bubble(text,me){
   const m=document.createElement('div');m.className='msg'+(me?' me':'');
-  m.innerHTML=(me?'':chara(T(pal.type)))+'<div class="b"></div>';
+  m.innerHTML=(me?'':chara(PT()))+'<div class="b"></div>';
   m.querySelector('.b').textContent=text;
   $('#chat').append(m);m.scrollIntoView({block:'end',behavior:'smooth'});return m;
 }
@@ -850,7 +910,7 @@ function crisisReply(){
 }
 function byeTalk(){
   const before=lvOf(pal.type),date=new Date().toLocaleDateString('ja-JP');
-  dex.push({type:pal.type,nick:pal.nick,date,label:'',talk:topic?topic.c:'おしゃべり',gift:GIFTS[(dex.length+3)%GIFTS.length],genes:pal.genes||null});store.set('unko-dex',dex);updDays();
+  dex.push({type:pal.type,nick:pal.nick,rbw:pal.color==='rainbow',shape:pal.shape,color:pal.color,date,label:'',talk:topic?topic.c:'おしゃべり',gift:GIFTS[(dex.length+3)%GIFTS.length],genes:pal.genes||null});store.set('unko-dex',dex);updDays();
   bubble('またね！きょうの答えは、図鑑の「きぶんカレンダー」と「相棒の部屋」に残しておいたよ。');
   if(lvOf(pal.type)>before){burst(['🎉','⭐','💩','✨']);toast(`🎉 ${T(pal.type).name}が Lv.${lvOf(pal.type)} になった！`)}
   setChips([{t:'図鑑を見る 📖',a:'dex',main:true},{t:'あしたのうんこでまた会おう',a:'home'}]);
@@ -913,7 +973,7 @@ $('#send').onsubmit=async e=>{
 function goFlush(){
   if(!label&&topic&&topic.moya){const m=answers.filter(x=>x.c==='ちょっとモヤッと').pop();if(m)label=m.a.slice(0,20)}
   label=label||guessLabel();
-  $('#labelInp').value=label;$('#flushW').textContent=label;setChara($('#flushC'),T(pal.type));
+  $('#labelInp').value=label;$('#flushW').textContent=label;setChara($('#flushC'),PT());
   $('#toilet').classList.remove('flush');$('#result').innerHTML='';$('#flush').hidden=false;show('v5');
 }
 $('#labelInp').oninput=e=>$('#flushW').textContent=e.target.value||'　';
@@ -924,7 +984,7 @@ $('#flush').onclick=()=>{
   const date=new Date().toLocaleDateString('ja-JP');
   const before=lvOf(pal.type);
   const gift=GIFTS[(dex.length+label.length)%GIFTS.length];
-  dex.push({type:pal.type,nick:pal.nick,date,label,gift,genes:pal.genes||null});store.set('unko-dex',dex);updDays();
+  dex.push({type:pal.type,nick:pal.nick,date,label,gift,genes:pal.genes||null,rbw:pal.color==='rainbow',shape:pal.shape,color:pal.color});store.set('unko-dex',dex);updDays();
   const up=lvOf(pal.type)>before;
   setTimeout(()=>{
     $('#result').innerHTML=`<div class="card" style="margin-top:16px"><div class="small">${esc(date)}・${esc(pal.nick)}より</div>
@@ -949,11 +1009,11 @@ function resetPhoto(){kitGenes=null;$('#kitPrev').innerHTML='';$('#kitNote').tex
 /* ===== たび：あたりまえがちがう人のところへ行って、価値観を持って帰ってくる ===== */
 const HOSTS=[
  {e:'🍛',name:'手で食べる家族',rule:'ごはんを手で食べる',pc:['えっ…ごはんを手で食べてる！ ぼく、思わず「きたない」って思っちゃった。','よく見たら、食べる前にしっかり手を洗って、決まった手だけを使ってた。ちゃんとルールがあるんだ。','ぼくもやってみたら、指で温かさや感触がわかって、なんだかおいしい！','「きたない」って、ぼくの知ってるルールだけで決めつけてたのかも。'],value:'世界では、約4割の人が手で食べる文化の中でくらしているといわれる',msg:['えっ、手で食べてる！？','手を洗うルールがあった！','やってみたら、おいしい！','世界の約4割が手で食べる'],ph:[['🍛','🤲','😳'],['🧼','💧','🖐️'],['🍛','😋','✨'],['🍛','👨‍👩‍👧','💡']],bg:'#fff1d6,#ffb36b'},
- {e:'🦗',name:'虫を食べる村',rule:'虫をおやつに食べる',pc:['虫を食べてる…！？ 無理無理、気持ち悪い…','子どもたちがおやつみたいに食べてる。栄養もたっぷりなんだって。','おそるおそる一口…エビみたいに香ばしい！','「気持ち悪い」は、見たことがなかっただけかもしれない。'],value:'世界では、約20億人がふだんから虫を食べているといわれる（国連食糧農業機関）',msg:['虫がおやつ…！？','栄養たっぷりなんだって','エビみたいで香ばしい！','約20億人が虫を食べてる'],ph:[['🦗','😱','🌾'],['🦗','💪','🌱'],['🦗','😋','🔥'],['🌾','🏡','💡']],bg:'#eaf8d9,#9ed36a'},
- {e:'🍜',name:'麺をすすらない家',rule:'麺を音を立てずに食べる',pc:['麺をすすっちゃダメなの！？ 音を立てるのがおいしい食べ方なのに…','この家では、静かに食べるのが「いっしょに食べる人への思いやり」なんだって。','静かに食べてみたら、みんなの話し声がよく聞こえた。','ぼくの「ふつう」も、だれかから見たら「へん」なんだ。'],value:'めんをすすって食べるのがマナーの国は、世界では少数派',msg:['すすっちゃダメなの！？','静かに食べるのが思いやり','みんなの声がよく聞こえた','すする国は少数派なんだって'],ph:[['🍜','🙊','😳'],['🍜','🤫','💞'],['🍜','🗣️','👂'],['🍜','🌏','💡']],bg:'#e8efff,#9fb8ff'},
- {e:'🥗',name:'お肉を食べない家族',rule:'お肉を食べない',pc:['お肉なしで、ほんとに力が出るの？ さみしいごはんじゃない？','豆やナッツ、いろんな野菜で、テーブルがごちそうでいっぱい！','みんなで料理したら、毎日ちがう味でぜんぜん飽きない。','「ふつうのメニュー」って、ひとつじゃなかった。'],value:'インドでは、人口の2〜3割がベジタリアンだといわれる',msg:['お肉なしで大丈夫？','テーブルがごちそうだらけ！','毎日ちがう味で楽しい','インドは2〜3割がベジタリアン'],ph:[['🥗','🤔','🍖'],['🫘','🥕','🥑'],['🥘','👩‍🍳','😋'],['🥗','🌈','💡']],bg:'#f1fbe3,#b5e08a'},
+ {e:'🦗',name:'虫を食べる村',rule:'虫をおやつに食べる',pc:['虫を食べてる…！？ 無理無理、気持ち悪い…','子どもたちがおやつみたいに食べてる。栄養もたっぷりなんだって。','おそるおそる一口…エビみたいに香ばしい！','「気持ち悪い」は、見たことがなかっただけかもしれない。'],value:'世界では、約20億人の伝統的な食事に虫が使われているといわれる（国連食糧農業機関）',msg:['虫がおやつ…！？','栄養たっぷりなんだって','エビみたいで香ばしい！','約20億人が虫を食べてる'],ph:[['🦗','😱','🌾'],['🦗','💪','🌱'],['🦗','😋','🔥'],['🌾','🏡','💡']],bg:'#eaf8d9,#9ed36a'},
+ {e:'🍜',name:'麺をすすらない家',rule:'麺を音を立てずに食べる',pc:['麺をすすっちゃダメなの！？ 音を立てるのがおいしい食べ方なのに…','この家では、静かに食べるのが「いっしょに食べる人への思いやり」なんだって。','静かに食べてみたら、みんなの話し声がよく聞こえた。','ぼくの「ふつう」も、だれかから見たら「へん」なんだ。'],value:'めんの食べ方のマナーは、国や地域、家によってちがう',msg:['すすっちゃダメなの！？','静かに食べるのが思いやり','みんなの声がよく聞こえた','食べ方のマナーは場所によってちがうんだって'],ph:[['🍜','🙊','😳'],['🍜','🤫','💞'],['🍜','🗣️','👂'],['🍜','🌏','💡']],bg:'#e8efff,#9fb8ff'},
+ {e:'🥗',name:'お肉を食べない家族',rule:'お肉を食べない',pc:['お肉なしで、ほんとに力が出るの？ さみしいごはんじゃない？','豆やナッツ、いろんな野菜で、テーブルがごちそうでいっぱい！','みんなで料理したら、毎日ちがう味でぜんぜん飽きない。','「ふつうのメニュー」って、ひとつじゃなかった。'],value:'インドでは、人口の2〜4割がベジタリアンだといわれる（調べ方で数字がかわる）',msg:['お肉なしで大丈夫？','テーブルがごちそうだらけ！','毎日ちがう味で楽しい','インドは2〜3割がベジタリアン'],ph:[['🥗','🤔','🍖'],['🫘','🥕','🥑'],['🥘','👩‍🍳','😋'],['🥗','🌈','💡']],bg:'#f1fbe3,#b5e08a'},
  {e:'🫓',name:'食べさせ合う家',rule:'相手の口にごはんを運ぶ',pc:['人の口にごはんを運んでる！？ はずかしくない…？','それは「あなたを大事に思ってるよ」っていう気持ちの伝え方なんだって。','ぼくも一口もらったら、なんだか家族になれた気がした。','やさしさの形って、言葉だけじゃないんだ。'],value:'エチオピアでは、相手の口に食べ物を運ぶ「グルシャ」が愛情のしるし',msg:['人の口にごはんを！？','大事に思う気持ちなんだって','家族になれた気がした','エチオピアでは愛情のしるし'],ph:[['🫓','😳','🙌'],['🫓','💞','👐'],['🫓','🤗','🏠'],['💞','🌍','💡']],bg:'#fff0e6,#ffb38f'},
- {e:'🐟',name:'においの強い発酵食の町',rule:'においの強い発酵食が大好き',pc:['うっ、すごいにおい…くさい！','町の人はこのにおいを「おいしそう！」って言ってる。','鼻をつまんで一口…あれ、深い味！','ぼくだって、においで嫌われがち。「くさい」で決めつけられるつらさ、知ってたのに。'],value:'日本の納豆やくさやも、海外では「においが強い食べ物」として知られている',msg:['うっ、すごいにおい！','町の人は「おいしそう」だって','あれ、深い味！','納豆もにおいの強い食べ物'],ph:[['🐟','🤢','💨'],['🐟','😍','🏘️'],['🐟','😋','✨'],['💩','🐟','💡']],bg:'#e6f6fb,#8fd0e6'}];
+ {e:'🐟',name:'においの強い発酵食の町',rule:'においの強い発酵食が大好き',pc:['うっ、すごいにおい…くさい！','町の人はこのにおいを「おいしそう！」って言ってる。','鼻をつまんで一口…あれ、深い味！','ぼくだって、においで嫌われがち。「くさい」で決めつけられるつらさ、知ってたのに。'],value:'日本の納豆やくさやも、においが強い発酵食品。海外の人がおどろくこともある',msg:['うっ、すごいにおい！','町の人は「おいしそう」だって','あれ、深い味！','納豆もにおいの強い食べ物'],ph:[['🐟','🤢','💨'],['🐟','😍','🏘️'],['🐟','😋','✨'],['💩','🐟','💡']],bg:'#e6f6fb,#8fd0e6'}];
 const STAGE=['とまどい','よく見てみた','やってみた','わかった'],BIAS=[90,65,40,15];
 const DUR=[['発表デモ（1分）',60e3,'demo'],['2日（朝とお昼に1通ずつ）',0,'m2'],['4日（毎朝1通）',0,'m4']];
 /* 手紙は朝7〜9時ごろ（うんこが出やすい時間）に届く。デモだけは1分で4通 */
@@ -991,22 +1051,22 @@ const W_LAND=[
  [[114,-22],[122,-17],[131,-12],[137,-12],[142,-11],[146,-19],[153,-26],[150,-37],[141,-38],[131,-31],[115,-34]]];
 /* g: choice（3択）/ ox（○×）/ slider（数をあてる） */
 const SPOTS={jp:[
- {id:'hokkaido',more:[{g:'choice',q:'北海道の面積は、日本全体のおよそどれくらい？',a:'約5分の1',o:['約2分の1','約50分の1']},{g:'ox',q:'北海道の家の窓は、寒くても一枚ガラスがふつう。',a:false,x:'寒さに負けないよう、二重窓（二重サッシ）の家が多いよ。'}],n:'北海道',e:'🍜',at:[142.8,43.3],fact:'北海道で人気のカップ焼きそば「やきそば弁当」には中華スープの素が入っていて、湯切りしたお湯でスープを作って飲む。',g:'choice',q:'やきそば弁当の、湯切りしたお湯はどうする？',a:'スープにして飲む',o:['すぐに捨てる','めんにもう一度かける']},
- {id:'aomori',more:[{g:'choice',q:'青森の夏、光る大きな人形の山車が街をねり歩くお祭りは？',a:'ねぶた祭',o:['阿波おどり','雪まつり']},{g:'ox',q:'青森と北海道は、海の下を通るトンネルでつながっている。',a:true,x:'青函トンネル。新幹線も通っているよ。'}],n:'青森',e:'🍎',at:[140.7,40.7],fact:'日本でとれるりんごの、およそ6割が青森県産。りんごの品種は日本だけで2000以上あるとも言われる。',g:'slider',q:'青森のりんごは、日本のりんごの約何％？',ans:60,tol:10,unit:'％'},
- {lr:1,id:'nagano',more:[{g:'choice',q:'長野県ととなり合っている都道府県はいくつ？',a:'8つ',o:['3つ','5つ']},{g:'ox',q:'長野県には、海水浴場がたくさんある。',a:false,x:'長野県は海に面していない「海なし県」だよ。'}],n:'長野',e:'🦗',at:[138.2,36.2],fact:'長野県の一部では、イナゴのつくだ煮や「蜂の子」（ハチの幼虫）が昔から食べられてきた。山に囲まれた土地の、大切なたんぱく源だった。',g:'ox',q:'長野では、ハチの幼虫「蜂の子」が食べられてきた。',a:true},
- {id:'toyama',more:[{g:'choice',q:'富山湾で春に青白く光る、小さなイカは？',a:'ホタルイカ',o:['スルメイカ','ダイオウイカ']},{g:'ox',q:'昆布がほとんどとれない富山だけど、家で昆布を買う量は全国トップクラス。',a:true,x:'北前船が運んだ昆布の文化が、いまも残っているんだ。'}],n:'富山',e:'🌊',at:[137.2,36.7],fact:'富山では昆布がほとんどとれないのに、昆布をよく食べる。江戸時代、北海道と大阪を行き来した「北前船」が富山に寄って、昆布を運んだから。',g:'choice',q:'富山で、さしみを昆布ではさんで味をうつす料理は？',a:'昆布じめ',o:['昆布アイス','昆布ラーメン']},
- {id:'aichi',more:[{g:'choice',q:'名古屋の「ひつまぶし」は、何をのせたごはん？',a:'うなぎ',o:['えび','とり肉']},{g:'ox',q:'愛知県は、自動車をつくる量がとても多い県。',a:true,x:'ものづくりがさかんで、工業の出荷額は全国1位が続いているよ。'}],n:'愛知',e:'☕',at:[137.1,35],fact:'愛知の喫茶店では、朝に飲み物を頼むと、トーストやゆで卵などがおまけでつく「モーニング」が多い。',g:'choice',q:'愛知の喫茶店のモーニング。朝コーヒーを頼むと？',a:'トーストやゆで卵がついてくる',o:['値段が2倍になる','おかわりが禁止になる']},
- {id:'kagawa',more:[{g:'choice',q:'香川県の面積は、47都道府県の中でどれくらい？',a:'いちばん小さい',o:['いちばん大きい','ちょうどまん中']},{g:'choice',q:'香川のうどんのだしに使う「いりこ」って何？',a:'小さな魚を煮て干したもの',o:['海藻','きのこ']}],n:'香川',e:'🍲',at:[134,34.25],fact:'香川は「うどん県」とも呼ばれるほど、うどんにお金を使う。セルフの店では、自分でめんを湯通しして温めたり、天ぷらを選んだりする。',g:'ox',q:'香川のセルフうどん店では、自分でめんを温めることがある。',a:true},
- {id:'okinawa',more:[{g:'choice',q:'沖縄で「ゴーヤー」とよばれる野菜は？',a:'にがうり',o:['なす','かぼちゃ']},{g:'ox',q:'沖縄では、冬になると毎年雪が積もる。',a:false,x:'冬でもあたたかくて、雪はほとんどふらないよ。'}],n:'沖縄',e:'🌺',at:[127.8,26.4],fact:'沖縄では春の「シーミー（清明祭）」に、家族や親せきがお墓の前に集まり、ごちそうを広げてご先祖さまといっしょに食べる。',g:'choice',q:'シーミー（清明祭）では、お墓の前で何をする？',a:'家族でごちそうを食べる',o:['運動会をする','だれも近づかない']}],
+ {id:'hokkaido',more:[{g:'choice',q:'北海道の面積は、日本全体のおよそどれくらい？',a:'約5分の1',o:['約2分の1','約50分の1'],s:'国土地理院「全国都道府県市区町村別面積調」'},{g:'ox',q:'北海道の家の窓は、寒くても一枚ガラスがふつう。',a:false,x:'寒さに負けないよう、二重窓や、ガラスを2〜3枚重ねた断熱窓の家が多いよ。',s:'北海道立総合研究機構「北海道の住宅」'}],n:'北海道',e:'🍜',at:[142.8,43.3],fact:'北海道で人気のカップ焼きそば「やきそば弁当」には中華スープの素が入っていて、湯切りしたお湯でスープを作って飲む。',g:'choice',q:'やきそば弁当の、湯切りしたお湯はどうする？',a:'スープにして飲む',o:['すぐに捨てる','めんにもう一度かける'],s:'東洋水産「やきそば弁当」商品情報ほか'},
+ {id:'aomori',more:[{g:'choice',q:'青森の夏、光る大きな人形の山車が街をねり歩くお祭りは？',a:'ねぶた祭',o:['阿波おどり','雪まつり'],s:'青森ねぶた祭実行委員会 公式サイト'},{g:'ox',q:'青森と北海道は、海の下を通るトンネルでつながっている。',a:true,x:'青函トンネル。新幹線も通っているよ。',s:'鉄道・運輸機構「青函トンネル」'}],n:'青森',e:'🍎',at:[140.7,40.7],fact:'日本でとれるりんごの、およそ6割が青森県産。りんごの品種は日本だけで約2000種類あるといわれる。',g:'slider',q:'青森のりんごは、日本のりんごの約何％？',ans:60,tol:10,unit:'％',s:'農林水産省「作物統計」(2024)'},
+ {lr:1,id:'nagano',more:[{g:'choice',q:'長野県ととなり合っている都道府県はいくつ？',a:'8つ',o:['3つ','5つ'],s:'長野県「長野県のプロフィール」'},{g:'ox',q:'長野県には、海水浴場がたくさんある。',a:false,x:'長野県は海に面していない「海なし県」だよ。',s:'長野県「長野県のプロフィール」'}],n:'長野',e:'🦗',at:[138.2,36.2],fact:'長野県の一部では、イナゴのつくだ煮や「蜂の子」（ハチの幼虫）が昔から食べられてきた。山に囲まれた土地の、大切なたんぱく源だった。',g:'ox',q:'長野では、ハチの幼虫「蜂の子」が食べられてきた。',a:true,s:'農林水産省「うちの郷土料理」'},
+ {id:'toyama',more:[{g:'choice',q:'富山湾で春に青白く光る、小さなイカは？',a:'ホタルイカ',o:['スルメイカ','ダイオウイカ'],s:'富山県 水産情報・日本大百科全書'},{g:'ox',q:'昆布がほとんどとれない富山だけど、家で昆布を買う量は全国トップクラス。',a:true,x:'北前船が運んだ昆布の文化が、いまも残っているんだ。',s:'総務省統計局「家計調査」(2022〜2024年平均)'}],n:'富山',e:'🌊',at:[137.2,36.7],fact:'富山では昆布がほとんどとれないのに、昆布をよく食べる。江戸時代、北海道と大阪を行き来した「北前船」が富山に寄って、昆布を運んだから。',g:'choice',q:'富山で、さしみを昆布ではさんで味をうつす料理は？',a:'昆布じめ',o:['昆布アイス','昆布ラーメン'],s:'農林水産省「にっぽん伝統食図鑑」'},
+ {id:'aichi',more:[{g:'choice',q:'名古屋の「ひつまぶし」は、何をのせたごはん？',a:'うなぎ',o:['えび','とり肉'],s:'農林水産省「うちの郷土料理」'},{g:'ox',q:'愛知県は、自動車をつくる量がとても多い県。',a:true,x:'ものづくりがさかんで、工業の出荷額は全国1位が続いているよ。',s:'経済産業省「経済構造実態調査」(2024)'}],n:'愛知',e:'☕',at:[137.1,35],fact:'愛知の喫茶店では、朝に飲み物を頼むと、トーストやゆで卵などがおまけでつく「モーニング」が多い。',g:'choice',q:'愛知の喫茶店のモーニング。朝コーヒーを頼むと？',a:'トーストやゆで卵がついてくる',o:['値段が2倍になる','おかわりが禁止になる'],s:'愛知県観光協会「Aichi Now」'},
+ {id:'kagawa',more:[{g:'choice',q:'香川県の面積は、47都道府県の中でどれくらい？',a:'いちばん小さい',o:['いちばん大きい','ちょうどまん中'],s:'国土地理院「全国都道府県市区町村別面積調」'},{g:'choice',q:'香川のうどんのだしに使う「いりこ」って何？',a:'小さな魚を煮て干したもの',o:['海藻','きのこ'],s:'日本大百科全書「煮干し」'}],n:'香川',e:'🍲',at:[134,34.25],fact:'香川は「うどん県」とも呼ばれるほど、うどんにお金を使う。セルフの店では、自分でめんを湯通しして温めたり、天ぷらを選んだりする。',g:'ox',q:'香川のセルフうどん店では、自分でめんを温めることがある。',a:true,s:'香川県観光協会「うどん県旅ネット」'},
+ {id:'okinawa',more:[{g:'choice',q:'沖縄で「ゴーヤー」とよばれる野菜は？',a:'にがうり',o:['なす','かぼちゃ'],s:'農林水産省「うちの郷土料理」'},{g:'ox',q:'沖縄では、冬になると毎年雪が積もる。',a:false,x:'冬でもあたたかくて、雪はほとんどふらないよ。',s:'沖縄気象台「沖縄の気候」'}],n:'沖縄',e:'🌺',at:[127.8,26.4],fact:'沖縄では春の「シーミー（清明祭）」に、家族や親せきがお墓の前に集まり、ごちそうを広げてご先祖さまといっしょに食べる。',g:'choice',q:'シーミー（清明祭）では、お墓の前で何をする？',a:'家族でごちそうを食べる',o:['運動会をする','だれも近づかない'],s:'日本大百科全書「清明祭」・琉球新報'}],
  world:[
- {id:'mongolia',more:[{g:'choice',q:'モンゴルの遊牧民が飲む、馬の乳を発酵させた飲み物は？',a:'馬乳酒（アイラグ）',o:['ラッシー','麦茶']},{g:'ox',q:'モンゴルでは、人の数より家畜の数のほうがずっと多い。',a:true,x:'人口は約350万人、ヒツジやヤギなどの家畜は数千万頭もいるよ。'}],n:'モンゴル',e:'⛺',at:[104,47],fact:'遊牧民の家「ゲル」は組み立て式。家族で数時間あれば建てられて、季節ごとに家ごと引っこしする。',g:'ox',q:'ゲルは、一度建てたら動かせない。',a:false},
- {id:'india',more:[{g:'ox',q:'インドでは、右手で食事をする地域が多い。',a:true,x:'左手は別の用途に使う手とされることが多いんだ。'},{g:'choice',q:'インドで多くの人が大切にしていて、食べない人が多い動物は？',a:'牛',o:['にわとり','魚']}],n:'インド',e:'🍛',at:[78,22],fact:'インドの家庭には決まった「カレー粉」はなく、クミンやターメリックなどのスパイスを、家ごと・料理ごとに組み合わせる。「カレー粉」はイギリスで商品になったもの。',g:'choice',q:'インドの家庭のカレーの味は？',a:'家ごとにスパイスの組み合わせがちがう',o:['国で決まったレシピがある','みんな同じカレー粉を使う']},
- {id:'ethiopia',more:[{g:'choice',q:'コーヒーが生まれた場所とされている国は？',a:'エチオピア',o:['ブラジル','イタリア']},{g:'ox',q:'エチオピアには、豆をいるところから、みんなでコーヒーを楽しむ習慣がある。',a:true,x:'「コーヒーセレモニー」。おもてなしの大切な時間だよ。'}],n:'エチオピア',e:'🫓',at:[39,9],fact:'エチオピアでは、クレープのような「インジェラ」を大皿でみんなで食べる。相手の口に食べ物を運ぶ「グルシャ」は、大切に思う気持ちの表し方。',g:'choice',q:'「グルシャ」って何？',a:'相手の口に食べ物を運ぶ、愛情の表し方',o:['食べ残しをしかること','いちばん先に食べる権利']},
- {id:'finland',more:[{g:'choice',q:'フィンランドで「サンタクロースの故郷」として知られる地方は？',a:'ラップランド',o:['ハワイ','シチリア']},{g:'ox',q:'フィンランドの北のほうでは、夏に一日中太陽がしずまない日がある。',a:true,x:'「白夜」。反対に冬は、太陽がのぼらない日もあるよ。'}],n:'フィンランド',e:'🧖',at:[26,63],fact:'人口およそ550万人のフィンランドには、サウナが約300万あると言われる。家やマンション、会社にもサウナがある。',g:'choice',q:'フィンランドのサウナの数は？',a:'約300万',o:['約3千','約30万']},
- {id:'sweden',more:[{g:'choice',q:'スウェーデンの「フィーカ」ってどんな時間？',a:'コーヒーとおやつでひと休みする時間',o:['朝の体操の時間','夜の大そうじの時間']},{g:'ox',q:'スウェーデンでは、育児休業はママしかとれない。',a:false,x:'パパも育児休業をとるのがふつうになっているよ。'}],n:'スウェーデン',e:'🐟',at:[15,59],fact:'ニシンを発酵させた缶詰「シュールストレミング」は、缶の中でも発酵が進んで缶がふくらむ。においがとても強いので、外で開けることが多い。',g:'ox',q:'シュールストレミングは、家の中で開けるのがふつう。',a:false},
- {id:'mexico',more:[{g:'choice',q:'タコスの皮「トルティーヤ」は、主に何からつくる？',a:'とうもろこし',o:['お米','じゃがいも']},{g:'ox',q:'チョコレートの原料カカオは、昔メキシコのあたりで飲み物として楽しまれていた。',a:true,x:'苦くてスパイシーな飲み物だったんだって。'}],n:'メキシコ',e:'💀',at:[-102,23],fact:'11月はじめの「死者の日」は、ご先祖さまの魂を明るくにぎやかに迎えるお祭り。ガイコツの形の砂糖菓子や、オレンジ色の花でかざる。',g:'choice',q:'死者の日にかざる、オレンジ色の花は？',a:'マリーゴールド',o:['ひまわり','チューリップ']},
- {id:'thailand',more:[{g:'choice',q:'タイのあいさつ「ワイ」はどうする？',a:'胸の前で手を合わせる',o:['ハイタッチする','おでこを合わせる']},{g:'ox',q:'タイでは、若い男性が短い期間お坊さんとして修行する習慣がある。',a:true,x:'家族への感謝を表す、大切な経験とされているよ。'}],n:'タイ',e:'🙏',at:[101,15],fact:'タイでは頭は大切な場所とされていて、人の頭にさわるのは失礼とされることが多い。子どもの頭をなでるのも、気をつけたほうがいい。',g:'ox',q:'タイでは、人の頭をなでるのはいつでもほめ言葉になる。',a:false},
- {id:'brazil',more:[{g:'choice',q:'ブラジルで話されている主な言葉は？',a:'ポルトガル語',o:['スペイン語','英語']},{g:'ox',q:'リオのカーニバルでは、サンバのチームがパレードで競い合う。',a:true,x:'1年かけて衣装や踊りを準備するチームもあるよ。'}],n:'ブラジル',e:'👍',at:[-50,-12],fact:'指で丸を作る「OKサイン」は、ブラジルでは失礼な意味になることがある。いいね！を伝えたい時は、親指を立てるのが安心。',g:'choice',q:'ブラジルで「いいね！」を伝えるのに安心なのは？',a:'親指を立てる',o:['指で丸を作る','両手でバツを作る']}]};
+ {id:'mongolia',more:[{g:'choice',q:'モンゴルの遊牧民が飲む、馬の乳を発酵させた飲み物は？',a:'馬乳酒（アイラグ）',o:['ラッシー','麦茶'],s:'日本大百科全書「馬乳酒」'},{g:'ox',q:'モンゴルでは、人の数より家畜の数のほうがずっと多い。',a:true,x:'人口は約350万人、ヒツジやヤギなどの家畜は数千万頭もいるよ。',s:'モンゴル国家統計局(2025)・世界銀行'}],n:'モンゴル',e:'⛺',at:[104,47],fact:'遊牧民の家「ゲル」は組み立て式。家族で数時間あれば建てられて、季節ごとに家ごと引っこしする。',g:'ox',q:'ゲルは、一度建てたら動かせない。',a:false,s:'日本大百科全書「ゲル」'},
+ {id:'india',more:[{g:'ox',q:'インドでは、右手で食事をする地域が多い。',a:true,x:'左手は別の用途に使う手とされることが多いんだ。',s:'Britannica「India」ほか'},{g:'choice',q:'インドで多くの人が大切にしていて、食べない人が多い動物は？',a:'牛',o:['にわとり','魚'],s:'Britannica「sacred cow」・日本大百科全書'}],n:'インド',e:'🍛',at:[78,22],fact:'インドの家庭には決まった「カレー粉」はなく、クミンやターメリックなどのスパイスを、家ごと・料理ごとに組み合わせる。「カレー粉」はイギリスで商品になったもの。',g:'choice',q:'インドの家庭のカレーの味は？',a:'家ごとにスパイスの組み合わせがちがう',o:['国で決まったレシピがある','みんな同じカレー粉を使う'],s:'日本大百科全書「カレー粉」・Britannica'},
+ {id:'ethiopia',more:[{g:'choice',q:'コーヒーが生まれた場所とされている国は？',a:'エチオピア',o:['ブラジル','イタリア'],s:'ブリタニカ百科事典「コーヒー」'},{g:'ox',q:'エチオピアには、豆をいるところから、みんなでコーヒーを楽しむ習慣がある。',a:true,x:'「コーヒーセレモニー」。おもてなしの大切な時間だよ。',s:'SBS Cultural Atlas「エチオピア文化」'}],n:'エチオピア',e:'🫓',at:[39,9],fact:'エチオピアでは、クレープのような「インジェラ」を大皿でみんなで食べる。相手の口に食べ物を運ぶ「グルシャ」は、大切に思う気持ちの表し方。',g:'choice',q:'「グルシャ」って何？',a:'相手の口に食べ物を運ぶ、愛情の表し方',o:['食べ残しをしかること','いちばん先に食べる権利'],s:'SBS Cultural Atlas「エチオピア文化」'},
+ {id:'finland',more:[{g:'choice',q:'フィンランドで「サンタクロースの故郷」として知られる地方は？',a:'ラップランド',o:['ハワイ','シチリア'],s:'フィンランド政府観光局'},{g:'ox',q:'フィンランドの北のほうでは、夏に一日中太陽がしずまない日がある。',a:true,x:'「白夜」。反対に冬は、太陽がのぼらない日もあるよ。',s:'ブリタニカ百科事典「フィンランド」'}],n:'フィンランド',e:'🧖',at:[26,63],fact:'人口およそ560万人のフィンランドには、サウナが約300万あると言われる。家やマンション、会社にもサウナがある。',g:'choice',q:'フィンランドにあるサウナの数は、およそいくつといわれる？',a:'約300万',o:['約3千','約30万'],s:'フィンエアー・ナショナル ジオグラフィック'},
+ {id:'sweden',more:[{g:'choice',q:'スウェーデンの「フィーカ」ってどんな時間？',a:'コーヒーとおやつでひと休みする時間',o:['朝の体操の時間','夜の大そうじの時間'],s:'スウェーデン政府公式サイト sweden.se'},{g:'ox',q:'スウェーデンでは、育児休業はママしかとれない。',a:false,x:'パパも育児休業をとるのがふつうになっているよ。',s:'スウェーデン社会保険庁'}],n:'スウェーデン',e:'🐟',at:[15,59],fact:'ニシンを発酵させた缶詰「シュールストレミング」は、缶の中でも発酵が進んで缶がふくらむ。においがとても強いので、外で開けることが多い。',g:'ox',q:'シュールストレミングは、家の中で開けるのがふつう。',a:false,s:'The Local Sweden ほか'},
+ {id:'mexico',more:[{g:'choice',q:'タコスの皮「トルティーヤ」は、主に何からつくる？',a:'とうもろこし',o:['お米','じゃがいも'],s:'ブリタニカ百科事典「トルティーヤ」'},{g:'ox',q:'チョコレートの原料カカオは、昔メキシコのあたりで飲み物として楽しまれていた。',a:true,x:'苦くてスパイシーな飲み物だったんだって。',s:'世界史百科事典「メソアメリカのチョコレート」'}],n:'メキシコ',e:'💀',at:[-102,23],fact:'11月はじめの「死者の日」は、ご先祖さまの魂を明るくにぎやかに迎えるお祭り。ガイコツの形の砂糖菓子や、オレンジ色の花でかざる。',g:'choice',q:'死者の日にかざる、オレンジ色の花は？',a:'マリーゴールド',o:['ひまわり','チューリップ'],s:'ナショナル ジオグラフィック「死者の日」'},
+ {id:'thailand',more:[{g:'choice',q:'タイのあいさつ「ワイ」はどうする？',a:'胸の前で手を合わせる',o:['ハイタッチする','おでこを合わせる'],s:'タイ・ファウンデーション「タイのマナー」'},{g:'ox',q:'タイでは、若い男性が短い期間お坊さんとして修行する習慣がある。',a:true,x:'家族への感謝を表す、大切な経験とされているよ。',s:'タイ・ファウンデーション「出家の儀式」'}],n:'タイ',e:'🙏',at:[101,15],fact:'タイでは頭は大切な場所とされていて、人の頭にさわるのは失礼とされることが多い。子どもの頭をなでるのも、気をつけたほうがいい。',g:'ox',q:'タイでは、人の頭をなでるのはいつでもほめ言葉になる。',a:false,s:'タイ・ファウンデーション「タイのマナー」'},
+ {id:'brazil',more:[{g:'choice',q:'ブラジルで話されている主な言葉は？',a:'ポルトガル語',o:['スペイン語','英語'],s:'CIAワールドファクトブック「ブラジル」'},{g:'ox',q:'リオのカーニバルでは、サンバのチームがパレードで競い合う。',a:true,x:'1年かけて衣装や踊りを準備するチームもあるよ。',s:'ブリタニカ百科事典「カーニバル」'}],n:'ブラジル',e:'👍',at:[-50,-12],fact:'指で丸を作る「OKサイン」は、ブラジルでは失礼な意味になることがある。いいね！を伝えたい時は、親指を立てるのが安心。',g:'choice',q:'ブラジルで「いいね！」を伝えるのに安心なのは？',a:'親指を立てる',o:['指で丸を作る','両手でバツを作る'],s:'SBS Cultural Atlas「ブラジル文化」'}]};
 let mapKind='jp';
 const tripLv=()=>store.get('unko-tripLv',{}),stamps=()=>store.get('unko-stamps',{});
 function mapSvg(kind){
@@ -1033,7 +1093,7 @@ function renderMap(){
   box.querySelector('.map').onclick=go;box.querySelector('.spots').onclick=go;
   box.querySelector('.map').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(e)}};
 }
-const qsOf=sp=>[{g:sp.g,q:sp.q,a:sp.a,o:sp.o,ans:sp.ans,tol:sp.tol,unit:sp.unit},...(sp.more||[])];
+const qsOf=sp=>[{g:sp.g,q:sp.q,a:sp.a,o:sp.o,ans:sp.ans,tol:sp.tol,unit:sp.unit,s:sp.s},...(sp.more||[])];
 function openSpot(id){
   const sp=SPOTS[mapKind].find(x=>x.id===id);if(!sp||!trip)return;const tid=trip.type,qs=qsOf(sp),need=Math.ceil(qs.length*2/3);
   let qi=0,score=0;
@@ -1059,7 +1119,7 @@ function openSpot(id){
     $('#spQ').innerHTML=`<div class="qn">${qs.map((_,i)=>`<i class="${i<qi?'d':i===qi?'c':''}"></i>`).join('')}<span>Q${qi+1} / ${qs.length}</span></div><div class="q">🎮 ${esc(q.q)}</div>${game}<div id="spFb"></div>`;
     if(qi)$('#spQ').scrollIntoView({behavior:'smooth',block:'start'});
     const judge=ok=>{if(done)return;done=true;if(ok)score++;
-      $('#spFb').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?'⭕ せいかい！':'🤔 ざんねん！'}</b>${q.g==='slider'?`<br>こたえは約${q.ans}${q.unit}`:q.g==='ox'?`<br>こたえは ${q.a?'⭕':'❌'}`:`<br>こたえは「${esc(q.a)}」`}${q.x?`<br><span class="small">${esc(q.x)}</span>`:''}</div>
+      $('#spFb').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?'⭕ せいかい！':'🤔 ざんねん！'}</b>${q.g==='slider'?`<br>こたえは約${q.ans}${q.unit}`:q.g==='ox'?`<br>こたえは ${q.a?'⭕':'❌'}`:`<br>こたえは「${esc(q.a)}」`}${q.x?`<br><span class="small">${esc(q.x)}</span>`:''}${q.s?`<br><span class="src">📚 出典：${esc(q.s)}</span>`:''}</div>
       <button class="btn" id="spNext">${qi+1<qs.length?'つぎの問題へ ▶':'けっかを見る 🏁'}</button>`;
       if(ok)burst(['⭐','✨'],.3);
       $('#spNext').onclick=()=>{qi++;if(qi<qs.length)ask();else{$('#spQ').innerHTML='';end()}};
@@ -1077,170 +1137,170 @@ const JREG=['北海道・東北','関東','中部','近畿','中国','四国','�
 const PREFS=[
  ['hokkaido','北海道','🐄',141.35,43.06,0],
  ['aomori','青森','🍎',140.74,40.82,0],
- ['iwate','岩手','🐎',141.15,39.7,0,'岩手県は、北海道の次に面積が広い都道府県。四国4県を合わせたのと同じくらいの広さがある。',{g:'choice',q:'岩手県の面積は、47都道府県で何番目に広い？',a:'2番目',o:['10番目','46番目']}],
- ['miyagi','宮城','🎋',140.87,38.27,0,'仙台七夕まつりは、昔のこよみに合わせて8月6〜8日におこなわれる。',{g:'ox',q:'仙台の七夕まつりは、7月7日ではなく8月におこなわれる。',a:true,x:'昔のこよみ（旧暦）に近い時期に合わせているんだ。'}],
- ['akita','秋田','🐕',140.1,39.72,0,'渋谷駅前の「忠犬ハチ公」は秋田犬。秋田犬は海外でも「AKITA」として人気がある。',{g:'choice',q:'渋谷駅前の銅像で有名な「忠犬ハチ公」の犬種は？',a:'秋田犬',o:['柴犬','チワワ']}],
- ['yamagata','山形','🍒',140.36,38.24,0,'日本でとれるさくらんぼの、およそ7割以上が山形県産。',{g:'choice',q:'日本のさくらんぼの、約何割が山形県産？',a:'約7割',o:['約1割','約3割']}],
- ['fukushima','福島','🐮',140.47,37.75,0,'福島県は、北海道・岩手についで全国で3番目に面積が広い。赤い牛の郷土玩具「赤べこ」が有名。',{g:'ox',q:'福島県は、全国で3番目に面積が広い。',a:true,x:'北海道、岩手の次に広いよ。'}],
- ['ibaraki','茨城','🍈',140.45,36.34,1,'茨城県はメロンの生産量が日本一。納豆だけじゃない！',{g:'choice',q:'茨城県が生産量日本一の果物（果実的野菜）は？',a:'メロン',o:['ぶどう','みかん']}],
- ['tochigi','栃木','🍓',139.88,36.57,1,'栃木県は、いちごの生産量で50年以上日本一を続けている。',{g:'choice',q:'栃木県が長年、生産量日本一を続けているのは？',a:'いちご',o:['りんご','バナナ']}],
- ['gunma','群馬','♨️',139.06,36.39,1,'こんにゃくの原料「こんにゃくいも」は、日本の約9割が群馬県でつくられている。',{g:'choice',q:'群馬県が日本の約9割をつくっている作物は？',a:'こんにゃくいも',o:['さつまいも','じゃがいも']}],
- ['saitama','埼玉','🌊',139.65,35.86,1,'埼玉県は、県の面積にしめる川の割合が日本一。海はないけど「川の国」。',{g:'ox',q:'海のない埼玉県だけど、県の面積にしめる川の割合は日本一。',a:true,x:'利根川や荒川など、大きな川が流れているよ。'}],
- ['chiba','千葉','🥜',140.12,35.61,1,'千葉県は落花生（ピーナッツ）の生産量が日本一で、国産の約8割をつくっている。',{g:'choice',q:'千葉県が国産の約8割をつくっている豆は？',a:'落花生（ピーナッツ）',o:['大豆','あずき']}],
- ['tokyo','東京','🗼',139.69,35.69,1,'東京都には、本土から船で約24時間かかる小笠原諸島もある。世界自然遺産で、亜熱帯の生き物がくらす。',{g:'ox',q:'東京都には、本土から船で約24時間かかる島がある。',a:true,x:'小笠原諸島。島へ行く定期船は、ほぼ週に1便なんだ。'}],
- ['kanagawa','神奈川','⛵',139.64,35.45,1,'神奈川県の人口は約920万人で、東京都に次いで全国2番目。',{g:'choice',q:'神奈川県の人口は、全国で何番目に多い？',a:'2番目',o:['1番目','10番目']}],
- ['niigata','新潟','🍙',139.02,37.9,2,'新潟県はお米の生産量が日本一。魚沼産のコシヒカリが有名。',{g:'ox',q:'新潟県は、お米の生産量が日本一。',a:true,x:'2位は北海道。新潟と北海道で、毎年トップをあらそっているよ。'}],
+ ['iwate','岩手','🐎',141.15,39.7,0,'岩手県は、北海道の次に面積が広い都道府県。四国4県を合わせた広さの約8割もある。',{g:'choice',q:'岩手県の面積は、47都道府県で何番目に広い？',a:'2番目',o:['10番目','46番目'],s:'国土地理院「全国都道府県市区町村別面積調」'}],
+ ['miyagi','宮城','🎋',140.87,38.27,0,'仙台七夕まつりは、ひと月遅らせた「月遅れ」の8月6〜8日におこなわれる。',{g:'ox',q:'仙台の七夕まつりは、7月7日ではなく8月におこなわれる。',a:true,x:'7月7日をひと月遅らせた「月遅れ」の8月6〜8日におこなうんだ。',s:'観光庁 多言語解説文データベース'}],
+ ['akita','秋田','🐕',140.1,39.72,0,'渋谷駅前の「忠犬ハチ公」は秋田犬。秋田犬は海外でも「AKITA」として人気がある。',{g:'choice',q:'渋谷駅前の銅像で有名な「忠犬ハチ公」の犬種は？',a:'秋田犬',o:['柴犬','チワワ'],s:'渋谷区「忠犬ハチ公」'}],
+ ['yamagata','山形','🍒',140.36,38.24,0,'日本でとれるさくらんぼの7割以上が山形県産。',{g:'choice',q:'日本のさくらんぼの、約何割が山形県産？',a:'約7割',o:['約1割','約3割'],s:'農林水産省「作物統計」（令和6年産）'}],
+ ['fukushima','福島','🐮',140.47,37.75,0,'福島県は、北海道・岩手についで全国で3番目に面積が広い。赤い牛の郷土玩具「赤べこ」が有名。',{g:'ox',q:'福島県は、全国で3番目に面積が広い。',a:true,x:'北海道、岩手の次に広いよ。',s:'国土地理院「全国都道府県市区町村別面積調」'}],
+ ['ibaraki','茨城','🍈',140.45,36.34,1,'茨城県はメロンの生産量が日本一。納豆だけじゃない！',{g:'choice',q:'茨城県が生産量日本一の果物（果実的野菜）は？',a:'メロン',o:['ぶどう','みかん'],s:'農林水産省「野菜生産出荷統計」（令和5年産）'}],
+ ['tochigi','栃木','🍓',139.88,36.57,1,'栃木県は、いちごの生産量で50年以上日本一を続けている。',{g:'choice',q:'栃木県が長年、生産量日本一を続けているのは？',a:'いちご',o:['りんご','バナナ'],s:'栃木県・農林水産省「作物統計」(令和6年産)'}],
+ ['gunma','群馬','♨️',139.06,36.39,1,'こんにゃくの原料「こんにゃくいも」は、日本の9割以上が群馬県でつくられている。',{g:'choice',q:'群馬県が日本の9割以上をつくっている作物は？',a:'こんにゃくいも',o:['さつまいも','じゃがいも'],s:'農林水産省「特定作物統計」(令和5年産)'}],
+ ['saitama','埼玉','🌊',139.65,35.86,1,'埼玉県は、県の面積にしめる川の割合が約4%で全国2位。海はないけど「川の国」。',{g:'ox',q:'海のない埼玉県だけど、県の面積にしめる川の割合は全国2位。',a:true,x:'利根川や荒川など、大きな川が流れているよ。むかしは日本一といわれていたんだ。',s:'埼玉県「埼玉の土地・気象」(2024)'}],
+ ['chiba','千葉','🥜',140.12,35.61,1,'千葉県は落花生（ピーナッツ）の生産量が日本一で、国産の約8割をつくっている。',{g:'choice',q:'千葉県が国産の約8割をつくっている豆は？',a:'落花生（ピーナッツ）',o:['大豆','あずき'],s:'千葉県・農林水産省「作物統計」(令和6年産)'}],
+ ['tokyo','東京','🗼',139.69,35.69,1,'東京都には、本土から船で約24時間かかる小笠原諸島もある。世界自然遺産で、亜熱帯の生き物がくらす。',{g:'ox',q:'東京都には、本土から船で約24時間かかる島がある。',a:true,x:'小笠原諸島。島へ行く定期船は、ほぼ週に1便なんだ。',s:'東京都観光サイト GO TOKYO'}],
+ ['kanagawa','神奈川','⛵',139.64,35.45,1,'神奈川県の人口は約920万人で、東京都に次いで全国2番目。',{g:'choice',q:'神奈川県の人口は、全国で何番目に多い？',a:'2番目',o:['1番目','10番目'],s:'総務省「国勢調査」(2025速報)'}],
+ ['niigata','新潟','🍙',139.02,37.9,2,'新潟県はお米の生産量が日本一。魚沼産のコシヒカリが有名。',{g:'ox',q:'新潟県は、お米の生産量が日本一。',a:true,x:'2位は北海道。新潟と北海道で、毎年トップをあらそっているよ。',s:'農林水産省「作物統計」(令和7年産)'}],
  ['toyama','富山','🌊',137.21,36.7,2],
- ['ishikawa','石川','✨',136.63,36.59,2,'金沢市は、国内でつくられる金箔の99%以上を生産している。',{g:'choice',q:'石川県金沢市が国内生産の99%以上をつくっているものは？',a:'金箔',o:['和紙','ガラス']}],
- ['fukui','福井','🦕',136.22,36.07,2,'日本で見つかった恐竜の化石の約8割が、福井県から出ている。メガネフレームも国産の9割以上が福井県産。',{g:'choice',q:'日本の恐竜化石の、約何割が福井県で見つかっている？',a:'約8割',o:['約1割','約3割']}],
- ['yamanashi','山梨','🍇',138.57,35.66,2,'山梨県は、ぶどうと桃の生産量が日本一。',{g:'choice',q:'山梨県が生産量日本一の果物は？',a:'ぶどう',o:['みかん','パイナップル']}],
+ ['ishikawa','石川','✨',136.63,36.59,2,'金沢市は、国内でつくられる金箔の99%以上を生産している。',{g:'choice',q:'石川県金沢市が国内生産の99%以上をつくっているものは？',a:'金箔',o:['和紙','ガラス'],s:'金沢市「金沢の伝統工芸」'}],
+ ['fukui','福井','🦕',136.22,36.07,2,'日本で見つかった恐竜の化石の約8割が、福井県から出ているといわれる。メガネフレームも国産の9割以上が福井県産。',{g:'choice',q:'日本の恐竜化石の、約何割が福井県で見つかっているといわれる？',a:'約8割',o:['約1割','約3割'],s:'nippon.com「ニッポンおもしろ博物館」'}],
+ ['yamanashi','山梨','🍇',138.57,35.66,2,'山梨県は、ぶどうと桃の生産量が日本一。',{g:'choice',q:'山梨県が生産量日本一の果物は？',a:'ぶどう',o:['みかん','パイナップル'],s:'農林水産省「果樹生産出荷統計」'}],
  ['nagano','長野','🦗',138.18,36.65,2],
- ['gifu','岐阜','🔪',136.72,35.39,2,'岐阜県関市は「刃物のまち」。世界三大刃物産地のひとつといわれる。',{g:'choice',q:'岐阜県関市が「世界三大産地」のひとつといわれるものは？',a:'刃物',o:['紙','茶わん']}],
- ['shizuoka','静岡','🎹',138.38,34.98,2,'静岡県浜松市は、ピアノなど楽器づくりのまちとして有名。',{g:'choice',q:'静岡県浜松市で有名な「つくっているもの」は？',a:'ピアノなどの楽器',o:['自転車','はさみ']}],
+ ['gifu','岐阜','🔪',136.72,35.39,2,'岐阜県関市は「刃物のまち」。世界三大刃物産地のひとつといわれる。',{g:'choice',q:'岐阜県関市が「世界三大産地」のひとつといわれるものは？',a:'刃物',o:['紙','茶わん'],s:'経済産業省 中部経済産業局・岐阜県'}],
+ ['shizuoka','静岡','🎹',138.38,34.98,2,'静岡県浜松市は、ピアノなど楽器づくりのまちとして有名。',{g:'choice',q:'静岡県浜松市で有名な「つくっているもの」は？',a:'ピアノなどの楽器',o:['自転車','はさみ'],s:'浜松市「音楽のまちづくり」'}],
  ['aichi','愛知','☕',136.91,35.18,2],
- ['mie','三重','🦪',136.51,34.73,3,'三重県の鳥羽・英虞湾は、真珠の養殖が世界で初めて成功した場所。',{g:'ox',q:'三重県は、真珠の養殖が世界で初めて成功した場所。',a:true,x:'1893年、鳥羽で成功したといわれているよ。'}],
- ['shiga','滋賀','🛶',135.87,35,3,'日本一大きい湖・琵琶湖は、滋賀県の面積の約6分の1をしめる。',{g:'choice',q:'琵琶湖は、滋賀県の面積のどれくらい？',a:'約6分の1',o:['約半分','約100分の1']}],
- ['kyoto','京都','⛩️',135.76,35.02,3,'世界遺産「古都京都の文化財」には、17の寺社や城がふくまれている。',{g:'choice',q:'世界遺産「古都京都の文化財」にふくまれる寺社や城は？',a:'17か所',o:['3か所','100か所']}],
- ['osaka','大阪','🐙',135.52,34.69,3,'大阪府は人口が多いけれど、面積は香川県の次に小さい。',{g:'ox',q:'大阪府は、面積が全国で2番目に小さい。',a:true,x:'いちばん小さいのは香川県だよ。'}],
- ['hyogo','兵庫','🕰️',135.18,34.69,3,'日本の時刻の基準「東経135度」の線は、兵庫県明石市を通っている。',{g:'choice',q:'日本の時刻の基準「東経135度」が通ることで有名な市は？',a:'明石市',o:['神戸市','姫路市']}],
- ['nara','奈良','🦌',135.83,34.69,3,'奈良公園のシカは、国の天然記念物。',{g:'ox',q:'奈良公園のシカは、国の天然記念物。',a:true,x:'野生の動物として、大切に守られているよ。'}],
- ['wakayama','和歌山','🍑',135.17,34.23,3,'和歌山県は梅の生産量が日本一で、全国の約6割をしめる。みかんも日本一。',{g:'choice',q:'和歌山県が全国の約6割をつくっている果実は？',a:'梅',o:['いちご','キウイ']}],
- ['tottori','鳥取','🏜️',134.24,35.5,4,'鳥取県は人口が全国でいちばん少ない（約54万人）。日本最大級の砂丘がある。',{g:'choice',q:'鳥取県の人口は、47都道府県でどれくらい？',a:'いちばん少ない',o:['ちょうどまん中','いちばん多い']}],
- ['shimane','島根','🐚',133.05,35.47,4,'島根県の宍道湖は、しじみの漁獲量が日本トップクラス。',{g:'choice',q:'島根県の宍道湖でたくさんとれる貝は？',a:'しじみ',o:['ホタテ','カキ']}],
- ['okayama','岡山','👖',133.93,34.66,4,'岡山県倉敷市の児島は「国産ジーンズ発祥の地」といわれる。',{g:'choice',q:'岡山県倉敷市の児島が「国産○○発祥の地」とされるものは？',a:'ジーンズ',o:['スニーカー','ランドセル']}],
- ['hiroshima','広島','🦪',132.46,34.4,4,'広島県は、カキの生産量が日本一で、全国の約6割をしめる。',{g:'choice',q:'広島県が全国の約6割を生産している海の幸は？',a:'カキ',o:['マグロ','ウニ']}],
- ['yamaguchi','山口','🐡',131.47,34.19,4,'山口県下関市では、ふぐを「福」にかけて「ふく」と呼ぶ。',{g:'choice',q:'山口県下関市で、ふぐは縁起をかついで何と呼ばれる？',a:'ふく',o:['ぷく','ふっか']}],
- ['tokushima','徳島','💃',134.56,34.07,5,'徳島県は、すだちの生産量が全国の約98%。阿波おどりのふるさと。',{g:'choice',q:'徳島県が全国の約98%をつくっている柑橘は？',a:'すだち',o:['ゆず','レモン']}],
+ ['mie','三重','🦪',136.51,34.73,3,'三重県鳥羽市のミキモト真珠島は、1893年に御木本幸吉が世界で初めて真珠の養殖に成功した場所といわれる。',{g:'ox',q:'三重県は、真珠の養殖が世界で初めて成功した場所といわれる。',a:true,x:'1893年、御木本幸吉が鳥羽で成功したといわれているよ。',s:'観光三重・国立公文書館'}],
+ ['shiga','滋賀','🛶',135.87,35,3,'日本一大きい湖・琵琶湖は、滋賀県の面積の約6分の1をしめる。',{g:'choice',q:'琵琶湖は、滋賀県の面積のどれくらい？',a:'約6分の1',o:['約半分','約100分の1'],s:'滋賀県「琵琶湖の概要」'}],
+ ['kyoto','京都','⛩️',135.76,35.02,3,'世界遺産「古都京都の文化財」には、17の寺社や城がふくまれている。',{g:'choice',q:'世界遺産「古都京都の文化財」にふくまれる寺社や城は？',a:'17か所',o:['3か所','100か所'],s:'文化庁「文化遺産オンライン」'}],
+ ['osaka','大阪','🐙',135.52,34.69,3,'大阪府は人口が多いけれど、面積は香川県の次に小さい。',{g:'ox',q:'大阪府は、面積が全国で2番目に小さい。',a:true,x:'いちばん小さいのは香川県だよ。',s:'国土地理院「全国都道府県市区町村別面積調」'}],
+ ['hyogo','兵庫','🕰️',135.18,34.69,3,'日本の時刻の基準「東経135度」の線は、兵庫県明石市を通っている。',{g:'choice',q:'日本の時刻の基準「東経135度」が通ることで有名な市は？',a:'明石市',o:['大阪市','姫路市'],s:'兵庫県・三木市資料'}],
+ ['nara','奈良','🦌',135.83,34.69,3,'奈良公園のシカは、国の天然記念物。',{g:'ox',q:'奈良公園のシカは、国の天然記念物。',a:true,x:'野生の動物として、大切に守られているよ。',s:'文化庁「国指定文化財等データベース」'}],
+ ['wakayama','和歌山','🍑',135.17,34.23,3,'和歌山県は梅の生産量が日本一で、全国の約6割をしめる。みかんも日本一。',{g:'choice',q:'和歌山県が全国の約6割をつくっている果実は？',a:'梅',o:['いちご','キウイ'],s:'農林水産省「特産果樹生産動態等調査」(2024)'}],
+ ['tottori','鳥取','🏜️',134.24,35.5,4,'鳥取県は人口が全国でいちばん少ない（約52万人、2025年）。日本最大級の砂丘「鳥取砂丘」がある。',{g:'choice',q:'鳥取県の人口は、47都道府県でどれくらい？',a:'いちばん少ない',o:['ちょうどまん中','いちばん多い'],s:'総務省「令和7年国勢調査」(2025)'}],
+ ['shimane','島根','🐚',133.05,35.47,4,'島根県の宍道湖は、しじみの漁獲量が日本トップクラス。',{g:'choice',q:'島根県の宍道湖でたくさんとれる貝は？',a:'しじみ',o:['ホタテ','カキ'],s:'島根県・農林水産省GI登録「宍道湖しじみ」'}],
+ ['okayama','岡山','👖',133.93,34.66,4,'岡山県倉敷市の児島は「国産ジーンズ発祥の地」といわれる。',{g:'choice',q:'岡山県倉敷市の児島が「国産○○発祥の地」とされるものは？',a:'ジーンズ',o:['スニーカー','ランドセル'],s:'岡山県観光連盟「岡山観光WEB」'}],
+ ['hiroshima','広島','🦪',132.46,34.4,4,'広島県は、カキの生産量が日本一で、全国の約6割をしめる。',{g:'choice',q:'広島県が全国の約6割を生産している海の幸は？',a:'カキ',o:['マグロ','ウニ'],s:'農林水産省「漁業・養殖業生産統計」(2024)'}],
+ ['yamaguchi','山口','🐡',131.47,34.19,4,'山口県下関市では、ふぐを「福」にかけて「ふく」と呼ぶ。',{g:'choice',q:'山口県下関市で、ふぐは縁起をかついで何と呼ばれる？',a:'ふく',o:['ぷく','ふっか'],s:'下関観光公式サイト・日本大百科全書'}],
+ ['tokushima','徳島','💃',134.56,34.07,5,'徳島県は、すだちの生産量が日本一で、全国の出荷量の約98%をしめる。阿波おどりのふるさと。',{g:'choice',q:'徳島県が全国の出荷量の約98%をしめる柑橘は？',a:'すだち',o:['ゆず','レモン'],s:'農林水産省 GI登録「徳島すだち」'}],
  ['kagawa','香川','🍲',134.04,34.34,5],
- ['ehime','愛媛','🛁',132.77,33.84,5,'愛媛県今治市は、タオルの生産量が日本一。',{g:'choice',q:'愛媛県今治市が生産量日本一のものは？',a:'タオル',o:['くつ下','ぼうし']}],
- ['kochi','高知','🐟',133.53,33.56,5,'高知県はカツオの「たたき」が有名で、高知市はカツオを家で買う量が全国トップクラス。',{g:'ox',q:'高知市は、家庭でカツオを買う量が全国トップクラス。',a:true,x:'わらで豪快にあぶる「カツオのたたき」が名物だよ。'}],
- ['fukuoka','福岡','🌶️',130.42,33.61,6,'福岡名物の辛子明太子のルーツは、韓国の料理といわれる。',{g:'ox',q:'福岡名物の辛子明太子は、韓国の料理がルーツといわれる。',a:true,x:'韓国の「ミョンランジョッ」をもとに、日本人好みに作られたんだって。'}],
- ['saga','佐賀','🏺',130.3,33.25,6,'佐賀県の有田町は、日本で初めて磁器（焼き物）がつくられた場所とされる。',{g:'choice',q:'佐賀県の有田町で、日本で初めてつくられたとされるものは？',a:'磁器（焼き物）',o:['鉄砲','望遠鏡']}],
- ['nagasaki','長崎','⛪',129.87,32.74,6,'長崎県は島の数が日本一。1,400以上の島がある。',{g:'ox',q:'長崎県は、島の数が日本一多い。',a:true,x:'2023年の調査で、1,479の島が数えられたよ。'}],
- ['kumamoto','熊本','🍅',130.74,32.79,6,'熊本県はトマトの生産量が日本一。阿蘇山には世界有数の大きなカルデラがある。',{g:'choice',q:'熊本県が生産量日本一の野菜は？',a:'トマト',o:['ねぎ','れんこん']}],
- ['oita','大分','♨️',131.61,33.24,6,'大分県は、温泉のわき出る量も源泉の数も日本一。',{g:'ox',q:'大分県は、温泉のわき出る量が日本一。',a:true,x:'別府や由布院など、有名な温泉地がたくさんあるよ。'}],
- ['miyazaki','宮崎','☀️',131.42,31.91,6,'宮崎県は、晴れの日や日照時間の長さが全国トップクラス。',{g:'choice',q:'宮崎県が全国トップクラスなのは？',a:'晴れの日の多さ',o:['雪の多さ','台風の少なさ']}],
- ['kagoshima','鹿児島','🌋',130.56,31.56,6,'鹿児島市には、桜島の火山灰を集めて出すための専用の袋「克灰袋」がある。',{g:'ox',q:'鹿児島市には、桜島の火山灰を集めるための専用の袋がある。',a:true,x:'「克灰袋」。決まった場所に出すと回収してもらえるよ。'}],
+ ['ehime','愛媛','🛁',132.77,33.84,5,'愛媛県今治市は、タオルの生産量が日本一。',{g:'choice',q:'愛媛県今治市が生産量日本一のものは？',a:'タオル',o:['くつ下','ぼうし'],s:'今治市「統計いまばり」'}],
+ ['kochi','高知','🐟',133.53,33.56,5,'高知県はカツオの「たたき」が有名で、高知市はカツオを家で買う量が全国トップクラス。',{g:'ox',q:'高知市は、家庭でカツオを買う量が全国トップクラス。',a:true,x:'わらで豪快にあぶる「カツオのたたき」が名物だよ。',s:'総務省「家計調査」'}],
+ ['fukuoka','福岡','🌶️',130.42,33.61,6,'福岡名物の辛子明太子のルーツは、韓国の料理といわれる。',{g:'ox',q:'福岡名物の辛子明太子は、韓国の料理がルーツといわれる。',a:true,x:'韓国の「ミョンランジョッ」をもとに、日本人好みに作られたんだって。',s:'福岡県観光連盟・ふくや'}],
+ ['saga','佐賀','🏺',130.3,33.25,6,'佐賀県の有田町は、日本で初めて磁器（焼き物）がつくられた場所とされる。',{g:'choice',q:'佐賀県の有田町で、日本で初めてつくられたとされるものは？',a:'磁器（焼き物）',o:['鉄砲','望遠鏡'],s:'国土交通省・観光庁「有田焼の歴史」'}],
+ ['nagasaki','長崎','⛪',129.87,32.74,6,'長崎県は島の数が日本一。1,400以上の島がある。',{g:'ox',q:'長崎県は、島の数が日本一多い。',a:true,x:'2023年に国土地理院が発表した数え方で、1,479の島があったよ。',s:'国土地理院「日本の島の数」(2023)'}],
+ ['kumamoto','熊本','🍅',130.74,32.79,6,'熊本県はトマトの生産量が日本一。阿蘇山には世界有数の大きなカルデラがある。',{g:'choice',q:'熊本県が生産量日本一の野菜は？',a:'トマト',o:['ねぎ','れんこん'],s:'農林水産省「作物統計」(2024)'}],
+ ['oita','大分','♨️',131.61,33.24,6,'大分県は、温泉のわき出る量も源泉の数も日本一。',{g:'ox',q:'大分県は、温泉のわき出る量が日本一。',a:true,x:'別府や由布院など、有名な温泉地がたくさんあるよ。',s:'環境省「温泉利用状況」(2023年度)'}],
+ ['miyazaki','宮崎','☀️',131.42,31.91,6,'宮崎県は、晴れの日や日照時間の長さが全国トップクラス。',{g:'choice',q:'宮崎県が全国トップクラスなのは？',a:'晴れの日の多さ',o:['雪の多さ','台風の少なさ'],s:'気象庁「平年値」(1991〜2020年)'}],
+ ['kagoshima','鹿児島','🌋',130.56,31.56,6,'鹿児島市には、桜島の火山灰を集めて出すための専用の袋「克灰袋」がある。',{g:'ox',q:'鹿児島市には、桜島の火山灰を集めるための専用の袋がある。',a:true,x:'「克灰袋」。決まった場所に出すと回収してもらえるよ。',s:'鹿児島市「克灰袋について」'}],
  ['okinawa','沖縄','🌺',127.68,26.21,6]
 ].map(([id,n,e,lon,lat,r,fact,q])=>({id,n,e,at:[lon,lat],reg:JREG[r],fact,q}));
 const JP_POOL=[
- {g:'ox',q:'日本でいちばん長い川は、信濃川。',a:true,x:'長さは約367km。新潟県と長野県を流れているよ。'},
- {g:'choice',q:'日本の国土のうち、森林はどれくらい？',a:'約3分の2',o:['約10分の1','約半分'],x:'日本は、世界でも森林の割合が高い国なんだ。'},
- {g:'ox',q:'海に面していない「海なし県」は、全部で8県ある。',a:true,x:'栃木・群馬・埼玉・山梨・長野・岐阜・滋賀・奈良の8県だよ。'},
- {g:'choice',q:'日本にある島の数は？（2023年の発表）',a:'約1万4千',o:['約140','約1千4百'],x:'地図の調べなおしで、それまでの約2倍になったよ。'},
- {g:'ox',q:'日本に住む外国籍の人は、300万人をこえている。',a:true,x:'2023年末で約341万人。いろんな国の人が近くにくらしているよ。'},
- {g:'choice',q:'日本でいちばん多い名字は？',a:'佐藤',o:['田中','山田'],x:'2位は鈴木、3位は高橋といわれるよ。'},
- {g:'ox',q:'車の左側通行は、世界では少数派。',a:true,x:'左側通行の国・地域は、世界の約3分の1だよ。'}];
+ {g:'ox',q:'日本でいちばん長い川は、信濃川。',a:true,x:'長さは約367km。新潟県と長野県を流れているよ。',s:'国土交通省 北陸地方整備局'},
+ {g:'choice',q:'日本の国土のうち、森林はどれくらい？',a:'約3分の2',o:['約10分の1','約半分'],x:'日本は、世界でも森林の割合が高い国なんだ。',s:'林野庁「森林・林業白書」(2025)'},
+ {g:'ox',q:'海に面していない「海なし県」は、全部で8県ある。',a:true,x:'栃木・群馬・埼玉・山梨・長野・岐阜・滋賀・奈良の8県だよ。',s:'国土地理院・日本大百科全書'},
+ {g:'choice',q:'日本にある島の数は？（2023年の発表）',a:'約1万4千',o:['約140','約1千4百'],x:'地図の調べなおしで、それまでの約2倍になったよ。',s:'国土地理院「日本の島の数」(2023)'},
+ {g:'ox',q:'日本に住む外国籍の人は、300万人をこえている。',a:true,x:'2025年6月末で約396万人。いろんな国の人が近くにくらしているよ。',s:'出入国在留管理庁（2025年6月末）'},
+ {g:'choice',q:'日本でいちばん多い名字は？',a:'佐藤',o:['田中','山田'],x:'2位は鈴木、3位は高橋といわれるよ。',s:'明治安田生命「全国同姓調査」'},
+ {g:'ox',q:'車の左側通行は、世界では少数派。',a:true,x:'左側通行の国・地域は、世界の約3分の1といわれるよ。日本やイギリス、インド、オーストラリアなどだよ。',s:'World Standards ほか'}];
 const WREG=['アジア','中東・西アジア','ヨーロッパ','アフリカ','北アメリカ','南アメリカ','オセアニア'];
 // ISO|名前|首都|経度|緯度（首都がむずかしい国は空欄）
 const WRAW=[
-'JP|日本|東京|139.7|35.7;CN|中国|北京|116.4|39.9;KR|韓国|ソウル|127|37.6;KP|北朝鮮|ピョンヤン|125.8|39;MN|モンゴル|ウランバートル|106.9|47.9;VN|ベトナム|ハノイ|105.8|21;LA|ラオス|ビエンチャン|102.6|18;KH|カンボジア|プノンペン|104.9|11.6;TH|タイ|バンコク|100.5|13.8;MM|ミャンマー|ネピドー|96.1|19.8;MY|マレーシア|クアラルンプール|101.7|3.1;SG|シンガポール|シンガポール|103.8|1.35;ID|インドネシア|ジャカルタ|106.8|-6.2;PH|フィリピン|マニラ|121|14.6;BN|ブルネイ|バンダルスリブガワン|114.9|4.9;TL|東ティモール|ディリ|125.6|-8.6;IN|インド|ニューデリー|77.2|28.6;PK|パキスタン|イスラマバード|73|33.7;BD|バングラデシュ|ダッカ|90.4|23.8;LK|スリランカ|スリジャヤワルダナプラコッテ|79.9|6.9;NP|ネパール|カトマンズ|85.3|27.7;BT|ブータン|ティンプー|89.6|27.5;MV|モルディブ|マレ|73.5|4.2;AF|アフガニスタン|カブール|69.2|34.5;KZ|カザフスタン|アスタナ|71.4|51.2;UZ|ウズベキスタン|タシケント|69.3|41.3;TM|トルクメニスタン|アシガバート|58.4|37.9;KG|キルギス|ビシュケク|74.6|42.9;TJ|タジキスタン|ドゥシャンベ|68.8|38.6',
-'IR|イラン|テヘラン|51.4|35.7;IQ|イラク|バグダッド|44.4|33.3;SA|サウジアラビア|リヤド|46.7|24.7;AE|アラブ首長国連邦|アブダビ|54.4|24.5;QA|カタール|ドーハ|51.5|25.3;KW|クウェート|クウェート|48|29.4;BH|バーレーン|マナーマ|50.6|26.2;OM|オマーン|マスカット|58.4|23.6;YE|イエメン|サヌア|44.2|15.4;JO|ヨルダン|アンマン|35.9|31.9;SY|シリア|ダマスカス|36.3|33.5;LB|レバノン|ベイルート|35.5|33.9;IL|イスラエル||35|31.8;PS|パレスチナ||35.2|31.9;TR|トルコ|アンカラ|32.9|39.9;CY|キプロス|ニコシア|33.4|35.2;GE|ジョージア|トビリシ|44.8|41.7;AM|アルメニア|エレバン|44.5|40.2;AZ|アゼルバイジャン|バクー|49.9|40.4',
-'GB|イギリス|ロンドン|-0.1|51.5;IE|アイルランド|ダブリン|-6.3|53.3;FR|フランス|パリ|2.35|48.9;DE|ドイツ|ベルリン|13.4|52.5;IT|イタリア|ローマ|12.5|41.9;ES|スペイン|マドリード|-3.7|40.4;PT|ポルトガル|リスボン|-9.1|38.7;NL|オランダ|アムステルダム|4.9|52.4;BE|ベルギー|ブリュッセル|4.35|50.85;LU|ルクセンブルク|ルクセンブルク|6.1|49.6;CH|スイス|ベルン|7.45|46.95;AT|オーストリア|ウィーン|16.4|48.2;LI|リヒテンシュタイン|ファドゥーツ|9.5|47.1;MC|モナコ|モナコ|7.4|43.7;SM|サンマリノ|サンマリノ|12.45|43.94;VA|バチカン市国|バチカン|12.45|41.9;AD|アンドラ|アンドララベリャ|1.5|42.5;MT|マルタ|バレッタ|14.5|35.9;DK|デンマーク|コペンハーゲン|12.6|55.7;NO|ノルウェー|オスロ|10.75|59.9;SE|スウェーデン|ストックホルム|18.1|59.3;FI|フィンランド|ヘルシンキ|24.9|60.2;IS|アイスランド|レイキャビク|-21.9|64.1;EE|エストニア|タリン|24.75|59.4;LV|ラトビア|リガ|24.1|56.95;LT|リトアニア|ビリニュス|25.3|54.7;PL|ポーランド|ワルシャワ|21|52.2;CZ|チェコ|プラハ|14.4|50.1;SK|スロバキア|ブラチスラバ|17.1|48.15;HU|ハンガリー|ブダペスト|19|47.5;SI|スロベニア|リュブリャナ|14.5|46.05;HR|クロアチア|ザグレブ|16|45.8;BA|ボスニア・ヘルツェゴビナ|サラエボ|18.4|43.85;RS|セルビア|ベオグラード|20.5|44.8;ME|モンテネグロ|ポドゴリツァ|19.26|42.44;MK|北マケドニア|スコピエ|21.4|42;AL|アルバニア|ティラナ|19.8|41.3;GR|ギリシャ|アテネ|23.7|38;BG|ブルガリア|ソフィア|23.3|42.7;RO|ルーマニア|ブカレスト|26.1|44.4;MD|モルドバ|キシナウ|28.8|47;UA|ウクライナ|キーウ|30.5|50.45;BY|ベラルーシ|ミンスク|27.6|53.9;RU|ロシア|モスクワ|37.6|55.75',
-'EG|エジプト|カイロ|31.2|30;LY|リビア|トリポリ|13.2|32.9;TN|チュニジア|チュニス|10.2|36.8;DZ|アルジェリア|アルジェ|3|36.75;MA|モロッコ|ラバト|-6.8|34;MR|モーリタニア|ヌアクショット|-15.98|18.1;ML|マリ|バマコ|-8|12.65;NE|ニジェール|ニアメ|2.1|13.5;TD|チャド|ンジャメナ|15|12.1;SD|スーダン|ハルツーム|32.5|15.6;SS|南スーダン|ジュバ|31.6|4.85;ER|エリトリア|アスマラ|38.9|15.3;DJ|ジブチ|ジブチ|43.1|11.6;ET|エチオピア|アディスアベバ|38.75|9;SO|ソマリア|モガディシュ|45.3|2;KE|ケニア|ナイロビ|36.8|-1.3;UG|ウガンダ|カンパラ|32.6|0.35;RW|ルワンダ|キガリ|30.1|-1.95;BI|ブルンジ|ギテガ|29.9|-3.4;TZ|タンザニア|ドドマ|35.75|-6.2;SN|セネガル|ダカール|-17.45|14.7;GM|ガンビア|バンジュール|-16.6|13.45;GW|ギニアビサウ|ビサウ|-15.6|11.85;GN|ギニア|コナクリ|-13.7|9.5;SL|シエラレオネ|フリータウン|-13.2|8.5;LR|リベリア|モンロビア|-10.8|6.3;CI|コートジボワール|ヤムスクロ|-5.3|6.8;BF|ブルキナファソ|ワガドゥグー|-1.5|12.4;GH|ガーナ|アクラ|-0.2|5.6;TG|トーゴ|ロメ|1.2|6.15;BJ|ベナン|ポルトノボ|2.6|6.5;NG|ナイジェリア|アブジャ|7.5|9.05;CM|カメルーン|ヤウンデ|11.5|3.85;CF|中央アフリカ|バンギ|18.55|4.35;GQ|赤道ギニア|マラボ|8.8|3.75;GA|ガボン|リーブルビル|9.45|0.4;CG|コンゴ共和国|ブラザビル|15.3|-4.3;CD|コンゴ民主共和国|キンシャサ|15.3|-4.4;AO|アンゴラ|ルアンダ|13.2|-8.8;ZM|ザンビア|ルサカ|28.3|-15.4;MW|マラウイ|リロングウェ|33.8|-13.95;MZ|モザンビーク|マプト|32.6|-25.95;ZW|ジンバブエ|ハラレ|31.05|-17.8;BW|ボツワナ|ハボローネ|25.9|-24.65;NA|ナミビア|ウィントフック|17.1|-22.55;ZA|南アフリカ共和国||28.2|-25.75;LS|レソト|マセル|27.5|-29.3;SZ|エスワティニ|ムババーネ|31.1|-26.3;MG|マダガスカル|アンタナナリボ|47.5|-18.9;MU|モーリシャス|ポートルイス|57.5|-20.15;SC|セーシェル|ビクトリア|55.45|-4.6;KM|コモロ|モロニ|43.25|-11.7;CV|カーボベルデ|プライア|-23.5|14.9;ST|サントメ・プリンシペ|サントメ|6.7|0.33',
-'US|アメリカ合衆国|ワシントンD.C.|-77|38.9;CA|カナダ|オタワ|-75.7|45.4;MX|メキシコ|メキシコシティ|-99.1|19.4;GT|グアテマラ|グアテマラシティ|-90.5|14.6;BZ|ベリーズ|ベルモパン|-88.8|17.25;SV|エルサルバドル|サンサルバドル|-89.2|13.7;HN|ホンジュラス|テグシガルパ|-87.2|14.1;NI|ニカラグア|マナグア|-86.25|12.15;CR|コスタリカ|サンホセ|-84.1|9.93;PA|パナマ|パナマシティ|-79.5|8.98;CU|キューバ|ハバナ|-82.4|23.1;JM|ジャマイカ|キングストン|-76.8|18;HT|ハイチ|ポルトープランス|-72.3|18.55;DO|ドミニカ共和国|サントドミンゴ|-69.9|18.5;BS|バハマ|ナッソー|-77.35|25.05;BB|バルバドス|ブリッジタウン|-59.6|13.1;TT|トリニダード・トバゴ|ポートオブスペイン|-61.5|10.65;GD|グレナダ|セントジョージズ|-61.75|12.05;LC|セントルシア|カストリーズ|-61|14;VC|セントビンセント・グレナディーン|キングスタウン|-61.2|13.15;AG|アンティグア・バーブーダ|セントジョンズ|-61.85|17.1;DM|ドミニカ国|ロゾー|-61.4|15.3;KN|セントクリストファー・ネービス|バセテール|-62.7|17.3',
+'JP|日本|東京|139.7|35.7;CN|中国|北京|116.4|39.9;KR|韓国|ソウル|127|37.6;KP|北朝鮮|ピョンヤン|125.8|39;MN|モンゴル||106.9|47.9;VN|ベトナム|ハノイ|105.8|21;LA|ラオス||102.6|18;KH|カンボジア|プノンペン|104.9|11.6;TH|タイ|バンコク|100.5|13.8;MM|ミャンマー|ネーピードー|96.1|19.8;MY|マレーシア|クアラルンプール|101.7|3.1;SG|シンガポール||103.8|1.35;ID|インドネシア|ジャカルタ|106.8|-6.2;PH|フィリピン|マニラ|121|14.6;BN|ブルネイ|バンダル・スリ・ブガワン|114.9|4.9;TL|東ティモール||125.6|-8.6;IN|インド||77.2|28.6;PK|パキスタン|イスラマバード|73|33.7;BD|バングラデシュ||90.4|23.8;LK|スリランカ||79.9|6.9;NP|ネパール||85.3|27.7;BT|ブータン||89.6|27.5;MV|モルディブ||73.5|4.2;AF|アフガニスタン|カブール|69.2|34.5;KZ|カザフスタン|アスタナ|71.4|51.2;UZ|ウズベキスタン|タシケント|69.3|41.3;TM|トルクメニスタン|アシガバット|58.4|37.9;KG|キルギス||74.6|42.9;TJ|タジキスタン|ドゥシャンベ|68.8|38.6',
+'IR|イラン|テヘラン|51.4|35.7;IQ|イラク|バグダッド|44.4|33.3;SA|サウジアラビア|リヤド|46.7|24.7;AE|アラブ首長国連邦|アブダビ|54.4|24.5;QA|カタール||51.5|25.3;KW|クウェート|クウェート|48|29.4;BH|バーレーン|マナーマ|50.6|26.2;OM|オマーン|マスカット|58.4|23.6;YE|イエメン||44.2|15.4;JO|ヨルダン|アンマン|35.9|31.9;SY|シリア|ダマスカス|36.3|33.5;LB|レバノン|ベイルート|35.5|33.9;IL|イスラエル||35|31.8;PS|パレスチナ||35.2|31.9;TR|トルコ|アンカラ|32.9|39.9;CY|キプロス|ニコシア|33.4|35.2;GE|ジョージア|トビリシ|44.8|41.7;AM|アルメニア|エレバン|44.5|40.2;AZ|アゼルバイジャン|バクー|49.9|40.4',
+'GB|イギリス||-0.1|51.5;IE|アイルランド|ダブリン|-6.3|53.3;FR|フランス|パリ|2.35|48.9;DE|ドイツ|ベルリン|13.4|52.5;IT|イタリア|ローマ|12.5|41.9;ES|スペイン|マドリード|-3.7|40.4;PT|ポルトガル|リスボン|-9.1|38.7;NL|オランダ|アムステルダム|4.9|52.4;BE|ベルギー|ブリュッセル|4.35|50.85;LU|ルクセンブルク||6.1|49.6;CH|スイス|ベルン|7.45|46.95;AT|オーストリア|ウィーン|16.4|48.2;LI|リヒテンシュタイン|ファドゥーツ|9.5|47.1;MC|モナコ|モナコ|7.4|43.7;SM|サンマリノ|サンマリノ|12.45|43.94;VA|バチカン市国||12.45|41.9;AD|アンドラ|アンドラ・ラ・ベリャ|1.5|42.5;MT|マルタ||14.5|35.9;DK|デンマーク|コペンハーゲン|12.6|55.7;NO|ノルウェー|オスロ|10.75|59.9;SE|スウェーデン|ストックホルム|18.1|59.3;FI|フィンランド|ヘルシンキ|24.9|60.2;IS|アイスランド|レイキャビク|-21.9|64.1;EE|エストニア|タリン|24.75|59.4;LV|ラトビア|リガ|24.1|56.95;LT|リトアニア|ビリニュス|25.3|54.7;PL|ポーランド|ワルシャワ|21|52.2;CZ|チェコ|プラハ|14.4|50.1;SK|スロバキア|ブラチスラバ|17.1|48.15;HU|ハンガリー|ブダペスト|19|47.5;SI|スロベニア|リュブリャナ|14.5|46.05;HR|クロアチア|ザグレブ|16|45.8;BA|ボスニア・ヘルツェゴビナ|サラエボ|18.4|43.85;RS|セルビア|ベオグラード|20.5|44.8;ME|モンテネグロ|ポドゴリツァ|19.26|42.44;MK|北マケドニア|スコピエ|21.4|42;AL|アルバニア|ティラナ|19.8|41.3;GR|ギリシャ|アテネ|23.7|38;BG|ブルガリア|ソフィア|23.3|42.7;RO|ルーマニア|ブカレスト|26.1|44.4;MD|モルドバ|キシナウ|28.8|47;UA|ウクライナ|キーウ|30.5|50.45;BY|ベラルーシ|ミンスク|27.6|53.9;RU|ロシア|モスクワ|37.6|55.75',
+'EG|エジプト|カイロ|31.2|30;LY|リビア|トリポリ|13.2|32.9;TN|チュニジア|チュニス|10.2|36.8;DZ|アルジェリア|アルジェ|3|36.75;MA|モロッコ|ラバト|-6.8|34;MR|モーリタニア|ヌアクショット|-15.98|18.1;ML|マリ|バマコ|-8|12.65;NE|ニジェール||2.1|13.5;TD|チャド||15|12.1;SD|スーダン||32.5|15.6;SS|南スーダン||31.6|4.85;ER|エリトリア||38.9|15.3;DJ|ジブチ||43.1|11.6;ET|エチオピア||38.75|9;SO|ソマリア||45.3|2;KE|ケニア||36.8|-1.3;UG|ウガンダ||32.6|0.35;RW|ルワンダ||30.1|-1.95;BI|ブルンジ||29.9|-3.4;TZ|タンザニア||35.75|-6.2;SN|セネガル||-17.45|14.7;GM|ガンビア||-16.6|13.45;GW|ギニアビサウ||-15.6|11.85;GN|ギニア||-13.7|9.5;SL|シエラレオネ||-13.2|8.5;LR|リベリア||-10.8|6.3;CI|コートジボワール||-5.3|6.8;BF|ブルキナファソ|ワガドゥグ|-1.5|12.4;GH|ガーナ||-0.2|5.6;TG|トーゴ||1.2|6.15;BJ|ベナン||2.6|6.5;NG|ナイジェリア||7.5|9.05;CM|カメルーン||11.5|3.85;CF|中央アフリカ||18.55|4.35;GQ|赤道ギニア||8.8|3.75;GA|ガボン||9.45|0.4;CG|コンゴ共和国||15.3|-4.3;CD|コンゴ民主共和国||15.3|-4.4;AO|アンゴラ||13.2|-8.8;ZM|ザンビア||28.3|-15.4;MW|マラウイ||33.8|-13.95;MZ|モザンビーク|マプト|32.6|-25.95;ZW|ジンバブエ|ハラレ|31.05|-17.8;BW|ボツワナ|ハボローネ|25.9|-24.65;NA|ナミビア|ウィントフック|17.1|-22.55;ZA|南アフリカ共和国||28.2|-25.75;LS|レソト|マセル|27.5|-29.3;SZ|エスワティニ||31.1|-26.3;MG|マダガスカル|アンタナナリボ|47.5|-18.9;MU|モーリシャス|ポートルイス|57.5|-20.15;SC|セーシェル|ビクトリア|55.45|-4.6;KM|コモロ|モロニ|43.25|-11.7;CV|カーボベルデ|プライア|-23.5|14.9;ST|サントメ・プリンシペ|サントメ|6.7|0.33',
+'US|アメリカ合衆国|ワシントンD.C.|-77|38.9;CA|カナダ|オタワ|-75.7|45.4;MX|メキシコ|メキシコシティ|-99.1|19.4;GT|グアテマラ|グアテマラ市|-90.5|14.6;BZ|ベリーズ|ベルモパン|-88.8|17.25;SV|エルサルバドル|サンサルバドル|-89.2|13.7;HN|ホンジュラス|テグシガルパ|-87.2|14.1;NI|ニカラグア|マナグア|-86.25|12.15;CR|コスタリカ|サンホセ|-84.1|9.93;PA|パナマ|パナマシティー|-79.5|8.98;CU|キューバ|ハバナ|-82.4|23.1;JM|ジャマイカ|キングストン|-76.8|18;HT|ハイチ|ポルトープランス|-72.3|18.55;DO|ドミニカ共和国|サントドミンゴ|-69.9|18.5;BS|バハマ|ナッソー|-77.35|25.05;BB|バルバドス|ブリッジタウン|-59.6|13.1;TT|トリニダード・トバゴ|ポート・オブ・スペイン|-61.5|10.65;GD|グレナダ|セントジョージズ|-61.75|12.05;LC|セントルシア|カストリーズ|-61|14;VC|セントビンセント・グレナディーン|キングスタウン|-61.2|13.15;AG|アンティグア・バーブーダ|セントジョンズ|-61.85|17.1;DM|ドミニカ国|ロゾー|-61.4|15.3;KN|セントクリストファー・ネービス|バセテール|-62.7|17.3',
 'BR|ブラジル|ブラジリア|-47.9|-15.8;AR|アルゼンチン|ブエノスアイレス|-58.4|-34.6;CL|チリ|サンティアゴ|-70.65|-33.45;PE|ペルー|リマ|-77|-12;BO|ボリビア||-68.15|-16.5;CO|コロンビア|ボゴタ|-74.1|4.7;VE|ベネズエラ|カラカス|-66.9|10.5;EC|エクアドル|キト|-78.5|-0.2;UY|ウルグアイ|モンテビデオ|-56.2|-34.9;PY|パラグアイ|アスンシオン|-57.6|-25.3;GY|ガイアナ|ジョージタウン|-58.15|6.8;SR|スリナム|パラマリボ|-55.2|5.85',
-'AU|オーストラリア|キャンベラ|149.1|-35.3;NZ|ニュージーランド|ウェリントン|174.8|-41.3;PG|パプアニューギニア|ポートモレスビー|147.2|-9.45;FJ|フィジー|スバ|178.45|-18.15;SB|ソロモン諸島|ホニアラ|159.95|-9.43;VU|バヌアツ|ポートビラ|168.3|-17.73;WS|サモア|アピア|-171.75|-13.83;TO|トンガ|ヌクアロファ|-175.2|-21.14;KI|キリバス|タラワ|173|1.33;TV|ツバル|フナフティ|179.2|-8.52;NR|ナウル||166.92|-0.55;MH|マーシャル諸島|マジュロ|171.38|7.1;FM|ミクロネシア連邦|パリキール|158.16|6.92;PW|パラオ|マルキョク|134.62|7.5'];
+'AU|オーストラリア|キャンベラ|149.1|-35.3;NZ|ニュージーランド|ウェリントン|174.8|-41.3;PG|パプアニューギニア|ポートモレスビー|147.2|-9.45;FJ|フィジー|スバ|178.45|-18.15;SB|ソロモン諸島|ホニアラ|159.95|-9.43;VU|バヌアツ||168.3|-17.73;WS|サモア|アピア|-171.75|-13.83;TO|トンガ|ヌクアロファ|-175.2|-21.14;KI|キリバス|タラワ|173|1.33;TV|ツバル|フナフティ|179.2|-8.52;NR|ナウル||166.92|-0.55;MH|マーシャル諸島|マジュロ|171.38|7.1;FM|ミクロネシア連邦|パリキール|158.16|6.92;PW|パラオ||134.62|7.5'];
 const flagOf=iso=>String.fromCodePoint(...[...iso].map(c=>127397+c.charCodeAt(0)));
 const COUNTRIES=WRAW.flatMap((s,r)=>s.split(';').map(x=>{const [id,n,cap,lon,lat]=x.split('|');return {id,n,cap,at:[+lon,+lat],reg:WREG[r],e:flagOf(id)}}));
 // 偏見がひっくり返る事実・一部の人しか知らないこと（地域ごと）
 const REG_POOL={
 'アジア':[
- {g:'ox',q:'アジアには、世界の人口の半分以上がくらしている。',a:true,x:'世界の約6割の人がアジアでくらしているよ。'},
- {g:'ox',q:'アジアには、お箸をあまり使わない国も多い。',a:true,x:'インドや東南アジアの一部では、手やスプーン・フォークで食べることが多いよ。'},
- {c:'IN',g:'ox',q:'インドの人口は、中国をぬいて世界一になった。',a:true,x:'2023年に、国連の推計でインドが世界一になったよ。'},
- {c:'ID',g:'ox',q:'イスラム教を信じる人がいちばん多い国は、中東ではなくアジアのインドネシア。',a:true,x:'インドネシアには、2億人をこえるイスラム教徒がくらしているよ。'},
- {c:'NP',g:'choice',q:'ネパールの国旗の形は？',a:'三角を2つ重ねた形',o:['四角','まる'],x:'四角くない国旗は、世界でネパールだけ！'},
- {c:'KR',g:'ox',q:'韓国では今も、法律上「生まれたときに1歳」と年齢を数える。',a:false,x:'2023年から、法律や役所では満年齢（0歳から数える）に統一されたよ。'},
- {c:'BT',g:'ox',q:'ブータンでは、国の豊かさを「国民総幸福量（GNH）」という考え方で大切にしている。',a:true,x:'お金だけでなく、心や自然、文化も豊かさとして考えるんだ。'}],
+ {g:'ox',q:'アジアには、世界の人口の半分以上がくらしている。',a:true,x:'世界の約6割の人がアジアでくらしているよ。',s:'国連「世界人口推計2024」'},
+ {g:'ox',q:'アジアには、お箸をあまり使わない国も多い。',a:true,x:'インドや東南アジアの一部では、手やスプーン・フォークで食べることが多いよ。',s:'ブリタニカ・日本大百科全書'},
+ {c:'IN',g:'ox',q:'インドの人口は、中国をぬいて世界一になった。',a:true,x:'2023年に、国連の推計でインドが世界一になったよ。',s:'国連「世界人口推計」'},
+ {c:'ID',g:'ox',q:'イスラム教を信じる人がいちばん多い国は、中東ではなく東南アジアのインドネシア。',a:true,x:'インドネシアには、2億人をこえるイスラム教徒がくらしているよ。',s:'ピュー・リサーチ・センター、外務省'},
+ {c:'NP',g:'choice',q:'ネパールの国旗の形は？',a:'三角を2つ重ねた形',o:['四角','まる'],x:'四角くない国旗は、世界でネパールだけ！',s:'ブリタニカ、CIAワールドファクトブック'},
+ {c:'KR',g:'ox',q:'韓国では今も、法律上「生まれたときに1歳」と年齢を数える。',a:false,x:'2023年から、法律や役所では満年齢（0歳から数える）に統一されたよ。',s:'韓国政府（法制処・Korea.net）'},
+ {c:'BT',g:'ox',q:'ブータンでは、国の豊かさを「国民総幸福量（GNH）」という考え方で大切にしている。',a:true,x:'お金だけでなく、心や自然、文化も豊かさとして考えるんだ。',s:'外務省、ブータン研究所'}],
 '中東・西アジア':[
- {g:'ox',q:'中東の国々には、週末が金曜日と土曜日の国が多い。',a:true,x:'金曜日は、イスラム教で大切な礼拝の日なんだ。'},
- {g:'ox',q:'中東は、どこも砂漠ばかりで雪はふらない。',a:false,x:'レバノンやイランには雪山のスキー場があるよ。'},
- {c:'SA',g:'ox',q:'サウジアラビアには、一年中流れている川がない。',a:true,x:'水は地下水や、海水から真水をつくる施設にたよっているよ。'},
- {c:'AE',g:'ox',q:'ドバイ（アラブ首長国連邦）には、室内スキー場がある。',a:true,x:'外が40℃をこえる日でも、中は雪の世界なんだ。'},
- {c:'TR',g:'choice',q:'トルコのイスタンブールは、2つの大陸にまたがっている。どことどこ？',a:'ヨーロッパとアジア',o:['アフリカとアジア','ヨーロッパとアフリカ'],x:'ボスポラス海峡をはさんで、2つの大陸に広がっているよ。'}],
+ {g:'ox',q:'中東の国々には、週末が金曜日と土曜日の国が多い。',a:true,x:'金曜日は、イスラム教で大切な礼拝の日なんだ。',s:'ブリタニカほか'},
+ {g:'ox',q:'中東は、どこも砂漠ばかりで雪はふらない。',a:false,x:'レバノンやイランには雪山のスキー場があるよ。',s:'ブリタニカ'},
+ {c:'SA',g:'ox',q:'サウジアラビアには、一年中流れている川がない。',a:true,x:'水は地下水や、海水から真水をつくる施設にたよっているよ。',s:'CIAワールドファクトブック、FAO'},
+ {c:'AE',g:'ox',q:'ドバイ（アラブ首長国連邦）には、室内スキー場がある。',a:true,x:'外が40℃をこえる日でも、中は雪の世界なんだ。',s:'ドバイ政府観光局'},
+ {c:'TR',g:'choice',q:'トルコのイスタンブールは、2つの大陸にまたがっている。どことどこ？',a:'ヨーロッパとアジア',o:['アフリカとアジア','ヨーロッパとアフリカ'],x:'ボスポラス海峡をはさんで、2つの大陸に広がっているよ。',s:'ブリタニカ、日本大百科全書'}],
 'ヨーロッパ':[
- {g:'ox',q:'ヨーロッパには、国境をこえるときにパスポートを見せなくていい国が多い。',a:true,x:'「シェンゲン協定」に入っている国どうしなら、自由に行き来できるよ。'},
- {g:'ox',q:'ヨーロッパの人は、みんな英語を話せる。',a:false,x:'ヨーロッパには40以上の国と、たくさんの言葉があるよ。'},
- {c:'VA',g:'choice',q:'世界でいちばん面積が小さい国は？',a:'バチカン市国',o:['モナコ','ルクセンブルク'],x:'面積は約0.44km²。東京ディズニーランドより小さいよ。'},
- {c:'NL',g:'ox',q:'オランダは、国土の約4分の1が海面より低い。',a:true,x:'堤防や風車で水をくみ出して、土地を守ってきたんだ。'},
- {c:'CH',g:'ox',q:'スイスには、公用語が4つある。',a:true,x:'ドイツ語・フランス語・イタリア語・ロマンシュ語だよ。'},
- {c:'IS',g:'ox',q:'アイスランドには、野生のヘビがいない。',a:true,x:'寒くて、島として孤立しているからといわれているよ。'}],
+ {g:'ox',q:'ヨーロッパには、国境をこえるときにパスポートを見せなくていい国が多い。',a:true,x:'「シェンゲン協定」に入っている29か国どうしなら、原則として国境で検査なしに行き来できるよ（一時的にチェックをする国もあるので、パスポートは持って行こう）。',s:'欧州委員会'},
+ {g:'ox',q:'ヨーロッパの人は、みんな英語を話せる。',a:false,x:'ヨーロッパには40以上の国と、たくさんの言葉があるよ。',s:'欧州委員会「ユーロバロメーター」'},
+ {c:'VA',g:'choice',q:'世界でいちばん面積が小さい国は？',a:'バチカン市国',o:['モナコ','ルクセンブルク'],x:'面積は約0.44km²。東京ディズニーランドより小さいよ。',s:'外務省、CIAワールドファクトブック'},
+ {c:'NL',g:'ox',q:'オランダは、国土の約4分の1が海面より低い。',a:true,x:'堤防で海や川の水をせき止め、風車（いまはポンプ）で水をくみ出して、土地を守ってきたんだ。',s:'ブリタニカ、オランダ環境評価庁'},
+ {c:'CH',g:'ox',q:'スイスには、公用語が4つある。',a:true,x:'ドイツ語・フランス語・イタリア語・ロマンシュ語だよ。',s:'外務省、スイス連邦統計局'},
+ {c:'IS',g:'ox',q:'アイスランドには、野生のヘビがいない。',a:true,x:'寒くて、島として孤立しているからといわれているよ。',s:'ブリタニカ'}],
 'アフリカ':[
- {g:'ox',q:'アフリカは、どこも一年中暑い。',a:false,x:'レソトにはスキー場があり、エチオピアの首都は標高約2,400mでひんやりした日も多いよ。'},
- {g:'choice',q:'アフリカ大陸にある国の数は？',a:'54か国',o:['5か国','20か国'],x:'国連に加盟している国の、約4分の1がアフリカの国なんだ。'},
- {c:'KE',g:'ox',q:'ケニアでは、スマホでお金を送るサービスが日本より早く広まった。',a:true,x:'2007年に始まった「エムペサ」。いまは国中で使われているよ。'},
- {c:'RW',g:'ox',q:'ルワンダでは、国会議員の半分以上が女性。',a:true,x:'世界でもトップクラスの割合だよ。'},
- {g:'choice',q:'アフリカの人たちの平均年齢は、およそ？',a:'約19歳',o:['約40歳','約60歳'],x:'日本は約49歳。アフリカは若い人がとても多いんだ。'}],
+ {g:'ox',q:'アフリカは、どこも一年中暑い。',a:false,x:'レソトにはスキー場があり、エチオピアの首都は標高約2,400mでひんやりした日も多いよ。',s:'ブリタニカ'},
+ {g:'choice',q:'アフリカ大陸にある国の数は？',a:'54か国',o:['5か国','20か国'],x:'国連に加盟している国の、約4分の1がアフリカの国なんだ。',s:'外務省、国連'},
+ {c:'KE',g:'ox',q:'ケニアでは、日本でスマホ送金が広まるよりずっと前から、携帯電話でお金を送るサービスが広く使われてきた。',a:true,x:'2007年に始まった「エムペサ」。スマホでなくても使えて、いまは国中で使われているよ。',s:'世界銀行、サファリコム'},
+ {c:'RW',g:'ox',q:'ルワンダでは、国会議員の半分以上が女性。',a:true,x:'世界でもトップクラスの割合だよ。',s:'列国議会同盟（IPU）'},
+ {g:'choice',q:'アフリカの人たちを年齢の順にならべたとき、まん中の人の年齢（年齢の中央値）は、およそ？',a:'約19歳',o:['約40歳','約60歳'],x:'日本は約49歳。アフリカは若い人がとても多いんだ。',s:'国連「世界人口推計2024」'}],
 '北アメリカ':[
- {g:'ox',q:'カリブ海の島国には、英語が公用語の国が多い。',a:true,x:'ジャマイカやバハマ、トリニダード・トバゴなどが英語の国だよ。'},
- {c:'CA',g:'ox',q:'カナダの国旗に描かれているのは、カエデの葉。',a:true,x:'カエデの樹液からはメープルシロップがつくられるよ。'},
- {c:'MX',g:'ox',q:'メキシコシティは、もともと湖の上にできた都市。',a:true,x:'アステカの都テノチティトランが、湖の島につくられていたんだ。'},
- {c:'US',g:'choice',q:'アメリカ合衆国の州の数は？',a:'50',o:['13','100'],x:'星条旗の星の数も50個だよ。'},
- {c:'CR',g:'ox',q:'中米のコスタリカには、軍隊がない。',a:true,x:'1949年の憲法で常備軍をなくし、そのお金を教育などに使ってきたよ。'}],
+ {g:'ox',q:'カリブ海の島国には、英語が公用語の国が多い。',a:true,x:'ジャマイカやバハマ、トリニダード・トバゴなどが英語の国だよ。',s:'CIAワールドファクトブック、外務省'},
+ {c:'CA',g:'ox',q:'カナダの国旗に描かれているのは、カエデの葉。',a:true,x:'カエデの樹液からはメープルシロップがつくられるよ。',s:'カナダ政府'},
+ {c:'MX',g:'ox',q:'メキシコシティは、もともと湖の上にできた都市。',a:true,x:'アステカの都テノチティトランが、湖の島につくられていたんだ。',s:'ユネスコ、ブリタニカ'},
+ {c:'US',g:'choice',q:'アメリカ合衆国の州の数は？',a:'50',o:['13','100'],x:'星条旗の星の数も50個だよ。',s:'米国政府、外務省'},
+ {c:'CR',g:'ox',q:'中米のコスタリカには、軍隊がない。',a:true,x:'1949年の憲法で常備軍をなくし、そのお金を教育などに使ってきたよ。',s:'外務省、ブリタニカ'}],
 '南アメリカ':[
- {g:'ox',q:'南アメリカの国の多くでは、スペイン語が話されている。',a:true,x:'いちばん大きな国ブラジルは、ポルトガル語だよ。'},
- {g:'ox',q:'南アメリカは、どこもジャングルで暑い。',a:false,x:'アンデス山脈の高地は寒く、チリのアタカマ砂漠は世界でもっとも乾いた場所のひとつだよ。'},
- {c:'BO',g:'ox',q:'ボリビアのラパスは、標高3,600mほどの高い場所にある。',a:true,x:'富士山の山頂に近い高さに、大きな街があるんだ。'},
- {c:'BR',g:'ox',q:'ブラジルには、日本にルーツを持つ人（日系人）が約200万人いる。',a:true,x:'海外でいちばん多くの日系人がくらす国だよ。'},
- {c:'PE',g:'ox',q:'ペルーには、日系人の大統領がいたことがある。',a:true,x:'1990年に、日系2世のフジモリ氏が大統領に選ばれたよ。'}],
+ {g:'ox',q:'南アメリカの国の多くでは、スペイン語が話されている。',a:true,x:'いちばん大きな国ブラジルは、ポルトガル語だよ。',s:'CIAワールドファクトブック、外務省'},
+ {g:'ox',q:'南アメリカは、どこもジャングルで暑い。',a:false,x:'アンデス山脈の高地は寒く、チリのアタカマ砂漠は世界でもっとも乾いた場所のひとつだよ。',s:'ブリタニカ、NASA'},
+ {c:'BO',g:'ox',q:'ボリビアのラパスは、標高3,600mほどの高い場所にある。',a:true,x:'富士山の山頂に近い高さに、大きな街があるんだ。',s:'ブリタニカ、外務省'},
+ {c:'BR',g:'ox',q:'ブラジルには、日本にルーツを持つ人（日系人）が200万人以上いる。',a:true,x:'外務省によると約270万人と推定されていて、海外でいちばん多くの日系人がくらす国だよ。',s:'外務省「ブラジル基礎データ」'},
+ {c:'PE',g:'ox',q:'ペルーには、日系人の大統領がいたことがある。',a:true,x:'1990年に、日系2世のフジモリ氏が大統領に選ばれたよ。',s:'ブリタニカ、日本大百科全書'}],
 'オセアニア':[
- {g:'ox',q:'オセアニアには南半球の国が多く、季節が日本と逆になる。',a:true,x:'日本が冬のとき、オーストラリアやニュージーランドは夏だよ。'},
- {g:'ox',q:'オセアニアの島国の多くでは、海面上昇が大きな問題になっている。',a:true,x:'海抜の低い島では、高潮や海岸がけずられる被害が出ているよ。'},
- {c:'AU',g:'ox',q:'オーストラリアのクリスマスは、夏。',a:true,x:'南半球なので季節が逆。ビーチでクリスマスを過ごす人も多いよ。'},
- {c:'NZ',g:'ox',q:'ニュージーランドには、野生のヘビがいない。',a:true,x:'国の外からヘビを持ちこまないよう、きびしくチェックしているよ。'},
- {c:'TV',g:'choice',q:'ツバルの、いちばん高い場所の標高は？',a:'約5m',o:['約500m','約50m'],x:'海面が上がると、国の大部分が海にしずむと心配されているよ。'},
- {c:'PG',g:'ox',q:'パプアニューギニアでは、800以上の言葉が話されている。',a:true,x:'世界でいちばん言葉の数が多い国といわれているよ。'}]};
+ {g:'ox',q:'オセアニアには南半球の国が多く、オーストラリアやニュージーランドでは季節が日本と逆になる。',a:true,x:'日本が冬のとき、オーストラリアやニュージーランドは夏だよ。',s:'CIA World Factbook'},
+ {g:'ox',q:'オセアニアの島国の多くでは、海面上昇が大きな問題になっている。',a:true,x:'海抜の低い島では、高潮や海岸がけずられる被害が出ているよ。',s:'国連・世界気象機関(WMO)'},
+ {c:'AU',g:'ox',q:'オーストラリアのクリスマスは、夏。',a:true,x:'南半球なので季節が逆。ビーチでクリスマスを過ごす人も多いよ。',s:'オーストラリア政府観光局・気象局'},
+ {c:'NZ',g:'ox',q:'ニュージーランドには、陸にすむ野生のヘビがいない。',a:true,x:'ヘビを国に持ちこまないよう、きびしくチェックしているよ。海からウミヘビがまれにやってくることはあるんだ。',s:'ニュージーランド自然保護省'},
+ {c:'TV',g:'choice',q:'ツバルの、いちばん高い場所の標高は？',a:'約5m',o:['約500m','約50m'],x:'海面が上がると、国の大部分が海にしずむと心配されているよ。',s:'CIA World Factbook'},
+ {c:'PG',g:'ox',q:'パプアニューギニアでは、800以上の言葉が話されている。',a:true,x:'世界でいちばん言葉の数が多い国といわれているよ。',s:'Ethnologue・ギネス世界記録'}]};
 // 国ごとの「一部の人しか知らない」クイズ（x が発見＝おみやげの事実）
 const CQ={
- CN:{g:'ox',q:'中国は東西に5,000km以上あるのに、国全体で同じ時刻を使っている。',a:true,x:'国じゅうが「北京時間」。西のほうでは夜10時ごろでも明るいことがあるよ。'},
- KR:{g:'ox',q:'韓国では、ごはんのお茶わんを持ち上げずに食べるのがマナーとされる。',a:true,x:'金属の器が多く、スプーンでごはんを食べるのがふつうなんだ。'},
- VN:{g:'choice',q:'ベトナムのフォーは、何でできためん？',a:'米粉',o:['小麦粉','そば粉'],x:'お米の国ベトナムでは、米粉のめんがたくさんあるよ。'},
- PH:{g:'ox',q:'フィリピンは、7,000以上の島からできている。',a:true,x:'7,641の島があるといわれているよ。'},
- ID:{g:'choice',q:'インドネシアの島の数は？',a:'1万以上',o:['約100','約1,000'],x:'1万7千ほどの島がある、世界最大級の島国だよ。'},
- SG:{g:'ox',q:'シンガポールでは、ガムの販売が原則禁止されている。',a:true,x:'街をきれいに保つために、1992年から規制されているよ。'},
- MY:{g:'choice',q:'マレーシアの首都クアラルンプールにある、有名な双子の高層ビルは？',a:'ペトロナスツインタワー',o:['エッフェル塔','ビッグ・ベン'],x:'高さ約452m。片方の建設には日本の会社も関わったよ。'},
- BT:{g:'ox',q:'ブータンの男性の民族衣装「ゴ」は、着物に少し似ている。',a:true,x:'学校や役所では、民族衣装を着ることが多いよ。'},
- BD:{g:'choice',q:'バングラデシュの人口は、およそ？',a:'約1億7千万人',o:['約1千万人','約5億人'],x:'日本の約4割の面積に、日本より多くの人がくらしているよ。'},
- LK:{g:'choice',q:'スリランカの有名な輸出品は？',a:'紅茶（セイロンティー）',o:['チーズ','ワイン'],x:'「セイロン」はスリランカの昔の国名だよ。'},
- SA:{g:'ox',q:'サウジアラビアでは、2018年から女性も車の運転ができるようになった。',a:true,x:'社会のルールは、いまも少しずつ変わり続けているよ。'},
- AE:{g:'choice',q:'世界一高いビル「ブルジュ・ハリファ」がある都市は？',a:'ドバイ',o:['ニューヨーク','上海'],x:'高さ約828m。東京スカイツリーよりずっと高いよ。'},
- TR:{g:'ox',q:'トルコは、ひとりあたりの紅茶（チャイ）を飲む量が世界トップクラス。',a:true,x:'チューリップ形の小さなグラスで、一日に何杯も飲むよ。'},
- IR:{g:'ox',q:'イランには、冬にスキーができる場所がある。',a:true,x:'首都テヘランの近くにも、雪山のスキー場があるよ。'},
- IL:{g:'ox',q:'死海は塩分がとても濃いので、体がぷかぷか浮く。',a:true,x:'塩分は海水の約10倍。泳ぐというより浮かぶ感じなんだ。'},
- PS:{g:'choice',q:'中東でよく食べられる、ひよこ豆をすりつぶしたペーストは？',a:'フムス',o:['キムチ','ボルシチ'],x:'パンにつけて食べる、毎日のごはんの定番だよ。'},
- EG:{g:'choice',q:'エジプトのピラミッドを造った人たちは？',a:'給料や食べ物をもらって働いた人たち',o:['奴隷だけ','宇宙人'],x:'近くで見つかった労働者の村から、パンやビールの配給を受けて働いていたことがわかっているよ。'},
- KE:{g:'ox',q:'ケニアの長距離ランナーには、標高の高い土地で育った人が多い。',a:true,x:'空気のうすい高地でのくらしが、心肺を強くするといわれているよ。'},
- NG:{g:'choice',q:'ナイジェリアの映画産業「ノリウッド」がつくる映画の本数は？',a:'世界トップクラス',o:['とても少ない','ゼロ'],x:'1年に何千本もの映画がつくられているよ。'},
- ZA:{g:'ox',q:'南アフリカ共和国には、首都の役割を持つ都市が3つある。',a:true,x:'行政はプレトリア、立法はケープタウン、司法はブルームフォンテーンだよ。'},
- GH:{g:'choice',q:'ガーナが世界有数の生産国である、チョコレートの原料は？',a:'カカオ',o:['コーヒー豆','バニラ'],x:'日本のチョコの原料カカオも、多くがガーナから来ているよ。'},
- MA:{g:'choice',q:'モロッコの街シャウエンは、建物が何色にぬられていることで有名？',a:'青',o:['赤','黒'],x:'街じゅうが青くて「青い街」とよばれているよ。'},
- MG:{g:'ox',q:'マダガスカルの生き物の多くは、世界でそこにしかいない固有種。',a:true,x:'キツネザルの仲間は、マダガスカルにしかいないよ。'},
- RW:{g:'ox',q:'ルワンダでは、レジ袋（ビニール袋）の使用が禁止されている。',a:true,x:'2008年から。空港で持ちこみをチェックされることもあるよ。'},
- GB:{g:'ox',q:'イギリスでは、車は日本と同じ左側通行。',a:true,x:'左側通行の国は、イギリスとつながりのあった国に多いよ。'},
- FR:{g:'ox',q:'フランスのバゲットの職人わざと文化は、ユネスコ無形文化遺産に登録されている。',a:true,x:'2022年に登録されたよ。'},
- DE:{g:'choice',q:'ドイツにあるパンの種類は、およそ？',a:'3,000種類以上',o:['約30種類','約300種類'],x:'黒っぽいライ麦パンもたくさんあるよ。'},
- IT:{g:'ox',q:'イタリアのピザ屋さんでは、ピザは一人一枚まるごと食べるのがふつう。',a:true,x:'うすくて軽いので、一人で一枚ぺろりなんだ。'},
- ES:{g:'choice',q:'スペインの夕ごはんの時間は、日本とくらべて？',a:'おそい（夜9時ごろも多い）',o:['早い（夕方5時ごろ）','食べない'],x:'昼ごはんがいちばんしっかりした食事なんだ。'},
- NL:{g:'choice',q:'オランダで、人の数より多いといわれる乗り物は？',a:'自転車',o:['馬','船'],x:'約1,700万人の国に、2,000万台以上の自転車があるといわれるよ。'},
- CH:{g:'ox',q:'スイスは、EU（ヨーロッパ連合）に入っていない。',a:true,x:'まわりをEUの国にかこまれているけど、加盟していないんだ。'},
- NO:{g:'ox',q:'回転ずしのサーモンが日本で広まったきっかけには、ノルウェーが関わっている。',a:true,x:'1980年代、ノルウェーが日本にサーモンをすしネタとして売りこんだんだ。'},
- IS:{g:'ox',q:'アイスランドの電気のほとんどは、水力と地熱でつくられている。',a:true,x:'火山の島ならではの、自然のエネルギーだよ。'},
- RU:{g:'choice',q:'ロシアの国内にある時間帯（タイムゾーン）の数は？',a:'11',o:['1','3'],x:'西のはしと東のはしで、10時間も時刻がちがうよ。'},
- GR:{g:'ox',q:'ギリシャでは、手のひらを相手に向けるしぐさが失礼になることがある。',a:true,x:'「モウンザ」というしぐさ。バイバイの手のふり方に注意！'},
- PT:{g:'ox',q:'日本語の「パン」や「カステラ」は、ポルトガル語から来たといわれる。',a:true,x:'戦国時代にポルトガルの人たちが伝えた言葉だよ。'},
- US:{g:'choice',q:'アメリカ本土（ハワイ・アラスカ以外）にある時間帯の数は？',a:'4',o:['1','10'],x:'東海岸と西海岸で3時間の時差があるよ。'},
- CA:{g:'choice',q:'カナダの公用語は？',a:'英語とフランス語',o:['英語だけ','スペイン語'],x:'ケベック州では、フランス語が多く話されているよ。'},
- CU:{g:'ox',q:'キューバでは、1950年代のクラシックカーがいまもたくさん走っている。',a:true,x:'部品を工夫して、何十年も大切に乗り続けているんだ。'},
- JM:{g:'choice',q:'ジャマイカで生まれた音楽は？',a:'レゲエ',o:['タンゴ','フラメンコ'],x:'ボブ・マーリーが世界に広めたよ。'},
- AR:{g:'ox',q:'アルゼンチンでは、マテ茶を同じ容器で回し飲みする習慣がある。',a:true,x:'「ボンビージャ」という金属のストローで飲むよ。'},
- PE:{g:'choice',q:'ペルーにある、山の上の遺跡は？',a:'マチュピチュ',o:['アンコール・ワット','ピラミッド'],x:'標高約2,400mにある、インカの「空中都市」だよ。'},
- CL:{g:'ox',q:'チリは、南北に約4,300kmもある細長い国。',a:true,x:'日本の本州の約3倍の長さ。北は砂漠、南は氷河があるよ。'},
- BO:{g:'choice',q:'ボリビアの「ウユニ塩湖」は、雨季に何とよばれる？',a:'天空の鏡',o:['砂の海','氷の宮殿'],x:'うすく水がはると、空がそのまま映るんだ。'},
- CO:{g:'ox',q:'コロンビアは、コーヒーの生産量が世界トップクラス。',a:true,x:'山の斜面で、手でていねいにつまれているよ。'},
- AU:{g:'ox',q:'オーストラリアには、人の数より多くのカンガルーがいるといわれる。',a:true,x:'人口は約2,600万人、カンガルーは数千万頭いるといわれるよ。'},
- NZ:{g:'ox',q:'ニュージーランドでは、羊の数が人の数より多い。',a:true,x:'人口約500万人に対して、羊は約2,500万頭いるよ。'},
- FJ:{g:'choice',q:'フィジーのあいさつ「ブラ！」の意味に近いのは？',a:'こんにちは',o:['さようなら','いただきます'],x:'笑顔で「ブラ！」と声をかけ合うよ。'}};
+ CN:{g:'ox',q:'中国は東西に約5,000kmもあるのに、国全体で同じ時刻を使っている。',a:true,x:'国じゅうが「北京時間」。西のほうでは夜10時ごろでも明るいことがあるよ。',s:'ブリタニカ・ギネス世界記録'},
+ KR:{g:'ox',q:'韓国では、ごはんのお茶わんを持ち上げずに食べるのがマナーとされる。',a:true,x:'金属の器が多く、スプーンでごはんを食べるのがふつうなんだ。',s:'The Korea Times ほか'},
+ VN:{g:'choice',q:'ベトナムのフォーは、何でできためん？',a:'米粉',o:['小麦粉','そば粉'],x:'お米の国ベトナムでは、米粉のめんがたくさんあるよ。',s:'ブリタニカ・ベトナム観光総局'},
+ PH:{g:'ox',q:'フィリピンは、7,000以上の島からできている。',a:true,x:'7,641の島があるといわれているよ。',s:'CIA World Factbook・フィリピン国土地理情報庁'},
+ ID:{g:'choice',q:'インドネシアの島の数は？',a:'1万以上',o:['約100','約1,000'],x:'1万7千ほどの島がある、世界最大級の島国だよ。',s:'インドネシア地理空間情報庁・CIA World Factbook'},
+ SG:{g:'ox',q:'シンガポールでは、ガムの販売が原則禁止されている。',a:true,x:'街をきれいに保つために、1992年から規制されているよ。',s:'シンガポール国立図書館局ほか'},
+ MY:{g:'choice',q:'マレーシアの首都クアラルンプールにある、有名な双子の高層ビルは？',a:'ペトロナスツインタワー',o:['エッフェル塔','ビッグ・ベン'],x:'高さ約452m。片方の建設には日本の会社も関わったよ。',s:'ブリタニカ・CTBUH'},
+ BT:{g:'ox',q:'ブータンの男性の民族衣装「ゴ」は、日本の着物に似ているといわれる。',a:true,x:'学校や役所では、民族衣装を着ることが決まりになっているよ。',s:'ルービン美術館・コトバンク'},
+ BD:{g:'choice',q:'バングラデシュの人口は、およそ？',a:'約1億7千万人',o:['約1千万人','約5億人'],x:'日本の約4割の面積に、日本より多くの人がくらしているよ。',s:'国連人口基金・世界銀行'},
+ LK:{g:'choice',q:'スリランカの有名な輸出品は？',a:'紅茶（セイロンティー）',o:['チーズ','ワイン'],x:'「セイロン」はスリランカの昔の国名だよ。',s:'スリランカ紅茶局'},
+ SA:{g:'ox',q:'サウジアラビアでは、2018年から女性も車の運転ができるようになった。',a:true,x:'社会のルールは、いまも少しずつ変わり続けているよ。',s:'NPR・アムネスティ'},
+ AE:{g:'choice',q:'世界一高いビル「ブルジュ・ハリファ」がある都市は？',a:'ドバイ',o:['ニューヨーク','上海'],x:'高さ約828m。東京スカイツリーよりずっと高いよ。',s:'CTBUH・ブリタニカ'},
+ TR:{g:'ox',q:'トルコは、ひとりあたりの紅茶（チャイ）を飲む量が世界トップクラス。',a:true,x:'チューリップ形の小さなグラスで、一日に何杯も飲むよ。',s:'トルコ統計局・Statista'},
+ IR:{g:'ox',q:'イランには、冬にスキーができる場所がある。',a:true,x:'首都テヘランの近くにも、雪山のスキー場があるよ。',s:'ブリタニカ・ITTO'},
+ IL:{g:'ox',q:'死海は塩分がとても濃いので、体がぷかぷか浮く。',a:true,x:'塩分は海水の約10倍。泳ぐというより浮かぶ感じなんだ。',s:'ブリタニカ・NOAA'},
+ PS:{g:'choice',q:'中東でよく食べられる、ひよこ豆をすりつぶしたペーストは？',a:'フムス',o:['キムチ','ボルシチ'],x:'パンにつけて食べる、毎日のごはんの定番だよ。',s:'ブリタニカ・ハーバード大学'},
+ EG:{g:'choice',q:'エジプトのピラミッドを造った人たちは？',a:'給料や食べ物をもらって働いた人たち',o:['奴隷だけ','宇宙人'],x:'近くで見つかった労働者の村から、パンやビールの配給を受けて働いていたことがわかっているよ。',s:'古代エジプト研究協会(AERA)ほか'},
+ KE:{g:'ox',q:'ケニアの長距離ランナーには、標高の高い土地で育った人が多い。',a:true,x:'空気のうすい高地でのくらしが、心肺を強くするといわれているよ。',s:'学術論文(PubMed)'},
+ NG:{g:'choice',q:'ナイジェリアの映画産業「ノリウッド」がつくる映画の本数は？',a:'世界トップクラス',o:['とても少ない','ゼロ'],x:'1年に何千本もの映画がつくられているよ。',s:'国連(UNESCO統計)・ブリタニカ'},
+ ZA:{g:'ox',q:'南アフリカ共和国には、首都の役割を持つ都市が3つある。',a:true,x:'行政はプレトリア、立法はケープタウン、司法はブルームフォンテーンだよ。',s:'南アフリカ政府・CIA World Factbook'},
+ GH:{g:'choice',q:'ガーナが世界有数の生産国である、チョコレートの原料は？',a:'カカオ',o:['コーヒー豆','バニラ'],x:'日本のチョコの原料カカオも、多くがガーナから来ているよ。',s:'農林水産省・JETRO'},
+ MA:{g:'choice',q:'モロッコの街シャウエンは、建物が何色にぬられていることで有名？',a:'青',o:['赤','黒'],x:'街じゅうが青くて「青い街」とよばれているよ。',s:'モロッコ政府観光局'},
+ MG:{g:'ox',q:'マダガスカルの生き物の多くは、世界でそこにしかいない固有種。',a:true,x:'キツネザルの仲間は、もともとマダガスカルにしかいない生き物だよ。',s:'デューク大学キツネザルセンター・CEPF'},
+ RW:{g:'ox',q:'ルワンダでは、レジ袋（ビニール袋）の使用が禁止されている。',a:true,x:'2008年から。空港で持ちこみをチェックされることもあるよ。',s:'ルワンダ政府観光局・国連環境計画'},
+ GB:{g:'ox',q:'イギリスでは、車は日本と同じ左側通行。',a:true,x:'左側通行の国は、イギリスとつながりのあった国に多いよ。',s:'イギリス政府・ブリタニカ'},
+ FR:{g:'ox',q:'フランスのバゲットの職人わざと文化は、ユネスコ無形文化遺産に登録されている。',a:true,x:'2022年に登録されたよ。',s:'ユネスコ・フランス文化省'},
+ DE:{g:'choice',q:'ドイツにあるパンの種類は、およそ？',a:'3,000種類以上',o:['約30種類','約300種類'],x:'黒っぽいライ麦パンもたくさんあるよ。',s:'ドイツパン研究所・deutschland.de'},
+ IT:{g:'ox',q:'イタリアのピッツェリアでは、ピザを一人一枚たのむことが多い。',a:true,x:'うすくて軽いので、一人で一枚食べる人が多いんだ。切り売りのお店もあるよ。',s:'旅行ガイド（まっぷる）ほか'},
+ ES:{g:'choice',q:'スペインの夕ごはんの時間は、日本とくらべて？',a:'おそい（夜9時ごろも多い）',o:['早い（夕方5時ごろ）','食べない'],x:'昼ごはんがいちばんしっかりした食事なんだ。',s:'ブリタニカ・パラドール'},
+ NL:{g:'choice',q:'オランダで、人の数より多いといわれる乗り物は？',a:'自転車',o:['馬','船'],x:'約1,800万人の国に、約2,300万台の自転車があるといわれるよ。',s:'オランダ政府・オランダ中央統計局'},
+ CH:{g:'ox',q:'スイスは、EU（ヨーロッパ連合）に入っていない。',a:true,x:'まわりをEUの国にかこまれているけど、加盟していないんだ。',s:'EU公式サイト・スイス連邦外務省'},
+ NO:{g:'ox',q:'回転ずしのサーモンが日本で広まったきっかけには、ノルウェーが関わっている。',a:true,x:'1980年代、ノルウェーが日本にサーモンをすしネタとして売りこんだんだ。',s:'ノルウェー水産物審議会・NPR'},
+ IS:{g:'ox',q:'アイスランドの電気のほとんどは、水力と地熱でつくられている。',a:true,x:'火山の島ならではの、自然のエネルギーだよ。',s:'アイスランド政府・国家エネルギー庁'},
+ RU:{g:'choice',q:'ロシアの国内にある時間帯（タイムゾーン）の数は？',a:'11',o:['1','3'],x:'西のはしと東のはしで、10時間も時刻がちがうよ。',s:'timeanddate.com ほか'},
+ GR:{g:'ox',q:'ギリシャでは、手のひらを相手に向けるしぐさが失礼になることがある。',a:true,x:'指を開いた手のひらを相手の顔に向けるのは、強い侮辱のしぐさ。手をふってバイバイするときも気をつけよう！',s:'Greek Reporter ほか'},
+ PT:{g:'ox',q:'日本語の「パン」や「カステラ」は、ポルトガル語から来たといわれる。',a:true,x:'戦国時代にポルトガルの人たちが伝えた言葉だよ。',s:'コトバンク（日本国語大辞典）'},
+ US:{g:'choice',q:'アメリカ本土（ハワイ・アラスカ以外）にある時間帯の数は？',a:'4',o:['1','10'],x:'東海岸と西海岸で3時間の時差があるよ。',s:'米運輸省・NIST'},
+ CA:{g:'choice',q:'カナダの公用語は？',a:'英語とフランス語',o:['英語だけ','スペイン語'],x:'ケベック州では、フランス語が多く話されているよ。',s:'カナダ政府「公用語法」'},
+ CU:{g:'ox',q:'キューバでは、1950年代のクラシックカーがいまもたくさん走っている。',a:true,x:'部品を工夫して、何十年も大切に乗り続けているんだ。',s:'ブリタニカ ほか'},
+ JM:{g:'choice',q:'ジャマイカで生まれた音楽は？',a:'レゲエ',o:['タンゴ','フラメンコ'],x:'ボブ・マーリーが世界に広めたよ。',s:'ユネスコ無形文化遺産「ジャマイカのレゲエ音楽」'},
+ AR:{g:'ox',q:'アルゼンチンでは、マテ茶を同じ容器で回し飲みする習慣がある。',a:true,x:'「ボンビージャ」という金属のストローで飲むよ。',s:'ブリタニカ・アルゼンチン国立マテ茶協会'},
+ PE:{g:'choice',q:'ペルーにある、山の上の遺跡は？',a:'マチュピチュ',o:['アンコール・ワット','ストーンヘンジ'],x:'標高約2,400mにある、インカの「空中都市」だよ。',s:'ユネスコ世界遺産センター'},
+ CL:{g:'ox',q:'チリは、南北に約4,300kmもある細長い国。',a:true,x:'日本の本州の約3倍の長さ。北は砂漠、南は氷河があるよ。',s:'ブリタニカ・CIAワールドファクトブック'},
+ BO:{g:'choice',q:'ボリビアの「ウユニ塩湖」は、雨季に水がはった景色から、日本では何とよばれることが多い？',a:'天空の鏡',o:['砂の海','氷の宮殿'],x:'うすく水がはると、空がそのまま映るんだ。',s:'ブリタニカ・コトバンク'},
+ CO:{g:'ox',q:'コロンビアは、コーヒーの生産量が世界トップクラス。',a:true,x:'山の斜面で、手でていねいにつまれているよ。',s:'米農務省・国際コーヒー機関'},
+ AU:{g:'ox',q:'オーストラリアには、人の数より多くのカンガルーがいるといわれる。',a:true,x:'人口は約2,700万人。カンガルーは年によって変わるけど、3,000万〜5,000万頭くらいいるといわれるよ。',s:'オーストラリア統計局（2025）・豪州政府カンガルー調査'},
+ NZ:{g:'ox',q:'ニュージーランドでは、羊の数が人の数より多い。',a:true,x:'人口約530万人に対して、羊は約2,300万頭。1人あたり4頭以上だよ。',s:'ニュージーランド統計局・B+LNZ（2025）'},
+ FJ:{g:'choice',q:'フィジーのあいさつ「ブラ！」の意味に近いのは？',a:'こんにちは',o:['さようなら','いただきます'],x:'笑顔で「ブラ！」と声をかけ合うよ。',s:'フィジー政府観光局'}};
 const SPOT_ISO={mongolia:'MN',india:'IN',ethiopia:'ET',finland:'FI',sweden:'SE',mexico:'MX',thailand:'TH',brazil:'BR'};
 const destOf=d=>d.k==='jp'?PREFS.find(p=>p.id===d.id):COUNTRIES.find(c=>c.id===d.id);
 function placeQs(dest,seed){
@@ -1254,8 +1314,9 @@ function placeQs(dest,seed){
   const cq=CQ[d.id],pool=fit(2);
   if(cq)return {qs:[cq,...pool],fact:cq.x};
   const others=pick(COUNTRIES.filter(c=>c.reg===d.reg&&c.cap&&c.id!==d.id),2).map(c=>c.cap);
-  const q1=d.cap?{g:'choice',q:`${d.n}の首都は？`,a:d.cap,o:others,x:`${d.n}の首都は${d.cap}。`}:pool.shift();
-  return {qs:[q1,...pool,...(d.cap?[]:pick(gen.concat(oth).filter(x=>!pool.includes(x)&&x!==q1),1))].slice(0,3),fact:q1.x};
+  const q1=d.cap?{g:'choice',q:`${d.n}の首都は？`,a:d.cap,o:others,x:`${d.n}の首都は${d.cap}。`,s:'外務省「国・地域」ほか'}:pool.shift();
+  const qs=[q1,...pool,...(d.cap?[]:pick(gen.concat(oth).filter(x=>!pool.includes(x)&&x!==q1),1))].slice(0,3);
+  return {qs,fact:(qs.find(q=>q!==q1&&q.x)||qs.find(q=>q.x)||{}).x};
 }
 
 let dsel=store.get('unko-dsel',{k:'jp',jr:JREG[0],wr:WREG[0],id:null}),dq='';
@@ -1282,7 +1343,7 @@ function renderTrip(){
   const jp=dsel.k==='jp',q=dq.trim();
   const list=jp?PREFS.filter(p=>p.reg===dsel.jr):q?COUNTRIES.filter(c=>c.n.includes(q)):COUNTRIES.filter(c=>c.reg===dsel.wr);
   const sel=dsel.id&&destOf(dsel);
-  $('#tripBox').innerHTML=`<div class="lbl">だれが旅に出る？</div><div class="opts" id="tWho">${mine.map(id=>`<button type="button" class="opt" data-t="${id}" aria-pressed="${tsel.type===id}">${chara(T(id))}${esc(nickOf(id))}</button>`).join('')}</div>
+  $('#tripBox').innerHTML=`<div class="lbl">だれが旅に出る？</div><div class="opts" id="tWho">${mine.map(id=>`<button type="button" class="opt" data-t="${id}" aria-pressed="${tsel.type===id}">${chara(TL(id))}${esc(nickOf(id))}</button>`).join('')}</div>
   <div class="lbl">どこへ行く？</div>
   <div class="mtabs" id="dTab"><button type="button" data-k="jp" aria-pressed="${jp}">🗾 日本<small>47都道府県</small></button><button type="button" data-k="w" aria-pressed="${!jp}">🌏 世界<small>195か国</small></button></div>
   <div class="map" id="dMap">${destMap()}</div>
@@ -1308,7 +1369,7 @@ function renderTrip(){
 /* 出発の演出：トイレ → 下水道 → 水族館みたいな水の中 → 到着 */
 function playDepart(d,tid,done){
   const ov=document.createElement('div');ov.className='depart';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','出発');document.body.append(ov);
-  const me=`<div class="dme">${chara(T(tid))}</div>`;
+  const me=`<div class="dme">${chara(TL(tid))}</div>`;
   const S=[
    ['d1',`<div class="toi">🚽</div>${me}<b>いってきまーす！ ジャーッ！</b>`,1700,()=>{try{flushSound()}catch(e){}}],
    ['d2',`<i class="drop" style="left:12%;animation-delay:.1s">💧</i><i class="drop" style="left:48%;animation-delay:.5s">💧</i><i class="drop" style="left:80%;animation-delay:.3s">💧</i>${me}<b>下水道をすすんでいくよ…</b>`,1900],
@@ -1322,9 +1383,9 @@ function playDepart(d,tid,done){
 const LETTER=[['${n}に到着！','✈️','📸'],['こんなの知ってた？','💡','😲'],['びっくりな事実を発見！','📝','✨'],['もうすぐ帰るね！','🎒','💞']];
 const REGBG={'アジア':'#ffe9d6,#ffb38f','中東・西アジア':'#fff3d1,#f2c66d','ヨーロッパ':'#e5ecff,#a9bdf5','アフリカ':'#fff0d9,#f5b26b','北アメリカ':'#e3f6ff,#8ccfef','南アメリカ':'#e6fbe8,#8fdc9b','オセアニア':'#e0fbff,#7fd8e6'};
 function destPhoto(d,i,tid,ts,cap){const [m,a,b]=LETTER[i],bg=REGBG[d.reg]||'#fff1d6,#ffc98f';
-  return `<figure class="photo"><div class="ph" style="background:linear-gradient(160deg,${bg})" role="img" aria-label="${esc(d.n)}からの写真"><span class="p1">${d.e}</span><span class="p2">${a}</span><span class="p3">${b}</span><div class="me">${chara(T(tid))}</div>${ts?`<span class="ts">📷 ${fmtT(ts)}</span>`:''}</div><figcaption>${esc(cap||m.replace('${n}',d.n))}</figcaption></figure>`}
+  return `<figure class="photo"><div class="ph" style="background:linear-gradient(160deg,${bg})" role="img" aria-label="${esc(d.n)}からの写真"><span class="p1">${d.e}</span><span class="p2">${a}</span><span class="p3">${b}</span><div class="me">${chara(TL(tid))}</div>${ts?`<span class="ts">📷 ${fmtT(ts)}</span>`:''}</div><figcaption>${esc(cap||m.replace('${n}',d.n))}</figcaption></figure>`}
 function quizHtml(q,i,a){
-  if(a)return `<div class="lq"><div class="q">📝 ${esc(q.q)}</div><div class="fb ${a.ok?'ok':'ng'}"><b>${a.ok?'⭕ せいかい！':'🤔 ざんねん！'}</b> こたえは${q.g==='ox'?(q.a?'⭕':'❌'):q.g==='slider'?`約${q.ans}${q.unit}`:`「${esc(q.a)}」`}${q.x?`<br><span class="small">💡 ${esc(q.x)}</span>`:''}</div></div>`;
+  if(a)return `<div class="lq"><div class="q">📝 ${esc(q.q)}</div><div class="fb ${a.ok?'ok':'ng'}"><b>${a.ok?'⭕ せいかい！':'🤔 ざんねん！'}</b> こたえは${q.g==='ox'?(q.a?'⭕':'❌'):q.g==='slider'?`約${q.ans}${q.unit}`:`「${esc(q.a)}」`}${q.x?`<br><span class="small">💡 ${esc(q.x)}</span>`:''}${q.s?`<br><span class="src">📚 出典：${esc(q.s)}</span>`:''}</div></div>`;
   let g;if(q.g==='ox')g=`<div class="ox"><button type="button" class="chip" data-li="${i}" data-v="1">⭕</button><button type="button" class="chip" data-li="${i}" data-v="0">❌</button></div>`;
   else if(q.g==='slider')g=`<div class="sl"><input type="range" id="ls${i}" min="0" max="100" step="10" value="50" aria-label="数をえらぶ"><output id="lo${i}">50${q.unit}</output></div><button type="button" class="btn" data-li="${i}" data-sl="1">これにする！</button>`;
   else{const o=[q.a,...q.o].map((x,k)=>[hash01(trip.start+i*31+k*7),x]).sort((m,n)=>m[0]-n[0]).map(z=>z[1]);g=`<div class="ans">${o.map(x=>`<button type="button" class="chip" data-li="${i}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}
@@ -1335,7 +1396,7 @@ function renderAway(){
   const d=destOf(trip.dest),now=Date.now(),sch=schedOf(trip),end=tripEnd(trip),f=Math.min(1,(now-trip.start)/(end-trip.start)),n=sch.filter(x=>x<=now).length,done=now>=end;
   const answered=trip.ans.filter(Boolean).length,meter=Math.max(10,100-answered*30);
   const drawn=$('#tripBox').dataset.n;
-  $('#tripBox').innerHTML=`<div id="awayMain"><div class="away">${chara(T(trip.type))}<span class="e">${d.e}</span></div>
+  $('#tripBox').innerHTML=`<div id="awayMain"><div class="away">${chara(TL(trip.type))}<span class="e">${d.e}</span></div>
   <p class="v3lead" style="font-size:20px">${done?`${esc(trip.nick)}が帰ってきた！`:`${esc(trip.nick)}は${esc(d.n)}を旅行中`}</p>
   <div class="card"><div class="meter"><span>旅の進みぐあい</span><b>${done?'おわり！':left(end-now)}</b><div class="bar"><i style="width:${Math.round(f*100)}%"></i></div></div>
   <div class="meter bias" style="margin-top:8px"><span>${esc(d.n)}への「決めつけメーター」</span><b>${meter}</b><div class="bar"><i style="width:${meter}%"></i></div></div>
@@ -1365,11 +1426,11 @@ function welcome(){
   const r={type:trip.type,nick:trip.nick,dest:trip.dest,name:d.n,e:d.e,score,fact:trip.fact,qs:trip.qs,ans:trip.ans,date:new Date().toLocaleDateString('ja-JP'),t:new Date().toISOString(),start:trip.start};
   trips.push(r);store.set('unko-trips',trips);
   const qs=trip.qs,ans=trip.ans;trip=null;store.set('unko-trip',null);
-  $('#tripBox').innerHTML=`<div class="away">${chara(T(r.type))}<span class="e">🎁</span></div>
+  $('#tripBox').innerHTML=`<div class="away">${chara(TL(r.type))}<span class="e">🎁</span></div>
   <p class="v3lead" style="font-size:20px">おかえり、${esc(r.nick)}！</p>
   <div class="gift"><div class="small">${esc(r.nick)}が${esc(d.n)}から持って帰ってきた、おみやげの事実</div><div style="font-size:18px;font-weight:800;margin-top:6px">${esc(r.fact||'')}</div></div>
   <div class="card" style="margin-top:12px"><b>${esc(d.n)}クイズ 3問中 ${score}問せいかい！</b>${ok?'':'<div class="small">2問せいかいで、たびLv.アップ！ また行ってみよう。</div>'}
-  <ol class="facts">${qs.map((q,i)=>`<li>${ans[i]?(ans[i].ok?'⭕':'❌'):'—'} ${esc(q.q)}<br><span class="small">→ ${q.g==='ox'?(q.a?'⭕ ほんと':'❌ ちがう'):q.g==='slider'?`約${q.ans}${q.unit}`:esc(q.a)}${q.x?`：${esc(q.x)}`:''}</span></li>`).join('')}</ol></div>${lvTxt}
+  <ol class="facts">${qs.map((q,i)=>`<li>${ans[i]?(ans[i].ok?'⭕':'❌'):'—'} ${esc(q.q)}<br><span class="small">→ ${q.g==='ox'?(q.a?'⭕ ほんと':'❌ ちがう'):q.g==='slider'?`約${q.ans}${q.unit}`:esc(q.a)}${q.x?`：${esc(q.x)}`:''}${q.s?`（📚 ${esc(q.s)}）`:''}</span></li>`).join('')}</ol></div>${lvTxt}
   <button class="btn" id="tAgain">🌏 また旅に出す</button>`;
   $('#tAgain').onclick=()=>{delete $('#tripBox').dataset.n;renderTrip();scrollTo(0,0)};
 }
@@ -1447,17 +1508,23 @@ function checkAdmin(){
 addEventListener('hashchange',checkAdmin);checkAdmin();
 
 /* ===== 図鑑 ===== */
+let calPick=null;
+const FAV_EMOJI=[[/グミ|キャンディ|飴|あめ玉|ラムネ/,'🍬'],[/チョコ/,'🍫'],[/ポテチ|ポテト|じゃがいも/,'🥔'],[/クッキー|ビスケット/,'🍪'],[/ケーキ|ショート/,'🍰'],[/アイス|ソフトクリーム/,'🍦'],[/プリン/,'🍮'],[/ドーナツ/,'🍩'],[/パン/,'🍞'],[/おにぎり|ごはん|お米|米/,'🍙'],[/ラーメン|うどん|そば|麺/,'🍜'],[/カレー/,'🍛'],[/すし|寿司|お寿司/,'🍣'],[/ピザ/,'🍕'],[/ハンバーガー/,'🍔'],[/肉|焼肉|ステーキ/,'🍖'],[/たまご|卵/,'🥚'],[/いちご|苺/,'🍓'],[/りんご|リンゴ/,'🍎'],[/バナナ/,'🍌'],[/ぶどう|グレープ/,'🍇'],[/もも|桃/,'🍑'],[/みかん|オレンジ/,'🍊'],[/メロン/,'🍈'],[/さつまいも|いも/,'🍠'],[/せんべい|おせんべ/,'🍘'],[/だんご|団子/,'🍡'],[/コーヒー/,'☕'],[/お茶|紅茶|ティー/,'🍵'],[/ジュース/,'🧃'],[/タピオカ/,'🧋'],[/音楽|うた|歌|曲|ライブ|ボカロ/,'🎵'],[/ピアノ/,'🎹'],[/ギター/,'🎸'],[/ゲーム/,'🎮'],[/アニメ|漫画|マンガ/,'📺'],[/映画/,'🎬'],[/本|小説|読書/,'📚'],[/絵|イラスト|お絵かき/,'🎨'],[/写真|カメラ/,'📷'],[/サッカー/,'⚽'],[/野球/,'⚾'],[/バスケ/,'🏀'],[/テニス/,'🎾'],[/バレー/,'🏐'],[/ダンス|おどり/,'💃'],[/走|ランニング|マラソン/,'🏃'],[/泳|プール|水泳/,'🏊'],[/ねこ|猫|ネコ/,'🐱'],[/いぬ|犬|イヌ/,'🐶'],[/うさぎ/,'🐰'],[/鳥|とり/,'🐦'],[/魚|さかな/,'🐟'],[/花|はな/,'🌸'],[/雨/,'🌧️'],[/空|そら/,'☁️'],[/海|うみ/,'🌊'],[/山|やま/,'⛰️'],[/星|ほし/,'⭐'],[/月/,'🌙'],[/パン屋/,'🥐'],[/洗濯|せんたく|せっけん|石けん/,'🧼'],[/におい|香り|かおり/,'👃'],[/寝|ねる|昼寝|睡眠/,'😴'],[/旅|旅行/,'✈️'],[/服|ファッション/,'👕'],[/メイク|コスメ/,'💄'],[/スマホ|携帯/,'📱'],[/料理/,'🍳'],[/友だち|友達|ともだち/,'🧑‍🤝‍🧑'],[/家族/,'👨‍👩‍👧']];
+const favEmoji=t=>(FAV_EMOJI.find(([r])=>r.test(t))||[0,'💖'])[1];
 function renderMem(){
   const box=$('#memBox');if(!box)return;
   const now=new Date(),y=now.getFullYear(),m=now.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
-  const col={},wx={};answers.forEach(x=>{if(x.col)col[x.d]=x.col});
+  const col={};answers.forEach(x=>{if(x.col)col[x.d]=x.col});Object.assign(col,store.get('unko-moodcal',{}));for(const k in col)if(!col[k])delete col[k];
   let cells='日月火水木金土'.split('').map(w=>`<b>${w}</b>`).join('')+'<i class="e"></i>'.repeat(first);
-  for(let d=1;d<=days;d++){const k=`${y}-${m+1}-${d}`,c=col[k];cells+=`<i${c?` style="background:${c};border-color:var(--ink)"`:''}${d===now.getDate()?' class="today"':''}>${d}</i>`}
+  for(let d=1;d<=days;d++){const k=`${y}-${m+1}-${d}`,c=col[k];cells+=`<button type="button" class="cd${d===now.getDate()?' today':''}${k===calPick?' sel':''}" data-k="${k}"${c?` style="background:${c};border-color:var(--ink)"`:''} aria-label="${m+1}月${d}日の気分の色">${d}</button>`}
   const fav=[...new Set(answers.filter(x=>x.c==='好きなもの'&&!x.crisis).map(x=>x.a))].slice(-12);
   const good=answers.filter(x=>x.c==='小さないいこと'&&!x.crisis).slice(-4).reverse();
-  box.innerHTML=`<div class="card mem"><div class="lbl">🎨 きぶんカレンダー（${m+1}月）</div><div class="cal">${cells}</div><div class="small">「今日の気分を色にすると？」に答えると、その日に色がぬられるよ。</div></div>
-  <div class="card mem"><div class="lbl">🧸 相棒の部屋（キミの好きなもの）</div>${fav.length?`<div class="room">${fav.map(f=>`<span>${esc(f)}</span>`).join('')}</div>`:'<div class="small">「好きなもの」の質問に答えると、ここに飾られていくよ。</div>'}</div>
+  box.innerHTML=`<div class="card mem"><div class="lbl">🎨 きぶんカレンダー（${m+1}月）</div><div class="cal">${cells}</div>${calPick?`<div class="calpal"><div class="small"><b>${calPick.split('-')[1]}月${calPick.split('-')[2]}日</b>は何色の気分？</div><div class="pal">${PICK.color.list.map(([n,c])=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="${n}"><span>${n}</span></button>`).join('')}<button type="button" data-c="" class="clr">けす</button></div></div>`:''}<div class="small">日付をおすと、その日の気分の色をぬれるよ。「今日の気分を色にすると？」に答えても、ぬられるよ。</div></div>
+  <div class="card mem"><div class="lbl">🧸 相棒の部屋（キミの好きなもの）</div>${fav.length?`<div class="room">${fav.map(f=>`<button type="button" class="fv" aria-label="${esc(f)}"><span class="fe">${favEmoji(f)}</span><span class="fn">${esc(f)}</span></button>`).join('')}</div><div class="small">タップすると名前が見えるよ</div>`:'<div class="small">「好きなもの」の質問に答えると、ここに飾られていくよ。</div>'}</div>
   ${good.length?`<div class="card mem"><div class="lbl">✨ 小さないいことメモ</div>${good.map(g=>`<div class="small">${esc(g.d.replace(/^\d+-/,'').replace('-','/'))}　${esc(g.a)}</div>`).join('')}</div>`:''}`;
+  const rm=box.querySelector('.room');if(rm)rm.onclick=e=>{const b=e.target.closest('.fv');if(b)b.classList.toggle('open')};
+  box.querySelector('.cal').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;calPick=calPick===b.dataset.k?null:b.dataset.k;renderMem();const pl=$('#memBox .calpal');if(pl)pl.scrollIntoView({behavior:'smooth',block:'nearest'})};
+  const pal=box.querySelector('.pal');if(pal)pal.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const mc=store.get('unko-moodcal',{});if(b.dataset.c)mc[calPick]=b.dataset.c;else{mc[calPick]='';}store.set('unko-moodcal',mc);calPick=null;renderMem()};
 }
 function renderDex(){
   const found=TYPES.filter(t=>countOf(t.id)>0).length,pct=Math.round(found/TYPES.length*100);
@@ -1498,9 +1565,9 @@ function battleMenu(){
 /* ===== 旅のゲーム：あたりまえの「理由」をさがす ===== */
 const WHY=[
  {ok:'手で食べると温かさや感触がわかって、料理を混ぜやすいから。手を洗って、決まった手で食べるマナーもある',ng:['道具を買うお金がないから','めんどうくさがりだから'],tip:'世界では約4割の人が、手で食べる文化の中でくらしているといわれるよ。'},
- {ok:'たんぱく質などの栄養が多くて、昔から身近なごちそうだから',ng:['ほかに食べるものがないから','罰ゲームだから'],tip:'世界では約20億人が、ふだんから虫を食べているといわれるよ。'},
- {ok:'音を立てずに食べるのが、いっしょに食べる人への思いやりだから',ng:['麺がきらいだから','すするのが下手だから'],tip:'めんをすするのがマナーとされる国は、世界では少数派だよ。'},
- {ok:'宗教、体のこと、動物や環境への思いなど、人によって理由がいろいろあるから',ng:['お肉のおいしさを知らないから','わがままだから'],tip:'インドでは、人口の2〜3割がベジタリアンだといわれるよ。'},
+ {ok:'たんぱく質などの栄養が多くて、昔から身近なごちそうだから',ng:['ほかに食べるものがないから','罰ゲームだから'],tip:'世界では約20億人の伝統的な食事に、虫が使われているといわれるよ。'},
+ {ok:'音を立てずに食べるのが、いっしょに食べる人への思いやりだから',ng:['麺がきらいだから','すするのが下手だから'],tip:'めんの食べ方のマナーは、国や地域、家によってちがうよ。'},
+ {ok:'宗教、体のこと、動物や環境への思いなど、人によって理由がいろいろあるから',ng:['お肉のおいしさを知らないから','わがままだから'],tip:'インドでは、人口の2〜4割がベジタリアンだといわれるよ。調べ方で数字がかわるんだ。'},
  {ok:'相手を大切に思う気持ちや、仲のよさを伝えるため',ng:['自分で食べられないから','早く食べ終わりたいから'],tip:'エチオピアでは、結婚式や家族の食事でもグルシャが見られるよ。'},
  {ok:'長く保存できて、うまみも増えるから。食べなれると、そのにおいもごちそう',ng:['くさっているのに気づいていないから','においをがまんする修行だから'],tip:'納豆やチーズも発酵食。スウェーデンのシュールストレミングは、においが強いので外で開けることが多いよ。'}];
 const RANK=[[6,'あたりまえマスター 🏆','どの「へん」にも理由があるって、もう知ってるね。'],[4,'旅の達人 🧭','かなり決めつけずに見られてる！'],[2,'旅のビギナー 🎒','気になったら「なんで？」って聞いてみよう。'],[0,'これからの旅人 🌱','知らないのはあたりまえ。ここからがスタート！']];
