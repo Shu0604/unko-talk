@@ -148,6 +148,7 @@ nav.tabs button.on{color:var(--ink)}
 .spot .q{font-weight:800;font-size:18px;margin:10px 0 6px}
 .ox{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ox .chip{font-size:40px;font-weight:800;min-height:80px;border-radius:18px}
 .sl{display:flex;align-items:center;gap:12px}.sl input{flex:1;accent-color:var(--pink)}.sl output{font-size:26px;font-weight:800;min-width:3.5em;text-align:right}
+.qn{display:flex;gap:6px;align-items:center;margin:12px 0 4px}.qn i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:#fff}.qn i.d{background:var(--mint,#7dd8b5)}.qn i.c{background:var(--yel)}.qn span{font-weight:800;font-size:14px;margin-left:4px}
 .lvup{text-align:center;font-size:30px;font-weight:800;color:var(--pink);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
 @media(prefers-reduced-motion:reduce){.pinpop{animation:none}}
 .row3{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row3 .btn{font-size:16px;padding:12px 4px;line-height:1.3;margin-top:10px}
@@ -174,6 +175,13 @@ nav.tabs button.on{color:var(--ink)}
 .away .e{position:absolute;right:12%;top:6%;font-size:40px;animation:bob 2s ease-in-out infinite}
 .pc{background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:12px 14px;margin-top:12px;box-shadow:3px 3px 0 var(--ink);animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
 .pc .st{display:inline-block;background:var(--yel);border:2px solid var(--ink);border-radius:99px;padding:0 10px;font-weight:800;font-size:14px;margin-bottom:4px}
+.photo{margin:8px 0 0;background:#fff;border:2px solid var(--ink);border-radius:6px;padding:8px 8px 4px;box-shadow:2px 3px 0 rgba(0,0,0,.18);transform:rotate(-1.2deg)}
+.pc:nth-child(even) .photo{transform:rotate(1.2deg)}
+.photo .ph{position:relative;aspect-ratio:4/3;border-radius:3px;overflow:hidden}
+.photo .ph span{position:absolute;line-height:1}.photo .p1{font-size:64px;left:10%;bottom:14%}.photo .p2{font-size:40px;left:46%;top:12%}.photo .p3{font-size:34px;right:8%;top:8%}
+.photo .me{position:absolute;right:6%;bottom:4%;width:30%}.photo .ts{right:6px;left:auto;bottom:4px;top:auto;font-size:11px;color:#c2410c;font-weight:800;font-family:monospace;background:rgba(255,255,255,.6);padding:1px 4px;border-radius:4px}
+.photo figcaption{text-align:center;font-weight:800;font-size:18px;padding:6px 0 2px}
+.album{display:grid;grid-template-columns:1fr 1fr;gap:10px}.album .photo figcaption{font-size:13px}.album .p1{font-size:40px}.album .p2{font-size:26px}.album .p3{font-size:22px}
 .pc.lock{opacity:.5;box-shadow:none;border-style:dashed;animation:none}
 .bias .bar i{background:var(--pink)}
 .gift{background:#fff6d6;border:2.5px solid var(--ink);border-radius:20px;padding:16px;text-align:center;box-shadow:4px 4px 0 var(--ink);animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
@@ -913,14 +921,27 @@ function resetPhoto(){kitGenes=null;$('#kitPrev').innerHTML='';$('#kitNote').tex
 
 /* ===== たび：あたりまえがちがう人のところへ行って、価値観を持って帰ってくる ===== */
 const HOSTS=[
- {e:'🍛',name:'手で食べる家族',rule:'ごはんを手で食べる',pc:['えっ…ごはんを手で食べてる！ ぼく、思わず「きたない」って思っちゃった。','よく見たら、食べる前にしっかり手を洗って、決まった手だけを使ってた。ちゃんとルールがあるんだ。','ぼくもやってみたら、指で温かさや感触がわかって、なんだかおいしい！','「きたない」って、ぼくの知ってるルールだけで決めつけてたのかも。'],value:'ちがうルールにも、ちゃんと理由がある'},
- {e:'🦗',name:'虫を食べる村',rule:'虫をおやつに食べる',pc:['虫を食べてる…！？ 無理無理、気持ち悪い…','子どもたちがおやつみたいに食べてる。栄養もたっぷりなんだって。','おそるおそる一口…エビみたいに香ばしい！','「気持ち悪い」は、見たことがなかっただけかもしれない。'],value:'知らない＝悪い、じゃない'},
- {e:'🍜',name:'麺をすすらない家',rule:'麺を音を立てずに食べる',pc:['麺をすすっちゃダメなの！？ 音を立てるのがおいしい食べ方なのに…','この家では、静かに食べるのが「いっしょに食べる人への思いやり」なんだって。','静かに食べてみたら、みんなの話し声がよく聞こえた。','ぼくの「ふつう」も、だれかから見たら「へん」なんだ。'],value:'自分のふつうは、だれかのとくべつ'},
- {e:'🥗',name:'お肉を食べない家族',rule:'お肉を食べない',pc:['お肉なしで、ほんとに力が出るの？ さみしいごはんじゃない？','豆やナッツ、いろんな野菜で、テーブルがごちそうでいっぱい！','みんなで料理したら、毎日ちがう味でぜんぜん飽きない。','「ふつうのメニュー」って、ひとつじゃなかった。'],value:'えらぶ理由は、人の数だけある'},
- {e:'🫓',name:'食べさせ合う家',rule:'相手の口にごはんを運ぶ',pc:['人の口にごはんを運んでる！？ はずかしくない…？','それは「あなたを大事に思ってるよ」っていう気持ちの伝え方なんだって。','ぼくも一口もらったら、なんだか家族になれた気がした。','やさしさの形って、言葉だけじゃないんだ。'],value:'やさしさの形は、いろいろある'},
- {e:'🐟',name:'においの強い発酵食の町',rule:'においの強い発酵食が大好き',pc:['うっ、すごいにおい…くさい！','町の人はこのにおいを「おいしそう！」って言ってる。','鼻をつまんで一口…あれ、深い味！','ぼくだって、においで嫌われがち。「くさい」で決めつけられるつらさ、知ってたのに。'],value:'においだけで、決めつけない'}];
+ {e:'🍛',name:'手で食べる家族',rule:'ごはんを手で食べる',pc:['えっ…ごはんを手で食べてる！ ぼく、思わず「きたない」って思っちゃった。','よく見たら、食べる前にしっかり手を洗って、決まった手だけを使ってた。ちゃんとルールがあるんだ。','ぼくもやってみたら、指で温かさや感触がわかって、なんだかおいしい！','「きたない」って、ぼくの知ってるルールだけで決めつけてたのかも。'],value:'ちがうルールにも、ちゃんと理由がある',msg:['えっ、手で食べてる！？','手を洗うルールがあった！','やってみたら、おいしい！','決めつけてたの、ぼくだった'],ph:[['🍛','🤲','😳'],['🧼','💧','🖐️'],['🍛','😋','✨'],['🍛','👨‍👩‍👧','💡']],bg:'#fff1d6,#ffb36b'},
+ {e:'🦗',name:'虫を食べる村',rule:'虫をおやつに食べる',pc:['虫を食べてる…！？ 無理無理、気持ち悪い…','子どもたちがおやつみたいに食べてる。栄養もたっぷりなんだって。','おそるおそる一口…エビみたいに香ばしい！','「気持ち悪い」は、見たことがなかっただけかもしれない。'],value:'知らない＝悪い、じゃない',msg:['虫がおやつ…！？','栄養たっぷりなんだって','エビみたいで香ばしい！','知らなかっただけかも'],ph:[['🦗','😱','🌾'],['🦗','💪','🌱'],['🦗','😋','🔥'],['🌾','🏡','💡']],bg:'#eaf8d9,#9ed36a'},
+ {e:'🍜',name:'麺をすすらない家',rule:'麺を音を立てずに食べる',pc:['麺をすすっちゃダメなの！？ 音を立てるのがおいしい食べ方なのに…','この家では、静かに食べるのが「いっしょに食べる人への思いやり」なんだって。','静かに食べてみたら、みんなの話し声がよく聞こえた。','ぼくの「ふつう」も、だれかから見たら「へん」なんだ。'],value:'自分のふつうは、だれかのとくべつ',msg:['すすっちゃダメなの！？','静かに食べるのが思いやり','みんなの声がよく聞こえた','ぼくのふつうも、とくべつ'],ph:[['🍜','🙊','😳'],['🍜','🤫','💞'],['🍜','🗣️','👂'],['🍜','🌏','💡']],bg:'#e8efff,#9fb8ff'},
+ {e:'🥗',name:'お肉を食べない家族',rule:'お肉を食べない',pc:['お肉なしで、ほんとに力が出るの？ さみしいごはんじゃない？','豆やナッツ、いろんな野菜で、テーブルがごちそうでいっぱい！','みんなで料理したら、毎日ちがう味でぜんぜん飽きない。','「ふつうのメニュー」って、ひとつじゃなかった。'],value:'えらぶ理由は、人の数だけある',msg:['お肉なしで大丈夫？','テーブルがごちそうだらけ！','毎日ちがう味で楽しい','ふつうは、ひとつじゃない'],ph:[['🥗','🤔','🍖'],['🫘','🥕','🥑'],['🥘','👩‍🍳','😋'],['🥗','🌈','💡']],bg:'#f1fbe3,#b5e08a'},
+ {e:'🫓',name:'食べさせ合う家',rule:'相手の口にごはんを運ぶ',pc:['人の口にごはんを運んでる！？ はずかしくない…？','それは「あなたを大事に思ってるよ」っていう気持ちの伝え方なんだって。','ぼくも一口もらったら、なんだか家族になれた気がした。','やさしさの形って、言葉だけじゃないんだ。'],value:'やさしさの形は、いろいろある',msg:['人の口にごはんを！？','大事に思う気持ちなんだって','家族になれた気がした','やさしさの形はいろいろ'],ph:[['🫓','😳','🙌'],['🫓','💞','👐'],['🫓','🤗','🏠'],['💞','🌍','💡']],bg:'#fff0e6,#ffb38f'},
+ {e:'🐟',name:'においの強い発酵食の町',rule:'においの強い発酵食が大好き',pc:['うっ、すごいにおい…くさい！','町の人はこのにおいを「おいしそう！」って言ってる。','鼻をつまんで一口…あれ、深い味！','ぼくだって、においで嫌われがち。「くさい」で決めつけられるつらさ、知ってたのに。'],value:'においだけで、決めつけない',msg:['うっ、すごいにおい！','町の人は「おいしそう」だって','あれ、深い味！','においで決めつけない'],ph:[['🐟','🤢','💨'],['🐟','😍','🏘️'],['🐟','😋','✨'],['💩','🐟','💡']],bg:'#e6f6fb,#8fd0e6'}];
 const STAGE=['とまどい','よく見てみた','やってみた','わかった'],BIAS=[90,65,40,15];
-const DUR=[['発表デモ（1分）',60e3],['1日',864e5],['3日',3*864e5]];
+const DUR=[['発表デモ（1分）',60e3,'demo'],['2日（毎朝2通）',0,'m2'],['4日（毎朝1通）',0,'m4']];
+/* 手紙は朝7〜9時ごろ（うんこが出やすい時間）に届く。デモだけは1分で4通 */
+const hash01=n=>{const x=Math.sin(n%1e7+1)*1e4;return x-Math.floor(x)};
+const morningMode=t=>t&&(t.mode==='m2'||t.mode==='m4');
+function schedOf(t){
+  if(!morningMode(t))return [0,1,2,3].map(i=>t.start+t.dur*i/4);
+  const per=t.mode==='m2'?2:1,d=new Date(t.start);d.setHours(7,0,0,0);if(d.getTime()<=t.start)d.setDate(d.getDate()+1);
+  return [0,1,2,3].map(i=>{const day=new Date(d);day.setDate(d.getDate()+Math.floor(i/per));const k=i%per;
+    const min=per===2?k*60+Math.floor(hash01(t.start+i)*55):Math.floor(hash01(t.start+i)*115);return day.getTime()+min*6e4});
+}
+const tripEnd=t=>morningMode(t)?schedOf(t)[3]:t.start+t.dur;
+const fmtT=ts=>{const d=new Date(ts);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+function pcPhoto(h,i,tid,ts){const [a,b,c]=h.ph[i];
+  return `<figure class="photo"><div class="ph" style="background:linear-gradient(160deg,${h.bg})" role="img" aria-label="旅先の写真"><span class="p1">${a}</span><span class="p2">${b}</span><span class="p3">${c}</span><div class="me">${chara(T(tid))}</div>${ts?`<span class="ts">📷 ${fmtT(ts)}</span>`:''}</div><figcaption>${esc(h.msg[i])}</figcaption></figure>`}
 const FIRST=[['😖','ありえない…',90],['🤔','ちょっと気になる',60],['😆','やってみたい！',25]];
 const AFTER=[['😖','やっぱりありえない',90],['🤔','まだちょっと気になる',60],['🙂','わかる気がしてきた',30],['😆','やってみたい！',15]];
 let trip=store.get('unko-trip',null),trips=store.get('unko-trips',[]),tsel={type:null,host:null,first:null,dur:0},tripTimer=null;
@@ -935,7 +956,7 @@ function renderTrip(){
   $('#tripBox').innerHTML=`<div class="lbl">だれが旅に出る？</div><div class="opts" id="tWho">${mine.map(id=>`<button type="button" class="opt" data-t="${id}" aria-pressed="${tsel.type===id}">${chara(T(id))}${esc(nickOf(id))}</button>`).join('')}</div>
   <div class="lbl">どこへ行く？</div><div class="hosts" id="tWhere">${HOSTS.map((h,i)=>`<button type="button" class="host" data-i="${i}" aria-pressed="${tsel.host===i}"><span class="e">${h.e}</span><b>${esc(h.name)}</b>「${esc(h.rule)}」があたりまえ</button>`).join('')}</div>
   <div id="tFeel"></div>
-  <div class="lbl">どれくらい行く？</div><div class="opts" id="tDur">${DUR.map((d,i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${tsel.dur===i}">${d[0]}</button>`).join('')}</div>
+  <div class="lbl">どれくらい行く？</div><div class="opts" id="tDur">${DUR.map((d,i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${tsel.dur===i}">${d[0]}</button>`).join('')}</div><p class="small" style="margin:4px 0 0">📮 手紙は毎朝7〜9時ごろ、うんこが出やすい時間に写真つきで届くよ（デモは1分で4通）。</p>
   <button class="btn pink" id="tGo"${tsel.host==null||tsel.first==null?' disabled':''}>✈️ いってらっしゃい！</button>
   ${trips.length?`<div class="log"><b>たびのきろく</b><br>${trips.slice(-6).reverse().map(r=>`${esc(r.date)}　${esc(r.nick)} → ${esc(HOSTS[r.host].name)}：「${esc(r.value)}」（${FIRST.find(f=>f[2]===r.before)[1]} → ${AFTER.find(f=>f[2]===r.after)[1]}）`).join('<br>')}</div>`:''}`;
   const feel=()=>{$('#tFeel').innerHTML=tsel.host==null?'':`<div class="lbl">「${esc(HOSTS[tsel.host].rule)}」って、いまどう思う？</div><div class="feel">${FIRST.map(f=>`<button type="button" class="opt" data-v="${f[2]}" aria-pressed="${tsel.first===f[2]}"><div>${f[0]}</div>${f[1]}</button>`).join('')}</div>`;
@@ -946,7 +967,7 @@ function renderTrip(){
   $('#tFeel').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;tsel.first=+b.dataset.v;$('#tFeel').querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#tGo').disabled=false};
   $('#tDur').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;tsel.dur=+b.dataset.i;$('#tDur').querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b))};
   $('#tGo').onclick=()=>{if(tsel.host==null||tsel.first==null)return;
-    trip={type:tsel.type,nick:nickOf(tsel.type),host:tsel.host,before:tsel.first,start:Date.now(),dur:DUR[tsel.dur][1]};store.set('unko-trip',trip);
+    trip={type:tsel.type,nick:nickOf(tsel.type),host:tsel.host,before:tsel.first,start:Date.now(),dur:DUR[tsel.dur][1],mode:DUR[tsel.dur][2]};store.set('unko-trip',trip);
     tsel.host=null;tsel.first=null;burst(['✈️','🌏','💩','✨']);renderTrip();scrollTo(0,0)};
 }
 /* ===== 旅先で寄り道：日本地図・世界地図から選んで、ちょっと知らない発見＋かんたんゲーム ===== */
@@ -967,22 +988,22 @@ const W_LAND=[
  [[114,-22],[122,-17],[131,-12],[137,-12],[142,-11],[146,-19],[153,-26],[150,-37],[141,-38],[131,-31],[115,-34]]];
 /* g: choice（3択）/ ox（○×）/ slider（数をあてる） */
 const SPOTS={jp:[
- {id:'hokkaido',n:'北海道',e:'🍜',at:[142.8,43.3],fact:'北海道で人気のカップ焼きそば「やきそば弁当」には中華スープの素が入っていて、湯切りしたお湯でスープを作って飲む。',g:'choice',q:'やきそば弁当の、湯切りしたお湯はどうする？',a:'スープにして飲む',o:['すぐに捨てる','めんにもう一度かける']},
- {id:'aomori',n:'青森',e:'🍎',at:[140.7,40.7],fact:'日本でとれるりんごの、およそ6割が青森県産。りんごの品種は日本だけで2000以上あるとも言われる。',g:'slider',q:'青森のりんごは、日本のりんごの約何％？',ans:60,tol:10,unit:'％'},
- {lr:1,id:'nagano',n:'長野',e:'🦗',at:[138.2,36.2],fact:'長野県の一部では、イナゴのつくだ煮や「蜂の子」（ハチの幼虫）が昔から食べられてきた。山に囲まれた土地の、大切なたんぱく源だった。',g:'ox',q:'長野では、ハチの幼虫「蜂の子」が食べられてきた。',a:true},
- {id:'toyama',n:'富山',e:'🌊',at:[137.2,36.7],fact:'富山では昆布がほとんどとれないのに、昆布をよく食べる。江戸時代、北海道と大阪を行き来した「北前船」が富山に寄って、昆布を運んだから。',g:'choice',q:'富山で、さしみを昆布ではさんで味をうつす料理は？',a:'昆布じめ',o:['昆布アイス','昆布ラーメン']},
- {id:'aichi',n:'愛知',e:'☕',at:[137.1,35],fact:'愛知の喫茶店では、朝に飲み物を頼むと、トーストやゆで卵などがおまけでつく「モーニング」が多い。',g:'choice',q:'愛知の喫茶店のモーニング。朝コーヒーを頼むと？',a:'トーストやゆで卵がついてくる',o:['値段が2倍になる','おかわりが禁止になる']},
- {id:'kagawa',n:'香川',e:'🍲',at:[134,34.25],fact:'香川は「うどん県」とも呼ばれるほど、うどんにお金を使う。セルフの店では、自分でめんを湯通しして温めたり、天ぷらを選んだりする。',g:'ox',q:'香川のセルフうどん店では、自分でめんを温めることがある。',a:true},
- {id:'okinawa',n:'沖縄',e:'🌺',at:[127.8,26.4],fact:'沖縄では春の「シーミー（清明祭）」に、家族や親せきがお墓の前に集まり、ごちそうを広げてご先祖さまといっしょに食べる。',g:'choice',q:'シーミー（清明祭）では、お墓の前で何をする？',a:'家族でごちそうを食べる',o:['運動会をする','だれも近づかない']}],
+ {id:'hokkaido',more:[{g:'choice',q:'北海道の面積は、日本全体のおよそどれくらい？',a:'約5分の1',o:['約2分の1','約50分の1']},{g:'ox',q:'北海道の家の窓は、寒くても一枚ガラスがふつう。',a:false,x:'寒さに負けないよう、二重窓（二重サッシ）の家が多いよ。'}],n:'北海道',e:'🍜',at:[142.8,43.3],fact:'北海道で人気のカップ焼きそば「やきそば弁当」には中華スープの素が入っていて、湯切りしたお湯でスープを作って飲む。',g:'choice',q:'やきそば弁当の、湯切りしたお湯はどうする？',a:'スープにして飲む',o:['すぐに捨てる','めんにもう一度かける']},
+ {id:'aomori',more:[{g:'choice',q:'青森の夏、光る大きな人形の山車が街をねり歩くお祭りは？',a:'ねぶた祭',o:['阿波おどり','雪まつり']},{g:'ox',q:'青森と北海道は、海の下を通るトンネルでつながっている。',a:true,x:'青函トンネル。新幹線も通っているよ。'}],n:'青森',e:'🍎',at:[140.7,40.7],fact:'日本でとれるりんごの、およそ6割が青森県産。りんごの品種は日本だけで2000以上あるとも言われる。',g:'slider',q:'青森のりんごは、日本のりんごの約何％？',ans:60,tol:10,unit:'％'},
+ {lr:1,id:'nagano',more:[{g:'choice',q:'長野県ととなり合っている都道府県はいくつ？',a:'8つ',o:['3つ','5つ']},{g:'ox',q:'長野県には、海水浴場がたくさんある。',a:false,x:'長野県は海に面していない「海なし県」だよ。'}],n:'長野',e:'🦗',at:[138.2,36.2],fact:'長野県の一部では、イナゴのつくだ煮や「蜂の子」（ハチの幼虫）が昔から食べられてきた。山に囲まれた土地の、大切なたんぱく源だった。',g:'ox',q:'長野では、ハチの幼虫「蜂の子」が食べられてきた。',a:true},
+ {id:'toyama',more:[{g:'choice',q:'富山湾で春に青白く光る、小さなイカは？',a:'ホタルイカ',o:['スルメイカ','ダイオウイカ']},{g:'ox',q:'昆布がほとんどとれない富山だけど、家で昆布を買う量は全国トップクラス。',a:true,x:'北前船が運んだ昆布の文化が、いまも残っているんだ。'}],n:'富山',e:'🌊',at:[137.2,36.7],fact:'富山では昆布がほとんどとれないのに、昆布をよく食べる。江戸時代、北海道と大阪を行き来した「北前船」が富山に寄って、昆布を運んだから。',g:'choice',q:'富山で、さしみを昆布ではさんで味をうつす料理は？',a:'昆布じめ',o:['昆布アイス','昆布ラーメン']},
+ {id:'aichi',more:[{g:'choice',q:'名古屋の「ひつまぶし」は、何をのせたごはん？',a:'うなぎ',o:['えび','とり肉']},{g:'ox',q:'愛知県は、自動車をつくる量がとても多い県。',a:true,x:'ものづくりがさかんで、工業の出荷額は全国1位が続いているよ。'}],n:'愛知',e:'☕',at:[137.1,35],fact:'愛知の喫茶店では、朝に飲み物を頼むと、トーストやゆで卵などがおまけでつく「モーニング」が多い。',g:'choice',q:'愛知の喫茶店のモーニング。朝コーヒーを頼むと？',a:'トーストやゆで卵がついてくる',o:['値段が2倍になる','おかわりが禁止になる']},
+ {id:'kagawa',more:[{g:'choice',q:'香川県の面積は、47都道府県の中でどれくらい？',a:'いちばん小さい',o:['いちばん大きい','ちょうどまん中']},{g:'choice',q:'香川のうどんのだしに使う「いりこ」って何？',a:'小さな魚を煮て干したもの',o:['海藻','きのこ']}],n:'香川',e:'🍲',at:[134,34.25],fact:'香川は「うどん県」とも呼ばれるほど、うどんにお金を使う。セルフの店では、自分でめんを湯通しして温めたり、天ぷらを選んだりする。',g:'ox',q:'香川のセルフうどん店では、自分でめんを温めることがある。',a:true},
+ {id:'okinawa',more:[{g:'choice',q:'沖縄で「ゴーヤー」とよばれる野菜は？',a:'にがうり',o:['なす','かぼちゃ']},{g:'ox',q:'沖縄では、冬になると毎年雪が積もる。',a:false,x:'冬でもあたたかくて、雪はほとんどふらないよ。'}],n:'沖縄',e:'🌺',at:[127.8,26.4],fact:'沖縄では春の「シーミー（清明祭）」に、家族や親せきがお墓の前に集まり、ごちそうを広げてご先祖さまといっしょに食べる。',g:'choice',q:'シーミー（清明祭）では、お墓の前で何をする？',a:'家族でごちそうを食べる',o:['運動会をする','だれも近づかない']}],
  world:[
- {id:'mongolia',n:'モンゴル',e:'⛺',at:[104,47],fact:'遊牧民の家「ゲル」は組み立て式。家族で数時間あれば建てられて、季節ごとに家ごと引っこしする。',g:'ox',q:'ゲルは、一度建てたら動かせない。',a:false},
- {id:'india',n:'インド',e:'🍛',at:[78,22],fact:'インドの家庭には決まった「カレー粉」はなく、クミンやターメリックなどのスパイスを、家ごと・料理ごとに組み合わせる。「カレー粉」はイギリスで商品になったもの。',g:'choice',q:'インドの家庭のカレーの味は？',a:'家ごとにスパイスの組み合わせがちがう',o:['国で決まったレシピがある','みんな同じカレー粉を使う']},
- {id:'ethiopia',n:'エチオピア',e:'🫓',at:[39,9],fact:'エチオピアでは、クレープのような「インジェラ」を大皿でみんなで食べる。相手の口に食べ物を運ぶ「グルシャ」は、大切に思う気持ちの表し方。',g:'choice',q:'「グルシャ」って何？',a:'相手の口に食べ物を運ぶ、愛情の表し方',o:['食べ残しをしかること','いちばん先に食べる権利']},
- {id:'finland',n:'フィンランド',e:'🧖',at:[26,63],fact:'人口およそ550万人のフィンランドには、サウナが約300万あると言われる。家やマンション、会社にもサウナがある。',g:'choice',q:'フィンランドのサウナの数は？',a:'約300万',o:['約3千','約30万']},
- {id:'sweden',n:'スウェーデン',e:'🐟',at:[15,59],fact:'ニシンを発酵させた缶詰「シュールストレミング」は、缶の中でも発酵が進んで缶がふくらむ。においがとても強いので、外で開けることが多い。',g:'ox',q:'シュールストレミングは、家の中で開けるのがふつう。',a:false},
- {id:'mexico',n:'メキシコ',e:'💀',at:[-102,23],fact:'11月はじめの「死者の日」は、ご先祖さまの魂を明るくにぎやかに迎えるお祭り。ガイコツの形の砂糖菓子や、オレンジ色の花でかざる。',g:'choice',q:'死者の日にかざる、オレンジ色の花は？',a:'マリーゴールド',o:['ひまわり','チューリップ']},
- {id:'thailand',n:'タイ',e:'🙏',at:[101,15],fact:'タイでは頭は大切な場所とされていて、人の頭にさわるのは失礼とされることが多い。子どもの頭をなでるのも、気をつけたほうがいい。',g:'ox',q:'タイでは、人の頭をなでるのはいつでもほめ言葉になる。',a:false},
- {id:'brazil',n:'ブラジル',e:'👍',at:[-50,-12],fact:'指で丸を作る「OKサイン」は、ブラジルでは失礼な意味になることがある。いいね！を伝えたい時は、親指を立てるのが安心。',g:'choice',q:'ブラジルで「いいね！」を伝えるのに安心なのは？',a:'親指を立てる',o:['指で丸を作る','両手でバツを作る']}]};
+ {id:'mongolia',more:[{g:'choice',q:'モンゴルの遊牧民が飲む、馬の乳を発酵させた飲み物は？',a:'馬乳酒（アイラグ）',o:['ラッシー','麦茶']},{g:'ox',q:'モンゴルでは、人の数より家畜の数のほうがずっと多い。',a:true,x:'人口は約350万人、ヒツジやヤギなどの家畜は数千万頭もいるよ。'}],n:'モンゴル',e:'⛺',at:[104,47],fact:'遊牧民の家「ゲル」は組み立て式。家族で数時間あれば建てられて、季節ごとに家ごと引っこしする。',g:'ox',q:'ゲルは、一度建てたら動かせない。',a:false},
+ {id:'india',more:[{g:'ox',q:'インドでは、右手で食事をする地域が多い。',a:true,x:'左手は別の用途に使う手とされることが多いんだ。'},{g:'choice',q:'インドで多くの人が大切にしていて、食べない人が多い動物は？',a:'牛',o:['にわとり','魚']}],n:'インド',e:'🍛',at:[78,22],fact:'インドの家庭には決まった「カレー粉」はなく、クミンやターメリックなどのスパイスを、家ごと・料理ごとに組み合わせる。「カレー粉」はイギリスで商品になったもの。',g:'choice',q:'インドの家庭のカレーの味は？',a:'家ごとにスパイスの組み合わせがちがう',o:['国で決まったレシピがある','みんな同じカレー粉を使う']},
+ {id:'ethiopia',more:[{g:'choice',q:'コーヒーが生まれた場所とされている国は？',a:'エチオピア',o:['ブラジル','イタリア']},{g:'ox',q:'エチオピアには、豆をいるところから、みんなでコーヒーを楽しむ習慣がある。',a:true,x:'「コーヒーセレモニー」。おもてなしの大切な時間だよ。'}],n:'エチオピア',e:'🫓',at:[39,9],fact:'エチオピアでは、クレープのような「インジェラ」を大皿でみんなで食べる。相手の口に食べ物を運ぶ「グルシャ」は、大切に思う気持ちの表し方。',g:'choice',q:'「グルシャ」って何？',a:'相手の口に食べ物を運ぶ、愛情の表し方',o:['食べ残しをしかること','いちばん先に食べる権利']},
+ {id:'finland',more:[{g:'choice',q:'フィンランドで「サンタクロースの故郷」として知られる地方は？',a:'ラップランド',o:['ハワイ','シチリア']},{g:'ox',q:'フィンランドの北のほうでは、夏に一日中太陽がしずまない日がある。',a:true,x:'「白夜」。反対に冬は、太陽がのぼらない日もあるよ。'}],n:'フィンランド',e:'🧖',at:[26,63],fact:'人口およそ550万人のフィンランドには、サウナが約300万あると言われる。家やマンション、会社にもサウナがある。',g:'choice',q:'フィンランドのサウナの数は？',a:'約300万',o:['約3千','約30万']},
+ {id:'sweden',more:[{g:'choice',q:'スウェーデンの「フィーカ」ってどんな時間？',a:'コーヒーとおやつでひと休みする時間',o:['朝の体操の時間','夜の大そうじの時間']},{g:'ox',q:'スウェーデンでは、育児休業はママしかとれない。',a:false,x:'パパも育児休業をとるのがふつうになっているよ。'}],n:'スウェーデン',e:'🐟',at:[15,59],fact:'ニシンを発酵させた缶詰「シュールストレミング」は、缶の中でも発酵が進んで缶がふくらむ。においがとても強いので、外で開けることが多い。',g:'ox',q:'シュールストレミングは、家の中で開けるのがふつう。',a:false},
+ {id:'mexico',more:[{g:'choice',q:'タコスの皮「トルティーヤ」は、主に何からつくる？',a:'とうもろこし',o:['お米','じゃがいも']},{g:'ox',q:'チョコレートの原料カカオは、昔メキシコのあたりで飲み物として楽しまれていた。',a:true,x:'苦くてスパイシーな飲み物だったんだって。'}],n:'メキシコ',e:'💀',at:[-102,23],fact:'11月はじめの「死者の日」は、ご先祖さまの魂を明るくにぎやかに迎えるお祭り。ガイコツの形の砂糖菓子や、オレンジ色の花でかざる。',g:'choice',q:'死者の日にかざる、オレンジ色の花は？',a:'マリーゴールド',o:['ひまわり','チューリップ']},
+ {id:'thailand',more:[{g:'choice',q:'タイのあいさつ「ワイ」はどうする？',a:'胸の前で手を合わせる',o:['ハイタッチする','おでこを合わせる']},{g:'ox',q:'タイでは、若い男性が短い期間お坊さんとして修行する習慣がある。',a:true,x:'家族への感謝を表す、大切な経験とされているよ。'}],n:'タイ',e:'🙏',at:[101,15],fact:'タイでは頭は大切な場所とされていて、人の頭にさわるのは失礼とされることが多い。子どもの頭をなでるのも、気をつけたほうがいい。',g:'ox',q:'タイでは、人の頭をなでるのはいつでもほめ言葉になる。',a:false},
+ {id:'brazil',more:[{g:'choice',q:'ブラジルで話されている主な言葉は？',a:'ポルトガル語',o:['スペイン語','英語']},{g:'ox',q:'リオのカーニバルでは、サンバのチームがパレードで競い合う。',a:true,x:'1年かけて衣装や踊りを準備するチームもあるよ。'}],n:'ブラジル',e:'👍',at:[-50,-12],fact:'指で丸を作る「OKサイン」は、ブラジルでは失礼な意味になることがある。いいね！を伝えたい時は、親指を立てるのが安心。',g:'choice',q:'ブラジルで「いいね！」を伝えるのに安心なのは？',a:'親指を立てる',o:['指で丸を作る','両手でバツを作る']}]};
 let mapKind='jp';
 const tripLv=()=>store.get('unko-tripLv',{}),stamps=()=>store.get('unko-stamps',{});
 function mapSvg(kind){
@@ -1009,48 +1030,61 @@ function renderMap(){
   box.querySelector('.map').onclick=go;box.querySelector('.spots').onclick=go;
   box.querySelector('.map').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(e)}};
 }
+const qsOf=sp=>[{g:sp.g,q:sp.q,a:sp.a,o:sp.o,ans:sp.ans,tol:sp.tol,unit:sp.unit},...(sp.more||[])];
 function openSpot(id){
-  const sp=SPOTS[mapKind].find(x=>x.id===id);if(!sp||!trip)return;const tid=trip.type;
-  let game='';
-  if(sp.g==='choice'){const o=[sp.a,...sp.o].sort(()=>Math.random()-.5);game=`<div class="ans">${o.map(x=>`<button type="button" class="chip" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}
-  else if(sp.g==='ox')game=`<div class="ox"><button type="button" class="chip" data-v="1">⭕</button><button type="button" class="chip" data-v="0">❌</button></div>`;
-  else game=`<div class="sl"><input type="range" id="slv" min="0" max="100" step="10" value="50" aria-label="数をえらぶ"><output id="slo">50${sp.unit}</output></div><button class="btn" id="slok">これにする！</button>`;
-  $('#spotBox').innerHTML=`<div class="spot"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:40px">${sp.e}</span><div><b style="font-size:20px">${esc(sp.n)}</b><div class="small">${esc(trip.nick)}が寄り道して見つけた！</div></div></div>
-  <div class="fact">💡 <b>ちょっと知らない発見</b><br>${esc(sp.fact)}</div>
-  <div class="q">🎮 ${esc(sp.q)}</div>${game}<div id="spRes"></div></div>`;
+  const sp=SPOTS[mapKind].find(x=>x.id===id);if(!sp||!trip)return;const tid=trip.type,qs=qsOf(sp),need=Math.ceil(qs.length*2/3);
+  let qi=0,score=0;
+  $('#spotBox').innerHTML=`<div class="spot"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:40px">${sp.e}</span><div><b style="font-size:20px">${esc(sp.n)}</b><div class="small">${esc(trip.nick)}が寄り道して見つけた！ ${esc(sp.n)}クイズ ${qs.length}問（${need}問せいかいでクリア）</div></div></div>
+  <div class="fact">💡 <b>ちょっと知らない発見</b><br>${esc(sp.fact)}</div><div id="spQ"></div><div id="spRes"></div></div>`;
   $('#spotBox').scrollIntoView({behavior:'smooth',block:'start'});
-  let done=false;
-  const finish=ok=>{if(done)return;done=true;
-    const st=stamps(),mine=st[tid]||[],first=ok&&!mine.includes(sp.id);let lvTxt='';
-    if(first){mine.push(sp.id);st[tid]=mine;store.set('unko-stamps',st);const L=tripLv();L[tid]=(L[tid]||1)+1;store.set('unko-tripLv',L);lvTxt=`<div class="lvup">🎉 たびLv.${L[tid]} にレベルアップ！</div>`;burst(['🎉','⭐','🗺️','💩'],2)}
+  const end=()=>{
+    const ok=score>=need,st=stamps(),mine=st[tid]||[],first=ok&&!mine.includes(sp.id);let lvTxt='';
+    if(first){mine.push(sp.id);st[tid]=mine;store.set('unko-stamps',st);const L=tripLv();L[tid]=(L[tid]||1)+1;store.set('unko-tripLv',L);lvTxt=`<div class="lvup">🎉 たびLv.${L[tid]} にレベルアップ！</div>`;burst(['🎉','⭐','🗺️','💩'],score===qs.length?4:2)}
     else if(ok)burst(['⭐','✨','💩']);
-    $('#spRes').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?'⭕ せいかい！':'🤔 ざんねん！'}</b>${sp.g==='slider'?`<br>こたえは約${sp.ans}${sp.unit}`:sp.g==='ox'?`<br>こたえは ${sp.a?'⭕':'❌'}`:`<br>こたえは「${esc(sp.a)}」`}</div>${lvTxt}
+    $('#spRes').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${esc(sp.n)}クイズ ${qs.length}問中 ${score}問せいかい！</b><br>${ok?(score===qs.length?'ぜんぶ正解！ '+esc(sp.n)+'はかせだ！':'クリア！'):'あと少し！もう一回いける？'}</div>${lvTxt}
     ${!ok?'<button class="btn" id="spAgain">もう一回ちょうせん</button>':''}<button class="btn ghost" id="spMap">🗺️ 地図にもどる</button>`;
     $('#spMap').onclick=()=>{renderMap();$('#mapArea').scrollIntoView({behavior:'smooth',block:'start'})};
     if($('#spAgain'))$('#spAgain').onclick=()=>openSpot(id);
     if(first){const box=$('#mapArea .lbl');if(box)box.textContent=`🗺️ 旅先で寄り道しよう！（${trip.nick}の たびLv.${tripLv()[tid]}）`}
+    $('#spRes').scrollIntoView({behavior:'smooth',block:'center'});
   };
-  const ans=$('#spotBox .ans'),ox=$('#spotBox .ox');
-  if(ans)ans.onclick=e=>{const b=e.target.closest('.chip');if(!b||done)return;const ok=b.dataset.v===sp.a;ans.querySelectorAll('.chip').forEach(x=>{if(x.dataset.v===sp.a)x.classList.add('ok');else if(x===b)x.classList.add('ng')});finish(ok)};
-  if(ox)ox.onclick=e=>{const b=e.target.closest('.chip');if(!b||done)return;const ok=(b.dataset.v==='1')===sp.a;b.classList.add(ok?'ok':'ng');finish(ok)};
-  if($('#slv')){$('#slv').oninput=e=>$('#slo').textContent=e.target.value+sp.unit;$('#slok').onclick=()=>finish(Math.abs(+$('#slv').value-sp.ans)<=sp.tol)}
+  const ask=()=>{
+    const q=qs[qi];let game='',done=false;
+    if(q.g==='choice'){const o=[q.a,...q.o].sort(()=>Math.random()-.5);game=`<div class="ans">${o.map(x=>`<button type="button" class="chip" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}
+    else if(q.g==='ox')game=`<div class="ox"><button type="button" class="chip" data-v="1">⭕</button><button type="button" class="chip" data-v="0">❌</button></div>`;
+    else game=`<div class="sl"><input type="range" id="slv" min="0" max="100" step="10" value="50" aria-label="数をえらぶ"><output id="slo">50${q.unit}</output></div><button class="btn" id="slok">これにする！</button>`;
+    $('#spQ').innerHTML=`<div class="qn">${qs.map((_,i)=>`<i class="${i<qi?'d':i===qi?'c':''}"></i>`).join('')}<span>Q${qi+1} / ${qs.length}</span></div><div class="q">🎮 ${esc(q.q)}</div>${game}<div id="spFb"></div>`;
+    if(qi)$('#spQ').scrollIntoView({behavior:'smooth',block:'start'});
+    const judge=ok=>{if(done)return;done=true;if(ok)score++;
+      $('#spFb').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?'⭕ せいかい！':'🤔 ざんねん！'}</b>${q.g==='slider'?`<br>こたえは約${q.ans}${q.unit}`:q.g==='ox'?`<br>こたえは ${q.a?'⭕':'❌'}`:`<br>こたえは「${esc(q.a)}」`}${q.x?`<br><span class="small">${esc(q.x)}</span>`:''}</div>
+      <button class="btn" id="spNext">${qi+1<qs.length?'つぎの問題へ ▶':'けっかを見る 🏁'}</button>`;
+      if(ok)burst(['⭐','✨'],.3);
+      $('#spNext').onclick=()=>{qi++;if(qi<qs.length)ask();else{$('#spQ').innerHTML='';end()}};
+    };
+    const ans=$('#spQ .ans'),ox=$('#spQ .ox');
+    if(ans)ans.onclick=e=>{const b=e.target.closest('.chip');if(!b||done)return;ans.querySelectorAll('.chip').forEach(x=>{if(x.dataset.v===q.a)x.classList.add('ok');else if(x===b)x.classList.add('ng')});judge(b.dataset.v===q.a)};
+    if(ox)ox.onclick=e=>{const b=e.target.closest('.chip');if(!b||done)return;const ok=(b.dataset.v==='1')===q.a;b.classList.add(ok?'ok':'ng');judge(ok)};
+    if($('#slv')){$('#slv').oninput=e=>$('#slo').textContent=e.target.value+q.unit;$('#slok').onclick=()=>judge(Math.abs(+$('#slv').value-q.ans)<=q.tol)}
+  };
+  ask();
 }
 function renderAway(){
-  const h=HOSTS[trip.host],f=Math.min(1,(Date.now()-trip.start)/trip.dur),n=Math.min(4,1+Math.floor(f*4)),done=f>=1;
+  const h=HOSTS[trip.host],now=Date.now(),sch=schedOf(trip),end=tripEnd(trip),f=Math.min(1,(now-trip.start)/(end-trip.start)),n=sch.filter(x=>x<=now).length,done=now>=end;
   const drawn=$('#tripBox').dataset.n;
   if(!$('#awayMain')){$('#tripBox').innerHTML='<div id="awayMain"></div><div id="mapArea"></div>';renderMap()}
   $('#awayMain').innerHTML=`<div class="away">${chara(T(trip.type))}<span class="e">${h.e}</span></div>
   <p class="v3lead" style="font-size:20px">${done?`${esc(trip.nick)}が帰ってきた！`:`${esc(trip.nick)}は「${esc(h.name)}」に滞在中`}</p>
-  <div class="card"><div class="meter"><span>旅の進みぐあい</span><b>${done?'おわり！':left(trip.start+trip.dur-Date.now())}</b><div class="bar"><i style="width:${Math.round(f*100)}%"></i></div></div>
-  <div class="meter bias" style="margin-top:8px"><span>${esc(trip.nick)}の「決めつけメーター」</span><b>${BIAS[n-1]}</b><div class="bar"><i style="width:${BIAS[n-1]}%"></i></div></div></div>
-  <div id="pcs">${STAGE.map((st,i)=>i<n?`<div class="pc"${drawn&&i<+drawn?' style="animation:none"':''}><span class="st">📮 ${i+1}通目・${st}</span><div>${esc(h.pc[i])}</div></div>`:`<div class="pc lock"><span class="st">📮 ${i+1}通目</span><div class="small">まだ届いていないよ</div></div>`).join('')}</div>
+  <div class="card"><div class="meter"><span>旅の進みぐあい</span><b>${done?'おわり！':left(end-now)}</b><div class="bar"><i style="width:${Math.round(f*100)}%"></i></div></div>
+  <div class="meter bias" style="margin-top:8px"><span>${esc(trip.nick)}の「決めつけメーター」</span><b>${n?BIAS[n-1]:100}</b><div class="bar"><i style="width:${n?BIAS[n-1]:100}%"></i></div></div>
+  ${!done&&morningMode(trip)?`<p class="small nextpc" style="margin:8px 0 0">📮 つぎの手紙は <b>${fmtT(sch[n])}</b> ごろ届くよ（朝7〜9時、うんこが出やすい時間）</p>`:''}</div>
+  <div id="pcs">${STAGE.map((st,i)=>i<n?`<div class="pc"${drawn&&i<+drawn?' style="animation:none"':''}><span class="st">📮 ${i+1}通目・${st}</span>${morningMode(trip)?` <span class="small">${fmtT(sch[i])} 着</span>`:''}${pcPhoto(h,i,trip.type,morningMode(trip)?sch[i]:0)}</div>`:`<div class="pc lock"><span class="st">📮 ${i+1}通目</span><div class="small">${morningMode(trip)?`${fmtT(sch[i])} ごろ届く予定`:'まだ届いていないよ'}</div></div>`).join('')}</div>
   ${done?'<button class="btn pink" id="tHome">🏠 おかえり！を言う</button>':''}`;
   $('#tripBox').dataset.n=n;
   if(done){$('#tHome').onclick=welcome;return}
   tripTimer=setInterval(()=>{if(!$('#v9').classList.contains('on')){clearInterval(tripTimer);return}
-    const f2=Math.min(1,(Date.now()-trip.start)/trip.dur),n2=Math.min(4,1+Math.floor(f2*4));
-    if(n2!==n||f2>=1){renderAway();if(n2!==n)toast('📮 '+trip.nick+'から手紙がとどいたよ')}
-    else{const b=$('#awayMain .meter b');if(b)b.textContent=left(trip.start+trip.dur-Date.now());const i=$('#awayMain .bar i');if(i)i.style.width=Math.round(f2*100)+'%'}},1000);
+    const t2=Date.now(),f2=Math.min(1,(t2-trip.start)/(end-trip.start)),n2=schedOf(trip).filter(x=>x<=t2).length;
+    if(n2!==n||t2>=end){renderAway();if(n2!==n)toast('📮 '+trip.nick+'から写真つきの手紙がとどいたよ')}
+    else{const b=$('#awayMain .meter b');if(b)b.textContent=left(end-Date.now());const i=$('#awayMain .bar i');if(i)i.style.width=Math.round(f2*100)+'%'}},1000);
 }
 function welcome(){
   const h=HOSTS[trip.host];burst(['🎁','🏠','💩','✨']);
@@ -1209,7 +1243,7 @@ function memories(tid){
     <div class="val">🎁「${esc(r.value)}」</div>
     <div class="meter bias"><span>出発前のきみ：${esc(bN(r.before))}</span><b>${r.before}</b><div class="bar"><i style="width:${r.before}%"></i></div></div>
     <div class="meter bias" style="margin-top:6px"><span>帰ってきた後：${esc(aN(r.after))}</span><b>${r.after}</b><div class="bar"><i style="width:${r.after}%"></i></div></div>
-    <details><summary>📮 届いた手紙を読みかえす</summary><ol>${h.pc.map((c,i)=>`<li><b>${STAGE[i]}</b>：${esc(c)}</li>`).join('')}</ol></details></div>`}).join('')
+    <details><summary>📮 届いた手紙を見かえす</summary><div class="album">${h.msg.map((c,i)=>pcPhoto(h,i,r.type,0)).join('')}</div></details></div>`}).join('')
   :`<p style="margin:12px 0 0">まだ旅に出たことがないよ。「たび」から送り出してみよう！</p><button class="btn mint" id="toTrip">🌏 たびへ</button>`}
   <button class="btn ghost" id="bk">もどる</button>`;
   $('#bk').onclick=()=>tripMenu(tid);if($('#toTrip'))$('#toTrip').onclick=()=>show('v9');
