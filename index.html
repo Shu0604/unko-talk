@@ -155,7 +155,7 @@ nav.tabs button.on{color:var(--ink)}
 <section class="view" id="v4">
   <div id="chat" aria-live="polite"></div>
   <div class="chips" id="chips"></div>
-  <form class="send" id="send"><input type="text" id="inp" placeholder="なんでも話してね" autocomplete="off"><button>送る</button></form>
+  <form class="send" id="send"><input type="text" id="inp" placeholder="最近どうだった？" autocomplete="off"><button>送る</button></form>
   <p class="aiNote" id="aiNote"></p>
 </section>
 
@@ -393,6 +393,8 @@ function bubble(text,me){
   m.querySelector('.b').textContent=text;
   $('#chat').append(m);m.scrollIntoView({block:'end',behavior:'smooth'});return m;
 }
+/* 返事を考えている間に相棒が言うセリフ */
+const THINK=['いま考えてる途中だよ…','うーん、ちょっと待ってね…','ふむふむ、おなかの中で考え中…','なるほどね…いま言葉にしてるとこ…'];
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* 育つAI：同じ種類の相棒と前に流した言葉を覚えている */
@@ -448,7 +450,7 @@ $('#talk').onclick=async()=>{
   if(past.length){await wait(800);bubble(`前のなかまたちと「${past[past.length-1]}」を流したの、ちゃんと覚えてるよ。${lvOf(pal.type)>1?`Lv.${lvOf(pal.type)}になった`:'ちょっと育った'}ぼくに、また聞かせて。`)}
   await wait(900);const q='ねえ、最近「自分なんて〇〇だから」って思ったことある？';bubble(q);history.push({role:'assistant',content:`やっほー！「${pal.nick}」だよ。${q}`});
   setChips(CHIPS);
-  getSample().then(s=>{aiOn=!!s;$('#aiNote').textContent=aiOn?'✨ AIが返事をしています':''});
+  getSample().then(s=>{aiOn=!!s;$('#aiNote').textContent=''});
 };
 $('#chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;
   if(c.dataset.a==='flush')return goFlush();
@@ -457,13 +459,13 @@ $('#chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;
 $('#send').onsubmit=async e=>{
   e.preventDefault();const text=$('#inp').value.trim();if(!text||busy)return;
   $('#inp').value='';setChips([]);bubble(text,true);history.push({role:'user',content:text});turn++;busy=true;
-  const tm=bubble('…');tm.classList.add('typing');const b=tm.querySelector('.b');
+  const tm=bubble(THINK[Math.floor(Math.random()*THINK.length)]);tm.classList.add('typing');const b=tm.querySelector('.b');
   let reply='';
   const s=await getSample();
   if(s){
     try{
       const msgs=[{role:'user',content:systemPrompt()+'\n\n（ここから会話）'},{role:'assistant',content:'わかった！'},...history];
-      const r=await s(msgs,{cache:false,modelTier:'quick',onText:({text})=>{b.textContent=text}});
+      const r=await s(msgs,{cache:false,modelTier:'quick',onText:({text})=>{if(text&&!/^Thinking/i.test(text))b.textContent=text}});
       reply=(r.text||'').trim();
     }catch(err){reply=''}
   }
