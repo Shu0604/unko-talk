@@ -80,7 +80,6 @@ form.send button{flex:none;width:56px;border-radius:14px;border:0;background:var
 /* 流す */
 .toilet{position:relative;width:220px;height:220px;margin:16px auto;border-radius:50%;background:radial-gradient(circle,#bfe9ff 0 55%,#fff 56% 70%,var(--ink) 71% 73%,#fff 74%);display:grid;place-items:center}
 .toilet .chara{width:110px}
-.toilet.mini{width:160px;height:160px;margin:8px auto}.toilet.mini .chara{width:80px}
 .toilet .word{position:absolute;bottom:22%;font-weight:800;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:0 8px;font-size:14px}
 .toilet.flush .chara,.toilet.flush .word{animation:swirl 1.6s ease-in forwards}
 @keyframes swirl{to{transform:rotate(900deg) scale(0);opacity:0}}
@@ -238,6 +237,20 @@ nav.tabs button.on{color:var(--ink)}
 .dexbar i{display:block;height:100%;background:var(--pink);transition:width .8s}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .src{display:block;font-size:11px;color:#8a7a6a;margin-top:4px}
+.fov{position:fixed;inset:0;z-index:320;background:radial-gradient(circle at 50% 42%,#f2fbff,#bfe6ff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .4s;overflow:hidden}.fov.out{opacity:0}
+.fbowl{position:relative;width:min(80vw,330px);aspect-ratio:1;border-radius:50%;background:#fff;border:4px solid var(--ink);box-shadow:0 12px 0 rgba(43,26,16,.12);display:grid;place-items:center}
+.fwater{position:absolute;inset:11%;border-radius:50%;border:3px solid var(--ink);background:conic-gradient(#7fd0ff,#d6f3ff,#4fb3ee,#d6f3ff,#7fd0ff,#d6f3ff,#4fb3ee,#d6f3ff,#7fd0ff);animation:fspin .9s linear infinite}
+.fwater::after{content:"";position:absolute;inset:40%;border-radius:50%;background:radial-gradient(#0e4f78,#2d8fd0);box-shadow:0 0 0 6px rgba(255,255,255,.5)}
+@keyframes fspin{to{transform:rotate(360deg)}}
+.fov .fch{position:relative;z-index:2;width:46%;animation:fdown 2.6s cubic-bezier(.55,0,.85,.45) .7s forwards}
+.fov .fch .chara{width:100%;mix-blend-mode:multiply}
+@keyframes fdown{0%{transform:rotate(0) scale(1)}15%{transform:rotate(-18deg) scale(1.08)}100%{transform:rotate(1260deg) scale(0);opacity:.2}}
+.fov .jaa{font-size:46px;font-weight:900;color:#2d8fd0;-webkit-text-stroke:2.5px var(--ink);paint-order:stroke;letter-spacing:2px;animation:pop .5s cubic-bezier(.2,1.6,.4,1) .6s both}
+.fov .fmsg{max-width:86vw;text-align:center;font-size:19px;font-weight:800;background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:8px 16px;box-shadow:3px 3px 0 var(--ink);opacity:0;transition:opacity .3s}.fov .fmsg.on{opacity:1}
+.fov .fsp{position:absolute;left:50%;top:50%;font-size:26px;font-style:normal;z-index:3;animation:fsp 1.1s ease-out both}
+@keyframes fsp{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}10%{opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.1);opacity:0}}
+.fov .dskip{position:absolute;right:14px;bottom:calc(20px + env(safe-area-inset-bottom));border:2px solid var(--ink);background:#fff;border-radius:99px;padding:8px 16px;font:inherit;font-weight:800}
+@media(prefers-reduced-motion:reduce){.fwater{animation:none}.fov .fch{animation-duration:1s}}
 </style>
 </head>
 <body>
@@ -427,14 +440,14 @@ const shapeSvgOld=o=>(o.b?`<small style="display:block;font-size:12px;color:var(
 const OL='#2b1a10';
 /* アメリカンレトロ風のうんこキャラ：細い線・フラットな色・小さなテクスチャ線・大きな目 */
 function bzFaceOld(cx,cy,s,m){
-  const eye=(x,shut)=>shut?`<path d="M${x-5*s} ${cy} q${5*s} ${4*s} ${10*s} 0" fill="none" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="${cy}" rx="${6*s}" ry="${7*s}" fill="#fff" stroke="${OL}" stroke-width="${2.2*s}"/><circle cx="${x+1.2*s}" cy="${cy+1*s}" r="${3.2*s}" fill="${OL}"/><circle cx="${x+2.4*s}" cy="${cy-1*s}" r="${1*s}" fill="#fff"/>`;
-  const L=cx-9*s,R=cx+9*s,my=cy+12*s;let h='';
-  if(m==='grumpy')h=eye(L)+eye(R)+`<path d="M${L-6*s} ${cy-10*s} l${10*s} ${4*s}M${R+6*s} ${cy-10*s} l${-10*s} ${4*s}" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/><path d="M${cx-6*s} ${my+2*s} q${6*s} ${-4*s} ${12*s} 0" fill="none" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/>`;
+  const eye=(x,shut)=>shut?`<path d="M${x-7*s} ${cy} q${7*s} ${5*s} ${14*s} 0" fill="none" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="${cy}" rx="${9*s}" ry="${10.5*s}" fill="#fff" stroke="${OL}" stroke-width="${2.3*s}"/><circle cx="${x+1.6*s}" cy="${cy+1.4*s}" r="${5.2*s}" fill="${OL}"/><circle cx="${x+3.4*s}" cy="${cy-1.4*s}" r="${1.8*s}" fill="#fff"/><circle cx="${x-.2*s}" cy="${cy+3.6*s}" r="${.8*s}" fill="#fff"/>`;
+  const L=cx-10.5*s,R=cx+10.5*s,my=cy+15*s;let h='';
+  if(m==='grumpy')h=eye(L)+eye(R)+`<path d="M${L-8*s} ${cy-14*s} l${13*s} ${5*s}M${R+8*s} ${cy-14*s} l${-13*s} ${5*s}" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/><path d="M${cx-6*s} ${my+2*s} q${6*s} ${-4*s} ${12*s} 0" fill="none" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/>`;
   else if(m==='sleepy')h=eye(L,1)+eye(R,1)+`<ellipse cx="${cx}" cy="${my}" rx="${3*s}" ry="${2.4*s}" fill="${OL}"/><text x="${R+9*s}" y="${cy-8*s}" font-size="${9*s}" font-weight="900" fill="${OL}">z</text>`;
   else if(m==='wow')h=eye(L)+eye(R)+`<ellipse cx="${cx}" cy="${my}" rx="${3.6*s}" ry="${4.4*s}" fill="${OL}"/>`;
-  else if(m==='dizzy')h=`<path d="M${L-4*s} ${cy-4*s}l${8*s} ${8*s}M${L+4*s} ${cy-4*s}l${-8*s} ${8*s}M${R-4*s} ${cy-4*s}l${8*s} ${8*s}M${R+4*s} ${cy-4*s}l${-8*s} ${8*s}" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/><path d="M${cx-8*s} ${my} q${2*s} ${-3*s} ${4*s} 0 t${4*s} 0 t${4*s} 0 t${4*s} 0" fill="none" stroke="${OL}" stroke-width="${2.4*s}" stroke-linecap="round"/>`;
+  else if(m==='dizzy')h=`<path d="M${L-6*s} ${cy-6*s}l${12*s} ${12*s}M${L+6*s} ${cy-6*s}l${-12*s} ${12*s}M${R-6*s} ${cy-6*s}l${12*s} ${12*s}M${R+6*s} ${cy-6*s}l${-12*s} ${12*s}" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/><path d="M${cx-8*s} ${my} q${2*s} ${-3*s} ${4*s} 0 t${4*s} 0 t${4*s} 0 t${4*s} 0" fill="none" stroke="${OL}" stroke-width="${2.4*s}" stroke-linecap="round"/>`;
   else h=eye(L)+eye(R)+`<path d="M${cx-8*s} ${my-2*s} q${8*s} ${10*s} ${16*s} 0z" fill="${OL}"/><path d="M${cx-4*s} ${my+2.6*s} q${4*s} ${3*s} ${8*s} 0" fill="#ff8fa3"/>`;
-  return h+`<ellipse cx="${L-4*s}" cy="${cy+8*s}" rx="${3.4*s}" ry="${2*s}" fill="#ff8fa3" opacity=".55"/><ellipse cx="${R+4*s}" cy="${cy+8*s}" rx="${3.4*s}" ry="${2*s}" fill="#ff8fa3" opacity=".55"/>`;
+  return h+`<ellipse cx="${L-6*s}" cy="${cy+11*s}" rx="${3.4*s}" ry="${2*s}" fill="#ff8fa3" opacity=".55"/><ellipse cx="${R+6*s}" cy="${cy+11*s}" rx="${3.4*s}" ry="${2*s}" fill="#ff8fa3" opacity=".55"/>`;
 }
 function bzFace(cx,cy,s,m,F){
   const W=2.2*s,st=`stroke="${OL}" stroke-width="${W}" stroke-linecap="round" stroke-linejoin="round"`;
@@ -473,20 +486,20 @@ function bristolSvg(shape,color){
   switch(shape){
    case 'koro':{const P=[[24,78,11],[94,80,10],[86,30,8],[30,36,7],[58,100,7]];
      b=P.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${F}" ${ol}/><circle cx="${x-r*.32}" cy="${y-r*.1}" r="${r*.14}" fill="${OL}"/><circle cx="${x+r*.32}" cy="${y-r*.1}" r="${r*.14}" fill="${OL}"/>`+dash([[x+r*.35,y+r*.4,.6]])).join('')
-       +`<circle cx="60" cy="58" r="27" fill="${F}" ${ol}/>`+dash([[40,44,-1.9],[80,70,-.9],[72,36,-.3]])+bzFaceOld(60,54,1.1,'wow');break}
+       +`<circle cx="60" cy="58" r="27" fill="${F}" ${ol}/>`+dash([[40,44,-1.9],[80,70,-.9],[72,36,-.3]])+bzFaceOld(60,52,1.05,'wow');break}
    case 'gotsu':{const L=[[22,70,15],[38,56,17],[60,50,19],[82,56,17],[98,70,15],[42,80,15],[64,82,15],[84,80,13]];
      b=blobs(L)+dash([[16,66,-1.9],[96,64,-.5],[30,84,2.4],[90,84,.6],[50,36,-2.2]])+bzFaceOld(60,60,1.2,'grumpy');break}
-   case 'hibi':b=tube('M18 76 Q60 30 102 76',44)+`<path d="M30 56 l5 5 l-3 5 M84 50 l-4 5 l4 4 M96 66 l-5 2" fill="none" stroke="${OL}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`+dash([[24,78,2.3],[94,80,.8]])+bzFaceOld(60,52,1.05,'smile');break;
-   case 'banana':b=tube('M14 48 Q60 104 106 48',36)+dash([[20,50,-1.6],[100,50,-1.5],[40,78,2.3],[82,80,.8]])+bzFaceOld(60,73,1.05,'smile');break;
+   case 'hibi':b=tube('M18 76 Q60 30 102 76',44)+`<path d="M30 56 l5 5 l-3 5 M84 50 l-4 5 l4 4 M96 66 l-5 2" fill="none" stroke="${OL}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`+dash([[24,78,2.3],[94,80,.8]])+bzFaceOld(60,49,.9,'smile');break;
+   case 'banana':b=tube('M14 48 Q60 104 106 48',36)+dash([[20,50,-1.6],[100,50,-1.5],[40,78,2.3],[82,80,.8]])+bzFaceOld(60,70,.9,'smile');break;
    case 'soft':{const E=[[28,80,20,14],[92,80,20,14],[60,62,28,22]];
      b=E.map(([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${F}" ${ol}/>`).join('')+dash([[14,80,-1.7],[104,78,-1.4],[34,88,2.4],[90,88,.7]])+bzFaceOld(60,56,1.1,'sleepy');break}
    case 'doro':{const fz=[[20,84,8],[28,70,8],[38,58,9],[50,48,9],[64,44,10],[78,48,9],[90,58,9],[98,72,8],[102,86,8],[60,80,32]];
      b=blobs(fz)+`<path d="M24 94 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0" fill="${F}" ${ol}/><circle cx="28" cy="106" r="4" fill="${F}" ${ol}/><circle cx="96" cy="106" r="3" fill="${F}" ${ol}/>`+dash([[22,76,-2],[98,64,-.8],[64,30,-1.2]])+bzFaceOld(60,68,1.25,'dizzy');break}
    case 'water':b=`<ellipse cx="60" cy="86" rx="52" ry="18" fill="${F}" ${ol}/><path d="M28 82 q32 -10 64 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>`+
-     [[24,26,1],[96,20,.8],[82,46,.6]].map(([x,y,k])=>`<path d="M${x} ${y} q${-7*k} ${11*k} 0 ${15*k} q${7*k} ${-4*k} 0 ${-15*k}z" fill="${F}" ${ol}/>`).join('')+dash([[18,90,2.6],[102,88,.6]])+bzFaceOld(60,78,.95,'wow');break;
+     [[24,26,1],[96,20,.8],[82,46,.6]].map(([x,y,k])=>`<path d="M${x} ${y} q${-7*k} ${11*k} 0 ${15*k} q${7*k} ${-4*k} 0 ${-15*k}z" fill="${F}" ${ol}/>`).join('')+dash([[18,90,2.6],[102,88,.6]])+bzFaceOld(60,80,.75,'wow');break;
    case 'star':{const d='M60 10 L72.9 42.2 L105.6 44.2 L80.9 65.7 L88.2 98.8 L60 80.6 L31.8 98.8 L39.1 65.7 L14.4 44.2 L47.1 42.2Z';
      b=`<path d="${d}" fill="${F}" stroke="${OL}" stroke-width="${SW}" stroke-linejoin="round"/>`+dash([[58,24,-1.9],[92,50,-.4],[36,86,2.2],[82,86,.9]])+
-     `<path d="M14 18 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z M104 94 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6z" fill="#ffd84d" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/>`+bzFaceOld(60,56,1,'wow');break}
+     `<path d="M14 18 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z M104 94 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6z" fill="#ffd84d" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/>`+bzFaceOld(60,54,.85,'wow');break}
    default:return '';
   }
   return `<svg viewBox="0 0 120 116" aria-hidden="true">${def}${b}</svg>`;
@@ -955,16 +968,24 @@ function crisisReply(){
   history.push({role:'assistant',content:'話してくれてありがとう。ひとりで抱えなくていいよ。信頼できる人や相談窓口に話してみてね。'});
   setChips([{t:'もう少し話を聞いて',a:'listen'},{t:'きょうはここまで 👋',a:'bye'}]);
 }
+/* 会話のあと：画面いっぱいのトイレで相棒がうずに乗って流れていく */
+function flushShow(msg,done){
+  const o=document.createElement('div');o.className='fov';o.setAttribute('role','dialog');o.setAttribute('aria-label','相棒が流れていくよ');
+  const sp=[...Array(12)].map((_,i)=>{const a=i/12*Math.PI*2,r=140+(i%3)*40;return `<i class="fsp" style="--x:${Math.round(Math.cos(a)*r)}px;--y:${Math.round(Math.sin(a)*r)}px;animation-delay:${(2.4+i%4*.08).toFixed(2)}s">💧</i>`}).join('');
+  o.innerHTML=`<div class="jaa">ジャーーッ！</div><div class="fbowl"><div class="fwater"></div><div class="fch"><div class="chara"></div></div>${sp}</div><div class="fmsg">${esc(msg)}</div><button class="dskip" type="button">スキップ</button>`;
+  document.body.appendChild(o);setChara(o.querySelector('.chara'),PT());
+  let end=false;const fin=()=>{if(end)return;end=true;o.classList.add('out');setTimeout(()=>{o.remove();done&&done()},400)};
+  setTimeout(()=>{try{flushSound()}catch(e){}},600);
+  setTimeout(()=>{o.querySelector('.fmsg').classList.add('on');burst(['💧','🫧','✨'],.6)},3300);
+  setTimeout(fin,5000);o.querySelector('.dskip').onclick=fin;
+}
 function byeTalk(){
   const before=lvOf(pal.type),date=new Date().toLocaleDateString('ja-JP');
   dex.push({type:pal.type,nick:pal.nick,rbw:pal.color==='rainbow',shape:pal.shape,color:pal.color,date,label:'',talk:topic?topic.c:'おしゃべり',gift:GIFTS[(dex.length+3)%GIFTS.length],genes:pal.genes||null});store.set('unko-dex',dex);updDays();
-  const fw=document.createElement('div');fw.className='msg';fw.style.cssText='max-width:100%;justify-content:center';fw.innerHTML='<div class="toilet mini"><div class="chara"></div></div>';$('#chat').appendChild(fw);
-  setChara(fw.querySelector('.chara'),PT());fw.scrollIntoView({behavior:'smooth',block:'center'});
-  setTimeout(()=>{fw.querySelector('.toilet').classList.add('flush');try{flushSound()}catch(e){}},700);
-  setTimeout(()=>bubble('ジャーッ…！ またね！きょうの答えは、図鑑の「きぶんカレンダー」と「相棒の部屋」に残しておいたよ。'),2500);
+  const after=()=>{bubble('またね！きょうの答えは、図鑑の「きぶんカレンダー」と「相棒の部屋」に残しておいたよ。');setChips([{t:'図鑑を見る 📖',a:'dex',main:true},{t:'あしたのうんこでまた会おう',a:'home'}])};
+  flushShow(`${pal.nick}、きょうもありがとう。またね！`,after);
   if(lvOf(pal.type)>before){burst(['🎉','⭐','💩','✨']);toast(`🎉 ${T(pal.type).name}が Lv.${lvOf(pal.type)} になった！`)}
-  setTimeout(()=>setChips([{t:'図鑑を見る 📖',a:'dex',main:true},{t:'あしたのうんこでまた会おう',a:'home'}]),2600);
-}
+  }
 
 $('#talk').onclick=async()=>{
   pal.nick=$('#nick').value.trim()||'うんぴ';
@@ -1030,7 +1051,7 @@ $('#labelInp').oninput=e=>$('#flushW').textContent=e.target.value||'　';
 const GIFTS=['まだ途中のひと','ためしてみるひと','何度でも出なおすひと','においで覚えられるひと','あしたも出てくるひと','形がまだないひと','寄り道がうまいひと'];
 $('#flush').onclick=()=>{
   label=$('#labelInp').value.trim()||'自分なんて';
-  $('#toilet').classList.add('flush');$('#flush').hidden=true;flushSound();
+  $('#toilet').classList.add('flush');$('#flush').hidden=true;flushShow(`「${label}」といっしょに流れていくよ〜`,()=>$('#result').scrollIntoView({behavior:'smooth',block:'start'}));
   const date=new Date().toLocaleDateString('ja-JP');
   const before=lvOf(pal.type);
   const gift=GIFTS[(dex.length+label.length)%GIFTS.length];
