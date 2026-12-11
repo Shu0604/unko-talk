@@ -15,7 +15,7 @@
 <style>
 :root{color-scheme:light;--bg:#fff8ef;--card:#fff;--ink:#2b1a10;--sub:#7d5f4b;--choc:#8b5a3c;--mint:#22a98f;--pink:#ff6f9f;--line:#f0dfcc;--yel:#ffd84d}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 .app{max-width:520px;margin:0 auto;padding:12px 16px calc(84px + env(safe-area-inset-bottom));min-height:100dvh;display:flex;flex-direction:column}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 header b{font-size:20px;font-weight:800;color:var(--choc)}
@@ -27,7 +27,7 @@ p.lead{color:var(--sub);margin:0 0 12px}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}}
 .lbl{font-weight:800;margin:14px 0 8px;font-size:15px}
 .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.opt{background:var(--card);border:2.5px solid var(--line);border-radius:16px;padding:8px 4px;text-align:center;cursor:pointer;font:inherit;color:inherit;font-size:13px;min-height:44px}
+.opt{background:var(--card);border:2.5px solid var(--line);border-radius:16px;padding:8px 4px;text-align:center;cursor:pointer;font:inherit;color:inherit;font-size:15px;min-height:44px}
 .opt[aria-pressed=true]{border-color:var(--ink);background:#fff1e3;box-shadow:3px 3px 0 var(--ink)}
 .opt svg{width:46px;height:38px;display:block;margin:0 auto 2px}
 .sw{width:28px;height:28px;border-radius:50%;margin:0 auto 4px;border:2.5px solid var(--ink)}
@@ -42,9 +42,9 @@ p.lead{color:var(--sub);margin:0 0 12px}
 .hero .chara{width:min(62vw,250px)}
 .bob{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}
 .card{background:var(--card);border:2.5px solid var(--ink);border-radius:20px;padding:16px;box-shadow:4px 4px 0 var(--ink)}
-.tag{display:inline-block;background:var(--yel);border:2px solid var(--ink);border-radius:99px;padding:2px 12px;font-weight:800;font-size:14px}
+.tag{display:inline-block;background:var(--yel);border:2px solid var(--ink);border-radius:99px;padding:3px 14px;font-weight:800;font-size:17px}
 .stats{display:grid;gap:8px;margin-top:10px}
-.meter span{font-size:13px;color:var(--sub)}.meter b{float:right;font-size:13px}
+.meter span{font-size:15px;color:var(--sub)}.meter b{float:right;font-size:15px}
 .bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;border:2px solid var(--ink)}
 .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width 1s}
 input[type=text]{width:100%;font:inherit;padding:12px 14px;border-radius:14px;border:2.5px solid var(--ink);background:#fff;color:inherit;min-height:48px}
@@ -59,11 +59,11 @@ input[type=text]{width:100%;font:inherit;padding:12px 14px;border-radius:14px;bo
 .msg.me{align-self:flex-end;flex-direction:row-reverse}.msg.me .b{background:#ffe9a8;border-radius:18px 18px 4px 18px}
 .typing .b{color:var(--sub)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.chip{border:2px solid var(--ink);background:#fff;border-radius:99px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:40px;color:inherit}
+.chip{border:2px solid var(--ink);background:#fff;border-radius:99px;padding:8px 14px;font:inherit;font-size:16px;cursor:pointer;min-height:44px;color:inherit}
 .chip.main{background:var(--pink);color:#fff}
 form.send{display:flex;gap:8px;position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));background:var(--bg);padding:6px 0}
 form.send button{flex:none;width:56px;border-radius:14px;border:0;background:var(--ink);color:#fff;font:inherit;font-weight:800}
-.aiNote{font-size:12px;color:var(--sub);text-align:center}
+.aiNote{font-size:14px;color:var(--sub);text-align:center}
 /* 流す */
 .toilet{position:relative;width:220px;height:220px;margin:16px auto;border-radius:50%;background:radial-gradient(circle,#bfe9ff 0 55%,#fff 56% 70%,var(--ink) 71% 73%,#fff 74%);display:grid;place-items:center}
 .toilet .chara{width:110px}
@@ -80,7 +80,7 @@ form.send button{flex:none;width:56px;border-radius:14px;border:0;background:var
 .dexc .cnt{display:flex;justify-content:center;gap:3px;margin-top:2px}
 .dexc .cnt i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink)}.dexc .cnt i.on{background:var(--pink)}
 .crown{position:absolute;z-index:2;top:-6px;right:4px;font-size:20px}
-.log{font-size:13px;color:var(--sub);margin-top:12px}
+.log{font-size:15px;color:var(--sub);margin-top:12px}
 /* バトル */
 .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;text-align:center}
 .vs .chara{width:100%}.vs b{font-size:28px}
@@ -94,7 +94,7 @@ nav.tabs button.on{color:var(--ink)}
 .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:8px 16px;font-weight:700;z-index:9;display:none}
 .genes{display:flex;height:18px;border-radius:99px;overflow:hidden;border:2px solid var(--ink);margin-top:8px}.genes i{display:block;height:100%}
 .genes.mini{height:8px;border-width:1.5px;margin:2px 0 6px;max-width:220px}
-.legend{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12px;color:var(--sub);margin-top:6px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:14px;color:var(--sub);margin-top:6px}
 .legend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:4px;border:1px solid var(--ink);vertical-align:-1px}
 .kit{display:flex;gap:10px;align-items:center;background:var(--card);border:2.5px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:14px;font-weight:800;cursor:pointer}
 .kit input{width:22px;height:22px;flex:none;accent-color:var(--mint)}.kit small{display:block;font-weight:400;color:var(--sub)}
@@ -108,13 +108,25 @@ nav.tabs button.on{color:var(--ink)}
 .guide.on{display:grid}.guide i{border:3px dashed #fff;border-radius:10px;box-shadow:0 0 0 2px #0006}
 .kitbox{display:none;margin-top:8px}.kitbox.on{display:block}
 .cam canvas{width:72px;height:72px;border-radius:14px;border:2.5px solid var(--ink);display:none;object-fit:cover}
-.auto{font-size:13px;color:var(--sub);margin:6px 0 0;min-height:1em}
-.hint{background:#e9f8f3;border:2px solid var(--ink);border-radius:14px;padding:10px 12px;margin-top:12px;font-size:14px}
+.auto{font-size:15px;color:var(--sub);margin:6px 0 0;min-height:1em}
+.hint{background:#e9f8f3;border:2px solid var(--ink);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:16px}
 .hint.warn{background:#ffe6e6}
 .adm table{width:100%;border-collapse:collapse;font-size:12px}.adm th,.adm td{border-bottom:1px solid var(--line);padding:4px 3px;text-align:left}
 .adm .big{font-size:24px;font-weight:800}
-.fortune{background:#fff6d6;border:2px dashed var(--ink);border-radius:14px;padding:10px 12px;margin-top:12px;font-size:14px}
-.small{font-size:12px;color:var(--sub)}
+.fortune{background:#fff6d6;border:2px dashed var(--ink);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:16px}
+.small{font-size:14px;color:var(--sub)}
+.stage{display:none;margin-top:14px}.stage.on{display:block;animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{opacity:0;transform:scale(.6) translateY(24px)}100%{opacity:1;transform:none}}
+.strain{animation:strain .7s}
+@keyframes strain{0%{transform:none}25%{transform:scale(1.18,.78) translateY(10px)}50%{transform:scale(1.22,.74) translateY(12px) rotate(-3deg)}62%{transform:scale(1.2,.76) translateY(12px) rotate(3deg)}80%{transform:scale(.88,1.18) translateY(-16px)}100%{transform:none}}
+.funn{position:absolute;left:50%;top:8%;font-size:46px;font-weight:800;color:var(--pink);-webkit-text-stroke:2px var(--ink);paint-order:stroke;white-space:nowrap;pointer-events:none;animation:funn 1s forwards;z-index:3}
+@keyframes funn{0%{opacity:0;transform:translate(-50%,10px) scale(.4) rotate(-10deg)}30%{opacity:1;transform:translate(-50%,-6px) scale(1.25) rotate(-8deg)}100%{opacity:0;transform:translate(-50%,-70px) scale(1) rotate(6deg)}}
+.v3lead{font-size:24px;font-weight:800;text-align:center;margin:4px 0 0;min-height:1.6em}
+.pushbtn{font-size:22px;min-height:64px;scroll-margin-bottom:110px;animation:throb 1.2s ease-in-out infinite}
+@keyframes throb{50%{transform:scale(1.04)}}
+.skip[hidden]{display:none}
+.skip{background:none;border:0;color:var(--sub);font:inherit;font-size:14px;text-decoration:underline;margin:8px auto 0;display:block;cursor:pointer;min-height:44px}
+@media(prefers-reduced-motion:reduce){.stage.on,.strain,.funn,.pushbtn{animation:none}}
 .nickrow{display:flex;gap:8px}.nickrow input{flex:1}
 .dice{flex:none;width:56px;border-radius:14px;border:2.5px solid var(--ink);background:#fff;font-size:24px;cursor:pointer}
 .burst{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
@@ -154,19 +166,23 @@ nav.tabs button.on{color:var(--ink)}
 
 <!-- 3 誕生 -->
 <section class="view" id="v3">
-  <p class="lead" style="margin:0">きょうの相棒が生まれた！</p>
-  <div class="hero bob"><div class="chara" id="heroC"></div></div>
-  <div class="card">
+  <p class="v3lead" id="v3lead" aria-live="polite">ん…なにか出そう…</p>
+  <div class="hero bob" id="hero"><div class="chara" id="heroC"></div></div>
+  <div class="card stage" data-s="性格がでた！">
     <span class="tag" id="ptype"></span> <span class="small" id="plv"></span>
-    <p id="pdesc" style="margin:8px 0 0"></p>
+    <p id="pdesc" style="margin:8px 0 0;font-size:18px"></p>
     <div class="stats" id="pstats"></div>
-    <div id="pgenes"></div>
-    <div id="hints"></div>
-    <div class="fortune" id="fortune"></div>
   </div>
-  <div class="lbl">この子に名前をつけてね</div>
-  <div class="nickrow"><input type="text" id="nick" maxlength="12" placeholder="例：もりお"><button type="button" class="dice" id="dice" aria-label="名前をランダムに決める">🎲</button></div>
-  <button class="btn pink" id="talk">話してみる</button>
+  <div class="card stage" id="stGenes" data-s="遺伝子がでた！"><div id="pgenes"></div></div>
+  <div class="stage" data-s="からだのヒントがでた！"><div id="hints"></div></div>
+  <div class="stage" data-s="うん勢がでた！"><div class="fortune" id="fortune" style="margin-top:0;font-size:17px"></div></div>
+  <div class="stage" data-s="すぽーん！相棒が生まれた！">
+    <div class="lbl">この子に名前をつけてね</div>
+    <div class="nickrow"><input type="text" id="nick" maxlength="12" placeholder="例：もりお"><button type="button" class="dice" id="dice" aria-label="名前をランダムに決める">🎲</button></div>
+    <button class="btn pink" id="talk">話してみる</button>
+  </div>
+  <button class="btn pushbtn" id="push">💪 ふんばる！</button>
+  <button type="button" class="skip" id="skip">ぜんぶ一気に出す</button>
 </section>
 
 <!-- 4 会話 -->
@@ -465,8 +481,29 @@ function born(){
   const f=FORTUNES[(seedOf(sel.shape+sel.color+sel.mood+new Date().toDateString()))%FORTUNES.length];pal.fortune=f;
   $('#fortune').innerHTML=`🔮 <b>今日のうん勢：${f[0]}</b><br>${f[1]}`;
   $('#nick').value='';
+  stages=[...document.querySelectorAll('#v3 .stage')].filter(el=>el.id!=='stGenes'||pal.genes);
+  document.querySelectorAll('#v3 .stage').forEach(el=>el.classList.remove('on'));
+  stageN=0;$('#v3lead').textContent='ん…なにか出そう…';$('#push').hidden=false;$('#skip').hidden=false;updPush();
   show('v3');
 }
+/* ===== ふんばって少しずつ出す ===== */
+let stages=[],stageN=0;
+const FUNN=['ふんっ！','んんん〜っ！','ぬおおっ！','ふんぬっ！','もうひと息っ！'];
+const updPush=()=>{const left=stages.length-stageN;$('#push').textContent=left>1?`💪 ふんばる！（あと${left}回）`:'💪 さいごのひとふんばり！'};
+function pushOnce(quiet){
+  if(stageN>=stages.length)return;
+  const el=stages[stageN++],last=stageN>=stages.length;
+  if(!quiet){
+    const h=$('#heroC');h.classList.remove('strain');void h.offsetWidth;h.classList.add('strain');
+    const w=document.createElement('div');w.className='funn';w.textContent=last?'すぽーん！':FUNN[(stageN-1)%FUNN.length];$('#hero').append(w);setTimeout(()=>w.remove(),1000);
+    if(navigator.vibrate)try{navigator.vibrate(last?[60,40,120]:40)}catch(e){}
+  }
+  setTimeout(()=>{el.classList.add('on');$('#v3lead').textContent=el.dataset.s;
+    if(last){$('#push').hidden=true;$('#skip').hidden=true;if(!quiet)burst(['💩','✨','🎉','⭐'])}else updPush();
+    if(!quiet)(last?el:$('#push')).scrollIntoView({behavior:'smooth',block:last?'nearest':'end'})},quiet?0:420);
+}
+$('#push').onclick=()=>pushOnce(false);
+$('#skip').onclick=()=>{while(stageN<stages.length)pushOnce(true);$('#v3lead').textContent='すぽーん！相棒が生まれた！'};
 
 /* ===== 会話 ===== */
 let sample=null,sampleTried=false,aiOn=false;
