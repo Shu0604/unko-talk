@@ -125,6 +125,18 @@ nav.tabs button.on{color:var(--ink)}
 .pushbtn{font-size:22px;min-height:64px;scroll-margin-bottom:110px;animation:throb 1.2s ease-in-out infinite}
 @keyframes throb{50%{transform:scale(1.04)}}
 .skip[hidden]{display:none}
+.row3{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row3 .btn{font-size:16px;padding:12px 4px;line-height:1.3;margin-top:10px}
+.qz{font-size:20px;font-weight:800;line-height:1.45;margin:10px 0}
+.ans{display:grid;gap:8px}.ans .chip{text-align:left;font-size:16px;padding:12px 14px;border-radius:16px}
+.ans .chip.ok{background:#d9f7ea}.ans .chip.ng{background:#ffe0e0;animation:hit .4s}
+.fb{margin-top:10px;padding:12px 14px;border-radius:14px;border:2px solid var(--ink);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.fb.ok{background:#e9f8f3}.fb.ng{background:#fff6d6}
+.dots{display:flex;gap:6px;justify-content:center;margin:6px 0}.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:#fff}.dots i.ok{background:var(--mint)}.dots i.ng{background:var(--pink)}.dots i.now{background:var(--yel)}
+.mem{background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:12px 14px;margin-top:12px;box-shadow:3px 3px 0 var(--ink);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.mem .hd{display:flex;gap:10px;align-items:center}.mem .hd .e{font-size:34px}
+.mem .val{background:#fff6d6;border:2px dashed var(--ink);border-radius:12px;padding:8px 10px;margin:8px 0;font-weight:800;text-align:center}
+.mem details{margin-top:6px}.mem summary{cursor:pointer;font-weight:700;min-height:32px}
+.mem ol{margin:6px 0 0;padding-left:1.3em}.mem li{margin:4px 0}
 .hosts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .host{background:var(--card);border:2.5px solid var(--line);border-radius:16px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit;color:inherit;font-size:15px;line-height:1.45}
 .host b{display:block;font-size:16px}.host .e{font-size:30px;line-height:1.2}
@@ -230,7 +242,7 @@ nav.tabs button.on{color:var(--ink)}
 
 <!-- 7 バトル -->
 <section class="view" id="v7">
-  <h1>質問バトル</h1>
+  <h1>バトル＆たび</h1>
   <p class="lead" id="battleLead">相棒が「ある言葉」を心に決めたよ。はい／いいえで答えられる質問をして当ててみよう。</p>
   <div class="card" id="battleBox"></div>
 </section>
@@ -798,16 +810,81 @@ $('#demo').onclick=()=>{
 const SECRETS=['学生だから','田舎だから','もう大人だから','自分には無理','普通はこうする','肩書きがないと','失敗したら終わり','女子だから','理系だから','長男だから'];
 const wins=()=>store.get('unko-wins',{quiz:0,fight:0});
 function addWin(k){const w=wins();w[k]++;store.set('unko-wins',w)}
+const setBattleHead=(h,l)=>{$('#v7 h1').textContent=h;$('#battleLead').textContent=l};
 function battleMenu(){
+  setBattleHead('バトル＆たび','相棒をえらんで遊ぼう。');
   if(!dex.length){$('#battleBox').innerHTML='<p>まだ相棒がいないよ。まずは「きろく」から相棒を生もう！</p>';return}
   const mine=[...new Set(dex.map(d=>d.type))];const w=wins();
   $('#battleBox').innerHTML=`<div class="small" style="margin-bottom:8px">🏆 質問バトル ${w.quiz}勝 ／ ぶつかりバトル ${w.fight}勝</div><div class="lbl" style="margin-top:0">どの相棒で遊ぶ？</div><div class="opts">${mine.map(id=>`<button class="opt" data-t="${id}">${chara(T(id))}Lv.${lvOf(id)}</button>`).join('')}</div>
-  <div class="row"><button class="btn pink" id="qb">❓ 質問バトル</button><button class="btn mint" id="fb">⚔️ ぶつかりバトル</button></div>`;
+  <div class="row row3"><button class="btn pink" id="qb">❓ 質問バトル</button><button class="btn mint" id="fb">⚔️ ぶつかりバトル</button><button class="btn" id="gb" style="background:#7a5cff;grid-column:1/-1">🧭 旅のゲーム</button></div>`;
   let pick=mine[0];$('#battleBox .opt').setAttribute('aria-pressed','true');
   $('#battleBox .opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;pick=b.dataset.t;$('#battleBox').querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b))};
-  $('#qb').onclick=()=>quizBattle(pick);$('#fb').onclick=()=>fightBattle(pick);
+  $('#qb').onclick=()=>quizBattle(pick);$('#fb').onclick=()=>fightBattle(pick);$('#gb').onclick=()=>tripMenu(pick);
+}
+/* ===== 旅のゲーム：あたりまえの「理由」をさがす ===== */
+const WHY=[
+ {ok:'手で食べると温かさや感触がわかって、料理を混ぜやすいから。手を洗って、決まった手で食べるマナーもある',ng:['道具を買うお金がないから','めんどうくさがりだから'],tip:'「道具がない」は、ぼくらの「ふつう」から見た決めつけ。手で食べることそのものが、大切にされている食べ方なんだ。'},
+ {ok:'たんぱく質などの栄養が多くて、昔から身近なごちそうだから',ng:['ほかに食べるものがないから','罰ゲームだから'],tip:'エビやカニと同じように、おいしい食べ物として楽しまれているよ。'},
+ {ok:'音を立てずに食べるのが、いっしょに食べる人への思いやりだから',ng:['麺がきらいだから','すするのが下手だから'],tip:'すするのがマナーの場所もあれば、静かに食べるのがマナーの場所もある。どっちもまちがいじゃないね。'},
+ {ok:'宗教、体のこと、動物や環境への思いなど、人によって理由がいろいろあるから',ng:['お肉のおいしさを知らないから','わがままだから'],tip:'「知らないだけ」と決めつけず、理由を聞いてみるのがいちばん。'},
+ {ok:'相手を大切に思う気持ちや、仲のよさを伝えるため',ng:['自分で食べられないから','早く食べ終わりたいから'],tip:'言葉じゃなくて、行動でやさしさを伝える文化だね。'},
+ {ok:'長く保存できて、うまみも増えるから。食べなれると、そのにおいもごちそう',ng:['くさっているのに気づいていないから','においをがまんする修行だから'],tip:'納豆やチーズも発酵食。においの好みは、なれ方しだいなんだ。'}];
+const RANK=[[6,'あたりまえマスター 🏆','どの「へん」にも理由があるって、もう知ってるね。'],[4,'旅の達人 🧭','かなり決めつけずに見られてる！'],[2,'旅のビギナー 🎒','気になったら「なんで？」って聞いてみよう。'],[0,'これからの旅人 🌱','知らないのはあたりまえ。ここからがスタート！']];
+function tripMenu(tid){
+  setBattleHead('旅のゲーム','旅でふれた「あたりまえ」で遊んだり、思い出を見かえしたりしよう。');
+  const n=trips.filter(r=>r.type===tid).length;
+  $('#battleBox').innerHTML=`<div class="hero"><div class="chara bob" style="${charaStyle(T(tid))};width:140px"></div></div>
+  <button class="btn" id="g1" style="background:#7a5cff">🧭 理由さがしクイズ<br><span style="font-size:14px;font-weight:400">いろんな「あたりまえ」の理由を当てよう</span></button>
+  <button class="btn mint" id="g2">📮 旅の思い出（${n}回分）<br><span style="font-size:14px;font-weight:400">おみやげの価値観と手紙のアルバム</span></button>
+  <button class="btn ghost" id="bk">もどる</button>`;
+  $('#g1').onclick=()=>tripGame(tid);$('#g2').onclick=()=>memories(tid);$('#bk').onclick=battleMenu;
+}
+function tripGame(tid){
+  setBattleHead('旅のゲーム','いろんな「あたりまえ」の理由をさがそう。決めつけの答えにだまされないでね！');
+  const order=HOSTS.map((h,i)=>i).sort(()=>Math.random()-.5),res=[];let q=0;const t=T(tid);
+  const dots=()=>`<div class="dots">${order.map((o,i)=>`<i class="${res[i]==null?(i===q?'now':''):res[i]?'ok':'ng'}"></i>`).join('')}</div>`;
+  function ask(){
+    const hi=order[q],h=HOSTS[hi],w=WHY[hi];
+    const opts=[{t:w.ok,ok:1},...w.ng.map(x=>({t:x,ok:0}))].sort(()=>Math.random()-.5);
+    $('#battleBox').innerHTML=`${dots()}<div style="display:flex;gap:10px;align-items:center"><div style="width:72px">${chara(t)}</div><div class="small">第${q+1}問／全${order.length}問</div><span style="font-size:44px;margin-left:auto">${h.e}</span></div>
+    <div class="qz">「${esc(h.name)}」では、${esc(h.rule)}のがあたりまえ。<br>どうしてだと思う？</div>
+    <div class="ans" id="ans">${opts.map((o,i)=>`<button type="button" class="chip" data-i="${i}">${esc(o.t)}</button>`).join('')}</div><div id="fbk"></div>`;
+    $('#ans').onclick=e=>{const b=e.target.closest('.chip');if(!b||res[q]!=null)return;const o=opts[+b.dataset.i];res[q]=!!o.ok;
+      $('#ans').querySelectorAll('.chip').forEach((x,i)=>{if(opts[i].ok)x.classList.add('ok');else if(x===b)x.classList.add('ng')});
+      if(o.ok)burst(['⭐','✨','🌏']);
+      $('#fbk').innerHTML=`<div class="fb ${o.ok?'ok':'ng'}"><b>${o.ok?'⭕ せいかい！':'🤔 それはちょっと決めつけかも！'}</b><br>${esc(w.tip)}</div><button class="btn" id="nx">${q+1<order.length?'つぎへ':'けっかを見る'}</button>`;
+      $('#fbk').scrollIntoView({behavior:'smooth',block:'nearest'});
+      $('#nx').onclick=()=>{q++;q<order.length?ask():end()}};
+  }
+  function end(){
+    const n=res.filter(Boolean).length,r=RANK.find(x=>n>=x[0]);
+    const best=store.get('unko-tripgame-best',0);if(n>best)store.set('unko-tripgame-best',n);
+    if(n>=4)burst(['🏆','🌏','💩','✨']);
+    $('#battleBox').innerHTML=`${dots()}<div class="hero"><div class="chara bob" style="${charaStyle(t)};width:150px"></div></div>
+    <div style="text-align:center"><div class="small">${order.length}問中</div><div style="font-size:44px;font-weight:800;line-height:1.1">${n}問せいかい</div>
+    <div class="tag" style="margin-top:8px">${r[1]}</div><p style="margin:10px 0 0">${r[2]}</p><p class="small">自己ベスト：${Math.max(n,best)}問</p></div>
+    <div class="row"><button class="btn pink" id="ag">もう一回</button><button class="btn mint" id="tt">🌏 たびに出す</button></div><button class="btn ghost" id="bk">もどる</button>`;
+    $('#ag').onclick=()=>tripGame(tid);$('#tt').onclick=()=>show('v9');$('#bk').onclick=()=>tripMenu(tid);
+  }
+  ask();
+}
+/* ===== 旅の思い出（相棒ごとのアルバム） ===== */
+function memories(tid){
+  const t=T(tid),list=trips.filter(r=>r.type===tid).slice().reverse(),away=trip&&trip.type===tid;
+  const bN=v=>(FIRST.find(f=>f[2]===v)||['',''])[1],aN=v=>(AFTER.find(f=>f[2]===v)||['',''])[1];
+  setBattleHead('旅の思い出','旅から帰ってきた相棒の、おみやげと手紙のアルバムだよ。');
+  $('#battleBox').innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div style="width:80px">${chara(t)}</div><div><b>${esc(t.name)}</b>の旅の思い出<br><span class="small">${list.length}回 旅をしたよ${away?'（いまも旅の途中！）':''}</span></div></div>
+  ${list.length?list.map(r=>{const h=HOSTS[r.host];return `<div class="mem"><div class="hd"><span class="e">${h.e}</span><div><b>${esc(h.name)}</b><div class="small">${esc(r.date)}・${esc(r.nick)}が行ってきた</div></div></div>
+    <div class="val">🎁「${esc(r.value)}」</div>
+    <div class="meter bias"><span>出発前のきみ：${esc(bN(r.before))}</span><b>${r.before}</b><div class="bar"><i style="width:${r.before}%"></i></div></div>
+    <div class="meter bias" style="margin-top:6px"><span>帰ってきた後：${esc(aN(r.after))}</span><b>${r.after}</b><div class="bar"><i style="width:${r.after}%"></i></div></div>
+    <details><summary>📮 届いた手紙を読みかえす</summary><ol>${h.pc.map((c,i)=>`<li><b>${STAGE[i]}</b>：${esc(c)}</li>`).join('')}</ol></details></div>`}).join('')
+  :`<p style="margin:12px 0 0">まだ旅に出たことがないよ。「たび」から送り出してみよう！</p><button class="btn mint" id="toTrip">🌏 たびへ</button>`}
+  <button class="btn ghost" id="bk">もどる</button>`;
+  $('#bk').onclick=()=>tripMenu(tid);if($('#toTrip'))$('#toTrip').onclick=()=>show('v9');
 }
 async function quizBattle(tid){
+  setBattleHead('質問バトル','相棒が「ある言葉」を心に決めたよ。はい／いいえで答えられる質問をして当ててみよう。');
   const secret=SECRETS[Math.floor(Math.random()*SECRETS.length)];let left=8;
   $('#battleBox').innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div style="width:80px">${chara(T(tid))}</div><div>心に決めた「決めつけの言葉」を当ててね。<br><b>のこり質問 <span id="left">${left}</span> 回</b></div></div>
   <div id="qlog" style="margin:10px 0"></div>
@@ -833,6 +910,7 @@ async function quizBattle(tid){
     else{b.disabled=true;b.style.opacity=.35;log('ざんねん！「'+b.textContent+'」じゃないよ')}};
 }
 function fightBattle(tid){
+  setBattleHead('ぶつかりバトル','レッテルをはってくる相手に、技でこたえよう！');
   const others=TYPES.filter(t=>t.id!==tid);const foe=others[Math.floor(Math.random()*others.length)];
   let hp=[100,100];const myLv=lvOf(tid);
   const MOVES=[['ぐるぐるフラッシュ','流してリセット！'],['ふんばりアタック','がんばりは見えないところで！'],['におい攻撃','言葉より先に届く！'],['問いかけビーム','「それって誰の言葉？」']];
