@@ -170,7 +170,7 @@ nav.tabs button.on{color:var(--ink)}
 .mem ol{margin:6px 0 0;padding-left:1.3em}.mem li{margin:4px 0}
 .hosts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .host{background:var(--card);border:2.5px solid var(--line);border-radius:16px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit;color:inherit;font-size:15px;line-height:1.45}
-.host b{display:block;font-size:16px}.host .e{font-size:30px;line-height:1.2}
+.host b{display:block;font-size:16px}.host.atc{cursor:default;max-width:260px;margin-top:6px;background:#fff}.ans.why{display:flex;flex-direction:column;gap:6px}.ans.why .chip{text-align:left;line-height:1.4}.host .e{font-size:30px;line-height:1.2}
 .host[aria-pressed=true]{border-color:var(--ink);background:#fff1e3;box-shadow:3px 3px 0 var(--ink)}
 .feel{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
 .feel .opt{font-size:15px}.feel .opt div{font-size:28px}
@@ -1375,6 +1375,9 @@ const CQ={
 const SPOT_ISO={mongolia:'MN',india:'IN',ethiopia:'ET',finland:'FI',sweden:'SE',mexico:'MX',thailand:'TH',brazil:'BR'};
 const destOf=d=>d.k==='jp'?PREFS.find(p=>p.id===d.id):COUNTRIES.find(c=>c.id===d.id);
 /* 旅のクイズは、前の旅で出した問題をくりかえさない。足りないときは近い順（その場所→同じ地方→全体）に未出題の問題でうめる */
+const ATARI=[];/*ATARI*/
+const atQ=it=>({g:'why',e:it.e,t:it.t,r:it.r,q:`${it.t}「${it.r}」`,a:it.ok,o:it.ng,x:it.tip,s:it.s});
+const atOf=pre=>ATARI.filter(x=>x.id===pre||x.id.startsWith(pre+':')).map(atQ);
 function seenQs(){return new Set([...store.get('unko-seenq',[]),...trips.flatMap(t=>(t.qs||[]).map(q=>q.q)),...(trip&&trip.qs?trip.qs.map(q=>q.q):[])])}
 function placeQs(dest,seed){
   const P=placeQs0(dest,seed),seen=seenQs(),d=destOf(dest),used=new Set(),ok=q=>q&&q.q&&!seen.has(q.q)&&!used.has(q.q);
@@ -1387,7 +1390,11 @@ function placeQs(dest,seed){
   else{const cq=c=>[...(CQ[c.id]?[CQ[c.id]]:[]),...sq(c.id)],RP=REG_POOL[d.reg];
     cand=[...cq(d),...RP.filter(x=>x.c===d.id),...shuf(RP.filter(x=>!x.c)),...shuf(COUNTRIES.filter(c=>c.reg===d.reg&&c!==d)).flatMap(cq),...shuf(RP.filter(x=>x.c&&x.c!==d.id)),
       ...shuf(Object.keys(REG_POOL).filter(r=>r!==d.reg)).flatMap(r=>REG_POOL[r]),...shuf(COUNTRIES.filter(c=>c.reg!==d.reg)).flatMap(cq)];}
-  const qs=[];for(const q of P.qs)if(ok(q)){qs.push(q);used.add(q.q)}
+  let at;/* 「あたりまえ」クイズを優先：その場所→同じ地方→ほか */
+  if(dest.k==='jp')at=[...atOf('jp:'+d.id),...shuf(atOf('jpg')),...shuf(PREFS.filter(p=>p.reg===d.reg&&p!==d)).flatMap(p=>atOf('jp:'+p.id)),...shuf(PREFS.filter(p=>p.reg!==d.reg)).flatMap(p=>atOf('jp:'+p.id))];
+  else at=[...atOf('c:'+d.id),...shuf(atOf('reg:'+d.reg)),...shuf(COUNTRIES.filter(c=>c.reg===d.reg&&c!==d)).flatMap(c=>atOf('c:'+c.id)),...shuf(Object.keys(REG_POOL).filter(r=>r!==d.reg)).flatMap(r=>atOf('reg:'+r))];
+  const qs=[];for(const q of at){if(qs.length>=3)break;if(ok(q)){qs.push(q);used.add(q.q)}}
+  for(const q of P.qs)if(qs.length<3&&ok(q)){qs.push(q);used.add(q.q)}
   for(const q of cand){if(qs.length>=3)break;if(ok(q)){qs.push(q);used.add(q.q)}}
   for(const q of [...P.qs,...cand]){if(qs.length>=3)break;if(q&&q.q&&!used.has(q.q)){qs.push(q);used.add(q.q)}} /* ぜんぶ出しきったときだけ、もう一度出す */
   return {qs:qs.slice(0,3),fact:P.fact};
@@ -1474,6 +1481,10 @@ const REGBG={'アジア':'#ffe9d6,#ffb38f','中東・西アジア':'#fff3d1,#f2c
 function destPhoto(d,i,tid,ts,cap){const [m,a,b]=LETTER[i],bg=REGBG[d.reg]||'#fff1d6,#ffc98f';
   return `<figure class="photo"><div class="ph" style="background:linear-gradient(160deg,${bg})" role="img" aria-label="${esc(d.n)}からの写真"><span class="p1">${d.e}</span><span class="p2">${a}</span><span class="p3">${b}</span><div class="me">${chara(TL(tid))}</div>${ts?`<span class="ts">📷 ${fmtT(ts)}</span>`:''}</div><figcaption>${esc(cap||m.replace('${n}',d.n))}</figcaption></figure>`}
 function quizHtml(q,i,a){
+  if(q.g==='why'){const card=`<div class="host atc"><div class="e">${q.e}</div><b>${esc(q.t)}</b>「${esc(q.r)}」があたりまえ</div>`;
+    if(a)return `<div class="lq">${card}<div class="fb ${a.ok?'ok':'ng'}"><b>${a.ok?'⭕ せいかい！':'🤔 それはちょっと決めつけかも！'}</b><br>ほんとうは：${esc(q.a)}${q.x?`<br><span class="small">💡 ${esc(q.x)}</span>`:''}${q.s?`<br><span class="src">📚 出典：${esc(q.s)}</span>`:''}</div></div>`;
+    const o=[q.a,...q.o].map((x,k)=>[hash01(trip.start+i*31+k*7),x]).sort((m,n)=>m[0]-n[0]).map(z=>z[1]);
+    return `<div class="lq"><div class="q">📝 手紙のクイズ</div>${card}<div class="q" style="margin-top:8px">どうしてだと思う？</div><div class="ans why">${o.map(x=>`<button type="button" class="chip" data-li="${i}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`}
   if(a)return `<div class="lq"><div class="q">📝 ${esc(q.q)}</div><div class="fb ${a.ok?'ok':'ng'}"><b>${a.ok?'⭕ せいかい！':'🤔 ざんねん！'}</b> こたえは${q.g==='ox'?(q.a?'⭕':'❌'):q.g==='slider'?`約${q.ans}${q.unit}`:`「${esc(q.a)}」`}${q.x?`<br><span class="small">💡 ${esc(q.x)}</span>`:''}${q.s?`<br><span class="src">📚 出典：${esc(q.s)}</span>`:''}</div></div>`;
   let g;if(q.g==='ox')g=`<div class="ox"><button type="button" class="chip" data-li="${i}" data-v="1">⭕</button><button type="button" class="chip" data-li="${i}" data-v="0">❌</button></div>`;
   else if(q.g==='slider')g=`<div class="sl"><input type="range" id="ls${i}" min="0" max="100" step="10" value="50" aria-label="数をえらぶ"><output id="lo${i}">50${q.unit}</output></div><button type="button" class="btn" data-li="${i}" data-sl="1">これにする！</button>`;
