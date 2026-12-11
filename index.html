@@ -250,7 +250,7 @@ nav.tabs button.on{color:var(--ink)}
   <div class="cam"><button type="button" class="btn ghost" id="camOpen" style="flex:1;margin:0">📷 カメラを起動</button><input type="file" id="cam" accept="image/*" capture="environment" hidden><canvas id="camC" width="144" height="144" aria-label="撮った写真"></canvas></div>
   <div class="camv" id="camV" role="dialog" aria-label="カメラ"><p id="camMsg">まんなかに入れて「撮る」を押してね</p><div class="camf"><video id="camVid" playsinline muted autoplay></video><div class="guide" id="camGuide"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="row"><button type="button" class="btn ghost" id="camX">やめる</button><button type="button" class="btn pink" id="camShot">📸 撮る</button></div></div>
   <p class="auto" id="auto">写真はスマホの中だけで読み取り、保存も送信もしません。</p>
-  <div class="lbl">かたち</div><div class="opts" id="shapes"></div><div id="bzPrev" class="bzprev" aria-live="polite"></div>
+  <div class="lbl">かたち</div><div class="opts" id="shapes"></div>
   <div class="lbl">いろ</div><div class="opts" id="colors"></div>
   <div class="lbl">出たときの気分</div><div class="opts" id="moods"></div>
   <label class="kit"><input type="checkbox" id="kit"><span>🧬 DNA検査キットの結果も読み込む<small>月1回くらい。属レベルで6種類の菌のバランスを調べます（キットを撮らない時はデモ値）</small></span></label>
@@ -424,49 +424,66 @@ function opts(el,list,key,render){
 const shapeSvgOld=o=>(o.b?`<small style="display:block;font-size:12px;color:var(--sub)">タイプ${o.b}</small>`:'<small style="display:block;font-size:12px;color:var(--sub)">あそび</small>')+`<svg viewBox="0 0 80 64" aria-hidden="true"><path d="${o.d}" fill="#c9895f" stroke="#2b1a10" stroke-width="2.5"/></svg>`;
 /* ブリストルスケールのキャラクター（タイプ1〜7）。えらんだ形と色で、相棒の見た目が決まる */
 const OL='#2b1a10';
-function bzFace(cx,cy,s,m){
-  const eye=(x,shut)=>shut?`<path d="M${x-5*s} ${cy} q${5*s} ${4*s} ${10*s} 0" fill="none" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="${cy}" rx="${6*s}" ry="${7*s}" fill="#fff" stroke="${OL}" stroke-width="${2.2*s}"/><circle cx="${x+1.2*s}" cy="${cy+1*s}" r="${3.2*s}" fill="${OL}"/><circle cx="${x+2.4*s}" cy="${cy-1*s}" r="${1*s}" fill="#fff"/>`;
-  const L=cx-9*s,R=cx+9*s,my=cy+12*s;let h='';
-  if(m==='grumpy')h=eye(L)+eye(R)+`<path d="M${L-6*s} ${cy-10*s} l${10*s} ${4*s}M${R+6*s} ${cy-10*s} l${-10*s} ${4*s}" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/><path d="M${cx-6*s} ${my+2*s} q${6*s} ${-4*s} ${12*s} 0" fill="none" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/>`;
-  else if(m==='sleepy')h=eye(L,1)+eye(R,1)+`<ellipse cx="${cx}" cy="${my}" rx="${3*s}" ry="${2.4*s}" fill="${OL}"/><text x="${R+9*s}" y="${cy-8*s}" font-size="${9*s}" font-weight="900" fill="${OL}">z</text>`;
-  else if(m==='wow')h=eye(L)+eye(R)+`<ellipse cx="${cx}" cy="${my}" rx="${3.6*s}" ry="${4.4*s}" fill="${OL}"/>`;
-  else if(m==='dizzy')h=`<path d="M${L-4*s} ${cy-4*s}l${8*s} ${8*s}M${L+4*s} ${cy-4*s}l${-8*s} ${8*s}M${R-4*s} ${cy-4*s}l${8*s} ${8*s}M${R+4*s} ${cy-4*s}l${-8*s} ${8*s}" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/><path d="M${cx-8*s} ${my} q${2*s} ${-3*s} ${4*s} 0 t${4*s} 0 t${4*s} 0 t${4*s} 0" fill="none" stroke="${OL}" stroke-width="${2.4*s}" stroke-linecap="round"/>`;
-  else h=eye(L)+eye(R)+`<path d="M${cx-8*s} ${my-2*s} q${8*s} ${10*s} ${16*s} 0z" fill="${OL}"/><path d="M${cx-4*s} ${my+2.6*s} q${4*s} ${3*s} ${8*s} 0" fill="#ff8fa3"/>`;
-  return h+`<ellipse cx="${L-4*s}" cy="${cy+8*s}" rx="${3.4*s}" ry="${2*s}" fill="#ff8fa3" opacity=".55"/><ellipse cx="${R+4*s}" cy="${cy+8*s}" rx="${3.4*s}" ry="${2*s}" fill="#ff8fa3" opacity=".55"/>`;
+/* アメリカンレトロ風のうんこキャラ：細い線・フラットな色・小さなテクスチャ線・大きな目 */
+function bzFace(cx,cy,s,m,F){
+  const W=2.2*s,st=`stroke="${OL}" stroke-width="${W}" stroke-linecap="round" stroke-linejoin="round"`;
+  const eye=(x,o={})=>{const rx=7*s,ry=9.5*s;let h=`<ellipse cx="${x}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" ${st}/>`;
+    const px=x+(o.dx??1.4)*s,py=cy+(o.dy??1.5)*s,pr=o.small?3.4*s:4.6*s,pry=o.small?4.4*s:6.6*s;
+    h+=`<ellipse cx="${px}" cy="${py}" rx="${pr}" ry="${pry}" fill="${OL}"/><ellipse cx="${px-pr*.55}" cy="${py-pry*.15}" rx="${1.3*s}" ry="${2.1*s}" fill="#fff"/>`;
+    if(o.lid)h+=`<path d="M${x-rx-1*s} ${cy-ry*.25} Q${x} ${cy-ry-4*s} ${x+rx+1*s} ${cy-ry*.25} L${x+rx+1*s} ${cy-ry-3*s} L${x-rx-1*s} ${cy-ry-3*s}Z" fill="${F}"/><path d="M${x-rx-.5*s} ${cy-ry*.25+(o.lid<0?2*s:-1*s)} L${x+rx+.5*s} ${cy-ry*.25+(o.lid<0?-1*s:2*s)}" fill="none" ${st}/>`;
+    if(o.lash)h+=[-.8,-.3,.2,.7].map(a=>{const ax=x+Math.sin(a)*(rx+1*s),ay=cy-Math.cos(a)*(ry+1*s);return `<path d="M${ax} ${ay} l${Math.sin(a)*3.6*s} ${-Math.cos(a)*3.6*s}" fill="none" ${st}/>`}).join('');
+    return h};
+  const brow=(x,k=0)=>`<path d="M${x-4.5*s} ${cy-14*s+k*s} q${4.5*s} ${-4*s} ${9*s} 0" fill="none" ${st}/>`;
+  const curl=(x,dir)=>`<path d="M${x} ${cy+12*s} q${dir*3*s} ${-1*s} ${dir*3.2*s} ${2.4*s}" fill="none" ${st}/>`;
+  const L=cx-8.5*s,R=cx+8.5*s,my=cy+13*s;let h='';
+  switch(m){
+   case 'open':h=brow(L)+brow(R)+eye(L)+eye(R)+`<path d="M${cx-8*s} ${my-1*s} Q${cx} ${my+13*s} ${cx+8*s} ${my-1*s}Z" fill="${OL}" ${st}/><path d="M${cx-4.5*s} ${my+6.5*s} Q${cx} ${my+1.5*s} ${cx+4.5*s} ${my+6.5*s} Q${cx} ${my+9.5*s} ${cx-4.5*s} ${my+6.5*s}Z" fill="#ff8fa3"/>`+curl(cx-10*s,-1)+curl(cx+10*s,1);break;
+   case 'grin':h=brow(L)+brow(R)+eye(L,{dx:-1})+eye(R,{dx:-1})+`<path d="M${cx-11*s} ${my-2*s} Q${cx} ${my+2*s} ${cx+11*s} ${my-2*s} Q${cx+9*s} ${my+10*s} ${cx} ${my+10*s} Q${cx-9*s} ${my+10*s} ${cx-11*s} ${my-2*s}Z" fill="#fff" ${st}/>`+[-6,-2,2,6].map(d=>`<path d="M${cx+d*s} ${my+.5*s} V${my+9*s}" ${st}/>`).join('');break;
+   case 'lash':h=eye(L,{lash:1})+eye(R,{lash:1})+`<path d="M${cx-4.5*s} ${my+2*s} q${2.2*s} ${-3.4*s} ${4.5*s} ${-.6*s} q${2.3*s} ${-2.8*s} ${4.5*s} ${.6*s} q${-1*s} ${5*s} ${-4.5*s} ${5*s} q${-3.5*s} 0 ${-4.5*s} ${-5*s}Z" fill="${OL}"/>`+curl(cx-8*s,-1)+curl(cx+8*s,1);break;
+   case 'angry':h=eye(L,{lid:1,small:1,dx:2})+eye(R,{lid:-1,small:1,dx:-1})+`<path d="M${cx-6*s} ${my+1*s} Q${cx} ${my-3*s} ${cx+7*s} ${my+2*s} L${cx+5*s} ${my+7*s} Q${cx} ${my+4*s} ${cx-5*s} ${my+6*s}Z" fill="#fff" ${st}/>`+[-2,2].map(d=>`<path d="M${cx+d*s} ${my} L${cx+d*s+1*s} ${my+5.5*s}" ${st}/>`).join('');break;
+   case 'calm':h=brow(L)+brow(R)+eye(L)+eye(R)+`<path d="M${cx-9*s} ${my} Q${cx} ${my+9*s} ${cx+9*s} ${my}" fill="none" ${st}/>`+curl(cx-11*s,-1)+curl(cx+11*s,1);break;
+   case 'happy':h=brow(L,-1)+brow(R,-1)+eye(L,{dx:-.6})+eye(R,{dx:-.6})+`<path d="M${cx-9*s} ${my-1*s} Q${cx} ${my+1*s} ${cx+9*s} ${my-1*s} Q${cx+6*s} ${my+11*s} ${cx} ${my+11*s} Q${cx-6*s} ${my+11*s} ${cx-9*s} ${my-1*s}Z" fill="${OL}"/><ellipse cx="${cx}" cy="${my+8*s}" rx="${3.6*s}" ry="${2.2*s}" fill="#ff8fa3"/>`+[[-1,0],[-1.6,1.4],[-.6,1.6]].flatMap(([a,b])=>[[cx-12*s+a*s,cy+11*s+b*s],[cx+12*s-a*s,cy+11*s+b*s]]).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${.7*s}" fill="${OL}"/>`).join('');break;
+   case 'sleepy':h=[L,R].map(x=>`<path d="M${x-6*s} ${cy+1*s} q${6*s} ${5*s} ${12*s} 0" fill="none" ${st}/><path d="M${x-5*s} ${cy-7*s} q${5*s} ${-3*s} ${10*s} 0" fill="none" ${st}/>`).join('')+`<path d="M${cx-5*s} ${my} q${5*s} ${4*s} ${10*s} 0" fill="none" ${st}/><text x="${R+8*s}" y="${cy-9*s}" font-size="${10*s}" font-weight="900" fill="${OL}" font-family="sans-serif">z</text>`+curl(cx-11*s,-1)+curl(cx+11*s,1);break;
+   case 'wow':h=brow(L,-2)+brow(R,-2)+eye(L,{small:1,dx:0,dy:0})+eye(R,{small:1,dx:0,dy:0})+`<ellipse cx="${cx}" cy="${my+3*s}" rx="${3.4*s}" ry="${4.4*s}" fill="${OL}"/>`;break;
+   case 'dizzy':h=[L,R].map(x=>`<ellipse cx="${x}" cy="${cy}" rx="${7*s}" ry="${9.5*s}" fill="#fff" ${st}/><path d="M${x} ${cy} m${-1*s} 0 a${1*s} ${1*s} 0 1 1 ${2*s} 0 a${2.5*s} ${2.5*s} 0 1 1 ${-5*s} 0 a${4*s} ${4*s} 0 1 1 ${8*s} 0" fill="none" stroke="${OL}" stroke-width="${1.6*s}" stroke-linecap="round"/>`).join('')+`<path d="M${cx-8*s} ${my+2*s} q${2*s} ${-3*s} ${4*s} 0 t${4*s} 0 t${4*s} 0 t${4*s} 0" fill="none" ${st}/>`;break;
+  }
+  return h;
 }
 let bzN=0;
 function bristolSvg(shape,color){
   const C=(COLORS.find(c=>c.id===color)||COLORS[0]),rb=color==='rainbow',gid='bzg'+(++bzN);
-  const F=rb?`url(#${gid})`:C.c,def=rb?`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".2" stop-color="#ffb347"/><stop offset=".4" stop-color="#ffe066"/><stop offset=".6" stop-color="#6ddc8b"/><stop offset=".8" stop-color="#6bb8ff"/><stop offset="1" stop-color="#b48cff"/></linearGradient></defs>`:'';
-  const circ=(a,w)=>a.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" ${w}/>`).join('');
-  const blobs=a=>circ(a,`fill="${OL}" stroke="${OL}" stroke-width="7"`)+circ(a,`fill="${F}"`);
-  const tube=(d,w)=>`<path d="${d}" fill="none" stroke="${OL}" stroke-width="${w+7}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${F}" stroke-width="${w}" stroke-linecap="round"/>`;
-  const shine=(x,y,r=5)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.6}" fill="#fff" opacity=".45" transform="rotate(-25 ${x} ${y})"/>`;
+  const F=rb?`url(#${gid})`:C.c,FL=rb?'#ffe066':C.c;
+  const def=rb?`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a9a"/><stop offset=".2" stop-color="#ffb347"/><stop offset=".4" stop-color="#ffe066"/><stop offset=".6" stop-color="#7ee08f"/><stop offset=".8" stop-color="#5cc3e8"/><stop offset="1" stop-color="#b48cff"/></linearGradient></defs>`:'';
+  const SW=3.2,ol=`stroke="${OL}" stroke-width="${SW}" stroke-linejoin="round"`;
+  const dash=a=>a.map(([x,y,r])=>`<path d="M${x} ${y} l${Math.cos(r)*4.2} ${Math.sin(r)*4.2}" stroke="${OL}" stroke-width="2" stroke-linecap="round"/>`).join('');
+  const blobs=a=>a.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r+SW/2}" fill="${OL}"/>`).join('')+a.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r-SW/2}" fill="${F}"/>`).join('');
+  const tube=(d,w)=>`<path d="${d}" fill="none" stroke="${OL}" stroke-width="${w+SW*2}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${F}" stroke-width="${w}" stroke-linecap="round"/>`;
   let b='';
   switch(shape){
-   case 'koro':{const L=[[60,52,20],[28,72,13],[92,74,12],[46,96,10],[82,26,9],[24,40,8]];
-     b=L.map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${F}" stroke="${OL}" stroke-width="3.2"/>`+shine(x-r*.4,y-r*.45,r*.28)+(i?`<circle cx="${x-r*.3}" cy="${y-r*.05}" r="${r*.13}" fill="${OL}"/><circle cx="${x+r*.3}" cy="${y-r*.05}" r="${r*.13}" fill="${OL}"/>`:'')).join('')+bzFace(60,48,.82,'smile');break}
-   case 'gotsu':{const L=[[20,66,15],[38,56,18],[60,52,19],[82,56,18],[100,66,15],[48,74,14],[72,74,14]];
-     b=blobs(L)+shine(36,46,6)+bzFace(60,56,.9,'grumpy');break}
-   case 'hibi':b=tube('M20 70 Q60 36 100 70',34)+shine(42,50,6)+`<path d="M38 50 l5 6 l-4 5 M58 40 l3 7 l-4 5 l3 4 M80 49 l-4 6 l4 5" fill="none" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/>`+bzFace(60,60,.82,'smile');break;
-   case 'banana':b=tube('M16 52 Q60 98 104 52',32)+shine(30,58,6)+shine(88,58,5)+bzFace(60,66,.9,'smile');break;
-   case 'soft':{const E=[[30,74,19,15],[60,60,24,19],[92,74,19,15]];
-     b=E.map(([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${F}" stroke="${OL}" stroke-width="3.2"/>`+shine(x-rx*.35,y-ry*.45,rx*.22)).join('')+bzFace(60,58,.85,'sleepy');break}
-   case 'doro':{const fz=[[18,80,7],[26,64,7],[36,52,8],[50,42,8],[64,38,9],[78,42,8],[90,52,8],[100,66,7],[104,80,7],[60,82,30]];
-     b=blobs(fz)+`<path d="M22 92 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0" fill="${F}" stroke="${OL}" stroke-width="3"/>`+`<circle cx="30" cy="100" r="4" fill="${F}" stroke="${OL}" stroke-width="2.4"/><circle cx="94" cy="102" r="3" fill="${F}" stroke="${OL}" stroke-width="2.4"/>`+bzFace(62,66,.9,'dizzy');break}
-   case 'water':b=`<ellipse cx="60" cy="84" rx="50" ry="16" fill="${F}" stroke="${OL}" stroke-width="3.2" opacity=".85"/><ellipse cx="60" cy="84" rx="34" ry="9" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/><ellipse cx="60" cy="84" rx="18" ry="4.5" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>`+
-     `<path d="M30 30 q-8 12 0 16 q8 -4 0 -16z" fill="${F}" stroke="${OL}" stroke-width="2.6" opacity=".9"/><path d="M92 22 q-6 9 0 12 q6 -3 0 -12z" fill="${F}" stroke="${OL}" stroke-width="2.4" opacity=".9"/><path d="M74 46 q-5 7 0 10 q5 -3 0 -10z" fill="${F}" stroke="${OL}" stroke-width="2.2" opacity=".9"/>`+bzFace(60,76,.78,'wow');break;
-   case 'star':b=`<path d="M60.0 12.0 L72.9 42.2 L105.7 45.2 L80.9 66.8 L88.2 98.8 L60.0 82.0 L31.8 98.8 L39.1 66.8 L14.3 45.2 L47.1 42.2Z" fill="${OL}" stroke="${OL}" stroke-width="10" stroke-linejoin="round"/><path d="M60.0 12.0 L72.9 42.2 L105.7 45.2 L80.9 66.8 L88.2 98.8 L60.0 82.0 L31.8 98.8 L39.1 66.8 L14.3 45.2 L47.1 42.2Z" fill="${F}" stroke="${F}" stroke-width="3" stroke-linejoin="round"/>`+shine(48,40,5)+`<path d="M14 22 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z M104 92 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6z" fill="#ffd84d" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/>`+bzFace(60,62,.72,'wow');break;
+   case 'koro':{const P=[[24,78,11],[94,80,10],[86,30,8],[30,36,7],[58,100,7]];
+     b=P.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${F}" ${ol}/><circle cx="${x-r*.32}" cy="${y-r*.1}" r="${r*.14}" fill="${OL}"/><circle cx="${x+r*.32}" cy="${y-r*.1}" r="${r*.14}" fill="${OL}"/>`+dash([[x+r*.35,y+r*.4,.6]])).join('')
+       +`<circle cx="60" cy="58" r="27" fill="${F}" ${ol}/>`+dash([[40,44,-1.9],[80,70,-.9],[72,36,-.3]])+bzFace(60,54,1.1,'wow',FL);break}
+   case 'gotsu':{const L=[[22,70,15],[38,56,17],[60,50,19],[82,56,17],[98,70,15],[42,80,15],[64,82,15],[84,80,13]];
+     b=blobs(L)+dash([[16,66,-1.9],[96,64,-.5],[30,84,2.4],[90,84,.6],[50,36,-2.2]])+bzFace(60,60,1.2,'angry',FL);break}
+   case 'hibi':b=tube('M18 76 Q60 30 102 76',44)+`<path d="M30 56 l5 5 l-3 5 M84 50 l-4 5 l4 4 M96 66 l-5 2" fill="none" stroke="${OL}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`+dash([[24,78,2.3],[94,80,.8]])+bzFace(60,55,.72,'grin',FL);break;
+   case 'banana':b=tube('M14 48 Q60 104 106 48',36)+dash([[20,50,-1.6],[100,50,-1.5],[40,78,2.3],[82,80,.8]])+bzFace(60,71,.8,'happy',FL);break;
+   case 'soft':{const E=[[28,80,20,14],[92,80,20,14],[60,62,28,22]];
+     b=E.map(([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${F}" ${ol}/>`).join('')+dash([[14,80,-1.7],[104,78,-1.4],[34,88,2.4],[90,88,.7]])+bzFace(60,56,1.1,'calm',FL);break}
+   case 'doro':{const fz=[[20,84,8],[28,70,8],[38,58,9],[50,48,9],[64,44,10],[78,48,9],[90,58,9],[98,72,8],[102,86,8],[60,80,32]];
+     b=blobs(fz)+`<path d="M24 94 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0" fill="${F}" ${ol}/><circle cx="28" cy="106" r="4" fill="${F}" ${ol}/><circle cx="96" cy="106" r="3" fill="${F}" ${ol}/>`+dash([[22,76,-2],[98,64,-.8],[64,30,-1.2]])+bzFace(60,68,1.25,'dizzy',FL);break}
+   case 'water':b=`<ellipse cx="60" cy="86" rx="52" ry="18" fill="${F}" ${ol}/><path d="M28 82 q32 -10 64 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>`+
+     [[24,26,1],[96,20,.8],[82,46,.6]].map(([x,y,k])=>`<path d="M${x} ${y} q${-7*k} ${11*k} 0 ${15*k} q${7*k} ${-4*k} 0 ${-15*k}z" fill="${F}" ${ol}/>`).join('')+dash([[18,90,2.6],[102,88,.6]])+bzFace(60,78,.95,'wow',FL);break;
+   case 'star':{const d='M60 10 L72.9 42.2 L105.6 44.2 L80.9 65.7 L88.2 98.8 L60 80.6 L31.8 98.8 L39.1 65.7 L14.4 44.2 L47.1 42.2Z';
+     b=`<path d="${d}" fill="${F}" stroke="${OL}" stroke-width="${SW}" stroke-linejoin="round"/>`+dash([[58,24,-1.9],[92,50,-.4],[36,86,2.2],[82,86,.9]])+
+     `<path d="M14 18 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z M104 94 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6z" fill="#ffd84d" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/>`+bzFace(60,56,1,'lash',FL);break}
    default:return '';
   }
   return `<svg viewBox="0 0 120 116" aria-hidden="true">${def}${b}</svg>`;
 }
 
-const shapeSvg=o=>(o.b?`<small style="display:block;font-size:12px;color:var(--sub)">タイプ${o.b}</small>`:'<small style="display:block;font-size:12px;color:var(--sub)">あそび</small>')+(bristolSvg(o.id,sel.color)?`<div class="bzop">${bristolSvg(o.id,sel.color)}</div>`:shapeSvgOld(o).replace(/^<small[^>]*>[^<]*<\/small>/,''));
+const shapeSvg=shapeSvgOld;
 const BZ_TALK={koro:'コロコロに分かれてるよ。水分少なめかも？',gotsu:'ゴツゴツかたまってるよ。ちょっとかため！',hibi:'ひびわれソーセージ。もうすこしでバナナ！',banana:'つるんとバナナ。いちばん理想のかたち！',soft:'ふにゃっとやわらか。まあまあいい感じ！',doro:'どろどろ。おなか、だいじょうぶかな？',water:'みずみたい。おなかを休めてね。',star:'ブリストルスケールにはない、あそび用のかたち。キラッと光るふしぎなキャラが生まれるよ！'};
-function updBz(){const box=$('#bzPrev');if(!box)return;const o=SHAPES.find(x=>x.id===sel.shape);
-  $('#shapes').querySelectorAll('.opt').forEach(b=>{const x=SHAPES.find(s=>s.id===b.dataset.v);const d=b.querySelector('.bzop');if(d&&x)d.innerHTML=bristolSvg(x.id,sel.color)});
-  box.innerHTML=o&&bristolSvg(o.id,sel.color)?`<div class="bzbig">${bristolSvg(o.id,sel.color)}</div><div><b>${o.b?`タイプ${o.b}`:'あそび'}：${esc(o.n.replace('？',''))}</b><div class="small">${BZ_TALK[o.id]||''}</div><div class="small">この形と色のキャラが生まれるよ</div></div>`:'';}
+function updBz(){}
 opts('#shapes',SHAPES,'shape',shapeSvg);
 opts('#colors',COLORS,'color',o=>`<div class="sw" style="background:${o.c}"></div>`);
 opts('#moods',MOODS,'mood',o=>`<div style="font-size:28px;line-height:1.3">${o.e}</div>`);
@@ -1304,7 +1321,25 @@ const CQ={
  FJ:{g:'choice',q:'フィジーのあいさつ「ブラ！」の意味に近いのは？',a:'こんにちは',o:['さようなら','いただきます'],x:'笑顔で「ブラ！」と声をかけ合うよ。',s:'フィジー政府観光局'}};
 const SPOT_ISO={mongolia:'MN',india:'IN',ethiopia:'ET',finland:'FI',sweden:'SE',mexico:'MX',thailand:'TH',brazil:'BR'};
 const destOf=d=>d.k==='jp'?PREFS.find(p=>p.id===d.id):COUNTRIES.find(c=>c.id===d.id);
+/* 旅のクイズは、前の旅で出した問題をくりかえさない。足りないときは近い順（その場所→同じ地方→全体）に未出題の問題でうめる */
+function seenQs(){return new Set([...store.get('unko-seenq',[]),...trips.flatMap(t=>(t.qs||[]).map(q=>q.q)),...(trip&&trip.qs?trip.qs.map(q=>q.q):[])])}
 function placeQs(dest,seed){
+  const P=placeQs0(dest,seed),seen=seenQs(),d=destOf(dest),used=new Set(),ok=q=>q&&q.q&&!seen.has(q.q)&&!used.has(q.q);
+  const spotOf=x=>{if(dest.k==='jp')return SPOTS.jp.find(s=>s.id===x);const sid=Object.keys(SPOT_ISO).find(k=>SPOT_ISO[k]===x);return sid&&SPOTS.world.find(s=>s.id===sid)};
+  const sq=x=>{const sp=spotOf(x);return sp?qsOf(sp).map((q,i)=>i?q:{...q,x:sp.fact}):[]};
+  const shuf=a=>a.map((x,i)=>[hash01(seed+i*13),x]).sort((m,n)=>m[0]-n[0]).map(z=>z[1]);
+  let cand;
+  if(dest.k==='jp'){const pq=p=>[...sq(p.id),...(p.q?[{...p.q,x:p.q.x||p.fact}]:[])];
+    cand=[...pq(d),...shuf(JP_POOL),...shuf(PREFS.filter(p=>p.reg===d.reg&&p!==d)).flatMap(pq),...shuf(PREFS.filter(p=>p.reg!==d.reg)).flatMap(pq)];}
+  else{const cq=c=>[...(CQ[c.id]?[CQ[c.id]]:[]),...sq(c.id)],RP=REG_POOL[d.reg];
+    cand=[...cq(d),...RP.filter(x=>x.c===d.id),...shuf(RP.filter(x=>!x.c)),...shuf(COUNTRIES.filter(c=>c.reg===d.reg&&c!==d)).flatMap(cq),...shuf(RP.filter(x=>x.c&&x.c!==d.id)),
+      ...shuf(Object.keys(REG_POOL).filter(r=>r!==d.reg)).flatMap(r=>REG_POOL[r]),...shuf(COUNTRIES.filter(c=>c.reg!==d.reg)).flatMap(cq)];}
+  const qs=[];for(const q of P.qs)if(ok(q)){qs.push(q);used.add(q.q)}
+  for(const q of cand){if(qs.length>=3)break;if(ok(q)){qs.push(q);used.add(q.q)}}
+  for(const q of [...P.qs,...cand]){if(qs.length>=3)break;if(q&&q.q&&!used.has(q.q)){qs.push(q);used.add(q.q)}} /* ぜんぶ出しきったときだけ、もう一度出す */
+  return {qs:qs.slice(0,3),fact:P.fact};
+}
+function placeQs0(dest,seed){
   const d=destOf(dest),pick=(arr,k)=>{const a=arr.slice();const out=[];for(let i=0;i<k&&a.length;i++)out.push(a.splice(Math.floor(hash01(seed+i*7)*a.length),1)[0]);return out};
   let sp=null;
   if(dest.k==='jp')sp=SPOTS.jp.find(s=>s.id===d.id);else{const sid=Object.keys(SPOT_ISO).find(k=>SPOT_ISO[k]===d.id);if(sid)sp=SPOTS.world.find(s=>s.id===sid)}
@@ -1364,7 +1399,7 @@ function renderTrip(){
   if($('#dQ'))$('#dQ').oninput=e=>{dq=e.target.value;const pos=e.target.selectionStart;renderTrip();const i=$('#dQ');i.focus();i.setSelectionRange(pos,pos)};
   $('#tDur').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;tsel.dur=+b.dataset.i;$('#tDur').querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b))};
   $('#tGo').onclick=()=>{if(!sel)return;const start=Date.now(),dest={k:dsel.k,id:sel.id},P=placeQs(dest,start);
-    trip={type:tsel.type,nick:nickOf(tsel.type),dest,start,dur:DUR[tsel.dur][1],mode:DUR[tsel.dur][2],qs:P.qs,fact:P.fact,ans:[null,null,null]};store.set('unko-trip',trip);
+    trip={type:tsel.type,nick:nickOf(tsel.type),dest,start,dur:DUR[tsel.dur][1],mode:DUR[tsel.dur][2],qs:P.qs,fact:P.fact,ans:[null,null,null]};store.set('unko-trip',trip);store.set('unko-seenq',[...new Set([...store.get('unko-seenq',[]),...P.qs.map(q=>q.q)])]);
     playDepart(sel,trip.type,()=>{renderTrip();scrollTo(0,0)})};
 }
 /* 出発の演出：トイレ → 下水道 → 水族館みたいな水の中 → 到着 */
