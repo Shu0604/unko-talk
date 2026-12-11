@@ -168,7 +168,7 @@ nav.tabs button.on{color:var(--ink)}
 </head>
 <body>
 <div class="app">
-<header><b>💩 うんこトーク</b><span id="days">はじめまして</span></header>
+<header><b>💩 うんこトーク</b><span style="display:flex;gap:6px;align-items:center;background:none;border:0;padding:0"><button type="button" id="snd" aria-label="効果音のオンオフ" style="background:#fff;border:2px solid var(--line);border-radius:99px;font-size:14px;padding:1px 8px;cursor:pointer">🔊</button><span id="days">はじめまして</span></span></header>
 
 <!-- 1 記録 -->
 <section class="view on" id="v1">
@@ -380,7 +380,7 @@ $('#camOpen').onclick=()=>openCam('poop');
 $('#kitOpen').onclick=()=>openCam('kit');
 const handle=(src,w,h)=>camMode==='kit'?analyzeKit(src,w,h):analyze(src,w,h);
 $('#camX').onclick=camStop;
-$('#camShot').onclick=()=>{const v=$('#camVid');if(!v.videoWidth)return;handle(v,v.videoWidth,v.videoHeight);camStop()};
+$('#camShot').onclick=()=>{sfx.shutter();const v=$('#camVid');if(!v.videoWidth)return;handle(v,v.videoWidth,v.videoHeight);camStop()};
 $('#cam').onchange=e=>{
   const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),img=new Image();
   img.onload=()=>{handle(img,img.width,img.height);URL.revokeObjectURL(url);e.target.value=''};img.src=url;
@@ -414,18 +414,34 @@ function burst(emojis=['💩','✨','🫧','⭐']){
     s.style.animationDelay=(Math.random()*.5)+'s';box.append(s)}
   document.body.append(box);setTimeout(()=>box.remove(),2600);
 }
-let audioCtx=null;
-function flushSound(){
-  try{
-    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-    const t0=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
-    o.type='sawtooth';o.frequency.setValueAtTime(600,t0);o.frequency.exponentialRampToValueAtTime(90,t0+1.1);
-    f.type='lowpass';f.frequency.setValueAtTime(900,t0);f.frequency.exponentialRampToValueAtTime(200,t0+1.1);
-    g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.12,t0+.15);g.gain.exponentialRampToValueAtTime(.0001,t0+1.2);
-    o.connect(f).connect(g).connect(audioCtx.destination);o.start(t0);o.stop(t0+1.25);
-  }catch(e){}
-}
+/* ===== 効果音と振動（ファイル不要・その場で合成） ===== */
+let audioCtx=null,sndOn=store.get('unko-sound',true);
+const AC=()=>{if(!sndOn)return null;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}catch(e){return null}};
+const buzz=p=>{if(sndOn&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}; /* Androidのみ。iPhoneのSafariは振動に非対応 */
+function tone(f1,f2,dur,type='sine',vol=.15,delay=0){const c=AC();if(!c)return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={
+  tap(){tone(900,600,.06,'triangle',.08);buzz(8)},
+  pick(){tone(520,1040,.09,'sine',.14);buzz(15)},                    /* 選んだ：ぽんっ */
+  shutter(){tone(2400,1200,.04,'square',.06);tone(1600,800,.05,'square',.05,.06);buzz([20,40,20])},
+  born(){[523,659,784,1047].forEach((f,i)=>tone(f,f,.16,'triangle',.13,i*.11));buzz([30,60,30,60,80])},
+  flush(){const c=AC();buzz([60,40,60,40,200]);if(!c)return;          /* ジャーッ：水のノイズ＋渦のゴボゴボ */
+    const t=c.currentTime,len=2.6,buf=c.createBuffer(1,c.sampleRate*len,c.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    const n=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain();n.buffer=buf;
+    bp.type='bandpass';bp.Q.value=.8;bp.frequency.setValueAtTime(700,t);bp.frequency.linearRampToValueAtTime(1800,t+.5);bp.frequency.exponentialRampToValueAtTime(250,t+len);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.25);g.gain.setValueAtTime(.35,t+1.2);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+    n.connect(bp).connect(g).connect(c.destination);n.start(t);n.stop(t+len);
+    for(let i=0;i<9;i++)tone(260+Math.random()*200,90,.18,'sine',.09,.9+i*.17)} /* ゴボゴボ */
+};
+const flushSound=()=>sfx.flush();
+/* ボタンを押したら自動で音と振動 */
+document.addEventListener('click',e=>{const b=e.target.closest('button,.opt,label.kit');if(!b||b.id==='snd'||b.id==='flush'||b.id==='camShot')return;
+  if(b.classList.contains('opt'))sfx.pick();else sfx.tap()},true);
 updDays();
+$('#snd').textContent=sndOn?'🔊':'🔇';$('#snd').onclick=()=>{sndOn=!sndOn;store.set('unko-sound',sndOn);$('#snd').textContent=sndOn?'🔊':'🔇';if(sndOn)sfx.pick()};
 
 /* ===== 分析 → 誕生 ===== */
 /* 写真（スマホカメラ）で読めるのは形と色。水分量は原理的に測れないので出さない */
@@ -528,7 +544,7 @@ function born(){
   stages=[...document.querySelectorAll('#v3 .stage')].filter(el=>el.id!=='stGenes'||pal.genes);
   document.querySelectorAll('#v3 .stage').forEach(el=>el.classList.remove('on'));
   stageN=0;$('#v3lead').textContent='ん…なにか出そう…';$('#push').hidden=false;$('#skip').hidden=false;updPush();
-  show('v3');
+  show('v3');sfx.born();
 }
 /* ===== ふんばって少しずつ出す ===== */
 let stages=[],stageN=0;
