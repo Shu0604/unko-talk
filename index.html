@@ -103,6 +103,10 @@ nav.tabs button.on{color:var(--ink)}
 .camv{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
 .camv.on{display:flex}.camv video{width:min(92vw,480px);aspect-ratio:1;object-fit:cover;border-radius:20px;background:#222}
 .camv .row{width:min(92vw,480px)}.camv .btn.ghost{color:#fff;border-color:#fff}.camv p{color:#fff;margin:0;text-align:center}
+.camf{position:relative;width:min(92vw,480px)}.camf video{width:100%}
+.guide{position:absolute;left:6%;right:6%;top:38%;height:24%;display:none;grid-template-columns:repeat(6,1fr);gap:4%;pointer-events:none}
+.guide.on{display:grid}.guide i{border:3px dashed #fff;border-radius:10px;box-shadow:0 0 0 2px #0006}
+.kitbox{display:none;margin-top:8px}.kitbox.on{display:block}
 .cam canvas{width:72px;height:72px;border-radius:14px;border:2.5px solid var(--ink);display:none;object-fit:cover}
 .auto{font-size:13px;color:var(--sub);margin:6px 0 0;min-height:1em}
 .hint{background:#e9f8f3;border:2px solid var(--ink);border-radius:14px;padding:10px 12px;margin-top:12px;font-size:14px}
@@ -130,12 +134,13 @@ nav.tabs button.on{color:var(--ink)}
   <h1>今日のうんこ、<br>どんな感じだった？</h1>
   <p class="lead">撮るか、選ぶだけ。毎日じゃなくてもOK。</p>
   <div class="cam"><button type="button" class="btn ghost" id="camOpen" style="flex:1;margin:0">📷 カメラを起動</button><input type="file" id="cam" accept="image/*" capture="environment" hidden><canvas id="camC" width="144" height="144" aria-label="撮った写真"></canvas></div>
-  <div class="camv" id="camV" role="dialog" aria-label="カメラ"><p>まんなかに入れて「撮る」を押してね</p><video id="camVid" playsinline muted autoplay></video><div class="row"><button type="button" class="btn ghost" id="camX">やめる</button><button type="button" class="btn pink" id="camShot">📸 撮る</button></div></div>
+  <div class="camv" id="camV" role="dialog" aria-label="カメラ"><p id="camMsg">まんなかに入れて「撮る」を押してね</p><div class="camf"><video id="camVid" playsinline muted autoplay></video><div class="guide" id="camGuide"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="row"><button type="button" class="btn ghost" id="camX">やめる</button><button type="button" class="btn pink" id="camShot">📸 撮る</button></div></div>
   <p class="auto" id="auto">写真はスマホの中だけで読み取り、保存も送信もしません。</p>
   <div class="lbl">かたち</div><div class="opts" id="shapes"></div>
   <div class="lbl">いろ</div><div class="opts" id="colors"></div>
   <div class="lbl">出たときの気分</div><div class="opts" id="moods"></div>
-  <label class="kit"><input type="checkbox" id="kit"><span>🧬 DNA検査キットの結果も読み込む<small>月1回くらい。属レベルで6種類の菌のバランスを調べます（いまはデモ値）</small></span></label>
+  <label class="kit"><input type="checkbox" id="kit"><span>🧬 DNA検査キットの結果も読み込む<small>月1回くらい。属レベルで6種類の菌のバランスを調べます（キットを撮らない時はデモ値）</small></span></label>
+  <div class="kitbox" id="kitBox"><button type="button" class="btn mint" id="kitOpen" style="margin-top:0">🧬 キットをカメラで読み取る</button><div id="kitPrev"></div><p class="auto" id="kitNote">キットの6つの窓を、左から順に枠に合わせて撮ってね。色が濃い窓ほど、その菌が多いよ。</p></div>
   <button class="btn" id="go">相棒を生む</button>
   <button class="btn ghost" id="demo">発表デモ用：図鑑にサンプルを入れる</button>
 </section>
@@ -301,17 +306,24 @@ function analyze(src,w,h){
 /* カメラをアプリの中で起動。使えない端末ではスマホのカメラアプリにまかせる */
 let camStream=null;
 const camStop=()=>{if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}$('#camV').classList.remove('on')};
-$('#camOpen').onclick=async()=>{
+let camMode='poop';
+const openCam=async mode=>{
+  camMode=mode;
+  $('#camMsg').textContent=mode==='kit'?'キットの6つの窓を白い枠に合わせてね':'まんなかに入れて「撮る」を押してね';
+  $('#camGuide').classList.toggle('on',mode==='kit');
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#cam').click();return}
   try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}
   catch(e){$('#cam').click();return}
   const v=$('#camVid');v.srcObject=camStream;$('#camV').classList.add('on');try{await v.play()}catch(e){}
 };
+$('#camOpen').onclick=()=>openCam('poop');
+$('#kitOpen').onclick=()=>openCam('kit');
+const handle=(src,w,h)=>camMode==='kit'?analyzeKit(src,w,h):analyze(src,w,h);
 $('#camX').onclick=camStop;
-$('#camShot').onclick=()=>{const v=$('#camVid');if(!v.videoWidth)return;analyze(v,v.videoWidth,v.videoHeight);camStop()};
+$('#camShot').onclick=()=>{const v=$('#camVid');if(!v.videoWidth)return;handle(v,v.videoWidth,v.videoHeight);camStop()};
 $('#cam').onchange=e=>{
   const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),img=new Image();
-  img.onload=()=>{analyze(img,img.width,img.height);URL.revokeObjectURL(url);e.target.value=''};img.src=url;
+  img.onload=()=>{handle(img,img.width,img.height);URL.revokeObjectURL(url);e.target.value=''};img.src=url;
 };
 
 /* ===== 画面切替 ===== */
@@ -362,6 +374,26 @@ const seedOf=t=>[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 const GENERA=[
  {n:'ビフィズス菌',c:'#ffd84d'},{n:'乳酸菌',c:'#ff9cc0'},{n:'バクテロイデス',c:'#7fb8ff'},
  {n:'フィーカリバクテリウム',c:'#7fd6a8'},{n:'プレボテラ',c:'#c79bff'},{n:'アッカーマンシア',c:'#ffa96b'}];
+/* キットの写真から量比を読む：真ん中の帯を6つの窓に分け、色の濃さ（彩度×暗さ）を比べる */
+let kitGenes=null;
+function analyzeKit(src,w,h){
+  const cv=document.createElement('canvas');cv.width=cv.height=300;const ctx=cv.getContext('2d',{willReadFrequently:true}),m=Math.min(w,h);
+  ctx.drawImage(src,(w-m)/2,(h-m)/2,m,m,0,0,300,300);
+  const x0=18,x1=282,cw=(x1-x0)/6,y0=Math.round(300*.38),hh=Math.round(300*.24);
+  const val=[];
+  for(let i=0;i<6;i++){
+    const d=ctx.getImageData(Math.round(x0+i*cw+cw*.2),y0+Math.round(hh*.2),Math.round(cw*.6),Math.round(hh*.6)).data;let t=0,n=0;
+    for(let j=0;j<d.length;j+=4){const [,sat,l]=rgb2hsl(d[j],d[j+1],d[j+2]);t+=sat*(1-l)+(1-l)*.15;n++}
+    val.push(t/n);
+  }
+  const base=Math.min(...val),sig=val.map(v=>Math.max(0,v-base*.6));const sum=sig.reduce((a,b)=>a+b,0);
+  if(sum<.05){kitGenes=null;$('#kitNote').textContent='うまく読み取れなかった…6つの窓が白い枠に入るように、明るいところでもう一度撮ってね。';$('#kitPrev').innerHTML='';return}
+  const g=sig.map(v=>Math.round(v/sum*100));g[g.indexOf(Math.max(...g))]+=100-g.reduce((a,b)=>a+b,0);
+  kitGenes=g;
+  $('#kitPrev').innerHTML=genesBar(g)+`<div class="legend">${GENERA.map((x,i)=>`<span style="--c:${x.c}">${x.n} ${g[i]}%</span>`).join('')}</div>`;
+  $('#kitNote').textContent='🧬 キットから菌のバランスを読み取ったよ。「相棒を生む」でこの子の遺伝子になるよ。';
+}
+$('#kit').onchange=e=>$('#kitBox').classList.toggle('on',e.target.checked);
 function readKit(){
   const w=GENERA.map(()=>0.15+Math.random()**1.6);const sum=w.reduce((a,b)=>a+b,0);
   const g=w.map(x=>Math.round(x/sum*100));g[g.indexOf(Math.max(...g))]+=100-g.reduce((a,b)=>a+b,0);return g;
@@ -403,11 +435,11 @@ const nameOf=(list,id)=>list.find(o=>o.id===id).n;
 $('#go').onclick=()=>{
   if(scanning)return;scanning=true;$('#go').disabled=true;
   const kit=$('#kit').checked;
-  research.push({t:new Date().toISOString(),photo:!!photo,auto:photo?photo.auto:'',warn:photo&&photo.warn||'',color:sel.color,shape:sel.shape,mood:sel.mood,kit});store.set('unko-research',research);
-  pal={type:SHAPE2TYPE[sel.shape],...sel,genes:kit?readKit():null};
+  research.push({t:new Date().toISOString(),photo:!!photo,auto:photo?photo.auto:'',warn:photo&&photo.warn||'',color:sel.color,shape:sel.shape,mood:sel.mood,kit,kitPhoto:kit&&!!kitGenes,genes:kit&&kitGenes?kitGenes.join('/'):''});store.set('unko-research',research);
+  pal={type:SHAPE2TYPE[sel.shape],...sel,genes:kit?(kitGenes||readKit()):null,kitPhoto:kit&&!!kitGenes};
   show('v2');setChara($('#eggC'),T(pal.type));
   const photoHtml=`<div class="meter"><span>📷 写真から読めたこと</span><div>かたち：<b style="float:none">${nameOf(SHAPES,sel.shape)}</b>　いろ：<b style="float:none">${nameOf(COLORS,sel.color)}</b></div></div>`;
-  $('#meters').innerHTML=photoHtml+(kit?`<div class="lbl" style="margin:6px 0 0">🧬 キットで読んだ6種類の菌のバランス</div>`+GENERA.map((x,i)=>`<div class="meter"><span>${x.n}</span><b>${pal.genes[i]}%</b><div class="bar"><i data-w="${pal.genes[i]}" style="background:${x.c}"></i></div></div>`).join(''):'');
+  $('#meters').innerHTML=photoHtml+(kit?`<div class="lbl" style="margin:6px 0 0">🧬 ${pal.kitPhoto?'キットの写真から読んだ':'6種類の'}菌のバランス${pal.kitPhoto?'':'（デモ値）'}</div>`+GENERA.map((x,i)=>`<div class="meter"><span>${x.n}</span><b>${pal.genes[i]}%</b><div class="bar"><i data-w="${pal.genes[i]}" style="background:${x.c}"></i></div></div>`).join(''):'');
   $('#scanNote').textContent=(kit?'':'🧬 DNAキットを使うと、見た目ではわからない中身（6種類の菌のバランス）が相棒の「遺伝子」になるよ。')+'※体調の目安とキャラづくり用です。医療の診断ではありません。';
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#meters .bar i').forEach(i=>i.style.width=i.dataset.w+'%')));
   const TX=kit?['写真から形と色を読み取り中…','キットの色の変化を読み取り中…','菌のバランスから性格をつくっています…']:['写真から形と色を読み取り中…','性格をつくっています…'];let k=0;
@@ -570,7 +602,7 @@ $('#flush').onclick=()=>{
   },1700);
 };
 
-function resetPhoto(){photo=null;$('#camC').style.display='none';$('#auto').textContent='写真はスマホの中だけで読み取り、保存も送信もしません。'}
+function resetPhoto(){kitGenes=null;$('#kitPrev').innerHTML='';$('#kitNote').textContent='キットの6つの窓を、左から順に枠に合わせて撮ってね。色が濃い窓ほど、その菌が多いよ。';photo=null;$('#camC').style.display='none';$('#auto').textContent='写真はスマホの中だけで読み取り、保存も送信もしません。'}
 
 /* ===== 管理者ビュー ===== */
 const CN=id=>(COLORS.find(c=>c.id===id)||{n:id||'—'}).n,SN=id=>(SHAPES.find(c=>c.id===id)||{n:id}).n;
@@ -581,7 +613,7 @@ function renderAdmin(){
   <div class="row"><button class="btn" id="csv">CSVを保存</button><button class="btn ghost" id="csvCopy">CSVをコピー</button></div><button class="btn ghost" id="clr">この端末の検証データを消す</button>`;
   $('#csvCopy').onclick=async()=>{try{await navigator.clipboard.writeText(csvText());toast('CSVをコピーしました')}catch(e){toast('コピーできませんでした')}};
   $('#csv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csvText()],{type:'text/csv'}));a.download='unko-research.csv';a.click()};
-  const csvText=()=>{const rows=[['日時','写真','自動判定','注意','本人の色','かたち','気分','DNAキット'],...research.map(r=>[r.t,r.photo?1:0,r.auto,r.warn,r.color,r.shape,r.mood,r.kit?1:0])];
+  const csvText=()=>{const rows=[['日時','写真','自動判定','注意','本人の色','かたち','気分','DNAキット','キット写真','菌バランス(%)'],...research.map(r=>[r.t,r.photo?1:0,r.auto,r.warn,r.color,r.shape,r.mood,r.kit?1:0,r.kitPhoto?1:0,r.genes||''])];
     return rows.map(r=>r.join(',')).join('\n')};
   $('#clr').onclick=()=>{if(confirm('この端末の検証データを消しますか？')){research=[];store.set('unko-research',research);renderAdmin()}};
 }
