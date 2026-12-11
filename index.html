@@ -125,6 +125,23 @@ nav.tabs button.on{color:var(--ink)}
 .pushbtn{font-size:22px;min-height:64px;scroll-margin-bottom:110px;animation:throb 1.2s ease-in-out infinite}
 @keyframes throb{50%{transform:scale(1.04)}}
 .skip[hidden]{display:none}
+.hosts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.host{background:var(--card);border:2.5px solid var(--line);border-radius:16px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit;color:inherit;font-size:15px;line-height:1.45}
+.host b{display:block;font-size:16px}.host .e{font-size:30px;line-height:1.2}
+.host[aria-pressed=true]{border-color:var(--ink);background:#fff1e3;box-shadow:3px 3px 0 var(--ink)}
+.feel{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.feel .opt{font-size:15px}.feel .opt div{font-size:28px}
+.away{display:grid;place-items:center;position:relative;padding:4px 0}
+.away .chara{width:min(44vw,170px);animation:travel 3s ease-in-out infinite}
+@keyframes travel{0%,100%{transform:translate(-14px,0) rotate(-4deg)}50%{transform:translate(14px,-10px) rotate(4deg)}}
+.away .e{position:absolute;right:12%;top:6%;font-size:40px;animation:bob 2s ease-in-out infinite}
+.pc{background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:12px 14px;margin-top:12px;box-shadow:3px 3px 0 var(--ink);animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+.pc .st{display:inline-block;background:var(--yel);border:2px solid var(--ink);border-radius:99px;padding:0 10px;font-weight:800;font-size:14px;margin-bottom:4px}
+.pc.lock{opacity:.5;box-shadow:none;border-style:dashed;animation:none}
+.bias .bar i{background:var(--pink)}
+.gift{background:#fff6d6;border:2.5px solid var(--ink);border-radius:20px;padding:16px;text-align:center;box-shadow:4px 4px 0 var(--ink);animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.gift .big{font-size:24px;font-weight:800;line-height:1.35;margin:6px 0}
+@media(prefers-reduced-motion:reduce){.away .chara,.away .e,.pc,.gift{animation:none}}
 .skip{background:none;border:0;color:var(--sub);font:inherit;font-size:14px;text-decoration:underline;margin:8px auto 0;display:block;cursor:pointer;min-height:44px}
 @media(prefers-reduced-motion:reduce){.stage.on,.strain,.funn,.pushbtn{animation:none}}
 .nickrow{display:flex;gap:8px}.nickrow input{flex:1}
@@ -218,6 +235,13 @@ nav.tabs button.on{color:var(--ink)}
   <div class="card" id="battleBox"></div>
 </section>
 
+<!-- たび -->
+<section class="view" id="v9">
+  <h1>相棒のたび</h1>
+  <p class="lead">相棒を、「あたりまえ」がちがう人のところへしばらく送り出そう。帰ってきたら、向こうで学んだ価値観を教えてくれるよ。</p>
+  <div id="tripBox"></div>
+</section>
+
 <!-- 管理者：検証データ（URLの末尾に #admin） -->
 <section class="view" id="v8">
   <h1>検証データ</h1>
@@ -229,6 +253,7 @@ nav.tabs button.on{color:var(--ink)}
 <nav class="tabs" aria-label="メニュー">
   <button data-go="v1" class="on"><span>✍️</span>きろく</button>
   <button data-go="v6"><span>📖</span>図鑑</button>
+  <button data-go="v9"><span>🌏</span>たび</button>
   <button data-go="v7"><span>⚔️</span>バトル</button>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -345,7 +370,7 @@ $('#cam').onchange=e=>{
 /* ===== 画面切替 ===== */
 const show=id=>{document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===id||(id.match(/v[2-5]/)&&b.dataset.go==='v1')));
-  scrollTo(0,0);if(id==='v6')renderDex();if(id==='v7')battleMenu()};
+  scrollTo(0,0);if(id==='v6')renderDex();if(id==='v7')battleMenu();if(id==='v9')renderTrip()};
 document.querySelector('nav.tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.go)};
 
 /* ===== 図鑑データ ===== */
@@ -528,8 +553,10 @@ const pastLabels=()=>[...new Set(dex.filter(d=>d.type===pal.type).map(d=>d.label
 function systemPrompt(){
   const t=T(pal.type),past=pastLabels();
   const grow=past.length?`\nこれまでにユーザーと流した言葉：${past.map(l=>'「'+l+'」').join('、')}。いまLv.${lvOf(pal.type)}。覚えていることを時々自然に触れてよい（毎回ではなく）。`:'';
+  const learned=[...new Set(trips.filter(r=>r.type===pal.type).map(r=>r.value))].slice(-2);
+  const tripMem=learned.length?`\nきみは前に旅に出て、${learned.map(v=>'「'+v+'」').join('、')}ということを学んで帰ってきた。話の流れに合えば、旅の思い出として自然に話してよい。`:'';
   const gene=pal.genes?`\nきみの体の菌バランスでいちばん多いのは${topGene(pal.genes)}。見た目は仲間とそっくりでも中身はちがう、という自覚がある。`:'';
-  return `あなたは「うんこトーク」というアプリのうんこキャラクター「${pal.nick}」です。性格は「${t.name}」（${t.desc}）。口調は${t.tone}、タメ口で親しみやすく。${grow}${gene}
+  return `あなたは「うんこトーク」というアプリのうんこキャラクター「${pal.nick}」です。性格は「${t.name}」（${t.desc}）。口調は${t.tone}、タメ口で親しみやすく。${grow}${gene}${tripMem}
 目的：高校生〜大学院生くらいのユーザーが「学生だから」「田舎だから」「もう大人だから」「自分には無理」など、自分に貼っているラベルや思い込みに気づき、外せるように手伝うこと。
 ルール：
 - 返答は2〜3文、全体で100字以内。
@@ -641,12 +668,94 @@ $('#flush').onclick=()=>{
 
 function resetPhoto(){kitGenes=null;$('#kitPrev').innerHTML='';$('#kitNote').textContent='キットの6つの窓を、左から順に枠に合わせて撮ってね。色が濃い窓ほど、その菌が多いよ。';photo=null;$('#camC').style.display='none';$('#auto').textContent='写真はスマホの中だけで読み取り、保存も送信もしません。'}
 
+/* ===== たび：あたりまえがちがう人のところへ行って、価値観を持って帰ってくる ===== */
+const HOSTS=[
+ {e:'🍛',name:'手で食べる家族',rule:'ごはんを手で食べる',pc:['えっ…ごはんを手で食べてる！ ぼく、思わず「きたない」って思っちゃった。','よく見たら、食べる前にしっかり手を洗って、決まった手だけを使ってた。ちゃんとルールがあるんだ。','ぼくもやってみたら、指で温かさや感触がわかって、なんだかおいしい！','「きたない」って、ぼくの知ってるルールだけで決めつけてたのかも。'],value:'ちがうルールにも、ちゃんと理由がある'},
+ {e:'🦗',name:'虫を食べる村',rule:'虫をおやつに食べる',pc:['虫を食べてる…！？ 無理無理、気持ち悪い…','子どもたちがおやつみたいに食べてる。栄養もたっぷりなんだって。','おそるおそる一口…エビみたいに香ばしい！','「気持ち悪い」は、見たことがなかっただけかもしれない。'],value:'知らない＝悪い、じゃない'},
+ {e:'🍜',name:'麺をすすらない家',rule:'麺を音を立てずに食べる',pc:['麺をすすっちゃダメなの！？ 音を立てるのがおいしい食べ方なのに…','この家では、静かに食べるのが「いっしょに食べる人への思いやり」なんだって。','静かに食べてみたら、みんなの話し声がよく聞こえた。','ぼくの「ふつう」も、だれかから見たら「へん」なんだ。'],value:'自分のふつうは、だれかのとくべつ'},
+ {e:'🥗',name:'お肉を食べない家族',rule:'お肉を食べない',pc:['お肉なしで、ほんとに力が出るの？ さみしいごはんじゃない？','豆やナッツ、いろんな野菜で、テーブルがごちそうでいっぱい！','みんなで料理したら、毎日ちがう味でぜんぜん飽きない。','「ふつうのメニュー」って、ひとつじゃなかった。'],value:'えらぶ理由は、人の数だけある'},
+ {e:'🫓',name:'食べさせ合う家',rule:'相手の口にごはんを運ぶ',pc:['人の口にごはんを運んでる！？ はずかしくない…？','それは「あなたを大事に思ってるよ」っていう気持ちの伝え方なんだって。','ぼくも一口もらったら、なんだか家族になれた気がした。','やさしさの形って、言葉だけじゃないんだ。'],value:'やさしさの形は、いろいろある'},
+ {e:'🐟',name:'においの強い発酵食の町',rule:'においの強い発酵食が大好き',pc:['うっ、すごいにおい…くさい！','町の人はこのにおいを「おいしそう！」って言ってる。','鼻をつまんで一口…あれ、深い味！','ぼくだって、においで嫌われがち。「くさい」で決めつけられるつらさ、知ってたのに。'],value:'においだけで、決めつけない'}];
+const STAGE=['とまどい','よく見てみた','やってみた','わかった'],BIAS=[90,65,40,15];
+const DUR=[['発表デモ（1分）',60e3],['1日',864e5],['3日',3*864e5]];
+const FIRST=[['😖','ありえない…',90],['🤔','ちょっと気になる',60],['😆','やってみたい！',25]];
+const AFTER=[['😖','やっぱりありえない',90],['🤔','まだちょっと気になる',60],['🙂','わかる気がしてきた',30],['😆','やってみたい！',15]];
+let trip=store.get('unko-trip',null),trips=store.get('unko-trips',[]),tsel={type:null,host:null,first:null,dur:0},tripTimer=null;
+const left=ms=>ms>=864e5?`あと${Math.ceil(ms/864e5)}日`:ms>=36e5?`あと${Math.ceil(ms/36e5)}時間`:ms>=6e4?`あと${Math.ceil(ms/6e4)}分`:`あと${Math.ceil(ms/1e3)}秒`;
+function renderTrip(){
+  clearInterval(tripTimer);
+  if(trip)return renderAway();
+  const mine=[...new Set(dex.map(d=>d.type))];
+  if(!mine.length){$('#tripBox').innerHTML='<div class="card"><p style="margin:0">まだ旅に出せる相棒がいないよ。まずは「きろく」で相棒を生もう！</p></div>';return}
+  if(!mine.includes(tsel.type))tsel.type=mine[0];
+  const nickOf=id=>dex.filter(d=>d.type===id).slice(-1)[0].nick;
+  $('#tripBox').innerHTML=`<div class="lbl">だれが旅に出る？</div><div class="opts" id="tWho">${mine.map(id=>`<button type="button" class="opt" data-t="${id}" aria-pressed="${tsel.type===id}">${chara(T(id))}${esc(nickOf(id))}</button>`).join('')}</div>
+  <div class="lbl">どこへ行く？</div><div class="hosts" id="tWhere">${HOSTS.map((h,i)=>`<button type="button" class="host" data-i="${i}" aria-pressed="${tsel.host===i}"><span class="e">${h.e}</span><b>${esc(h.name)}</b>「${esc(h.rule)}」があたりまえ</button>`).join('')}</div>
+  <div id="tFeel"></div>
+  <div class="lbl">どれくらい行く？</div><div class="opts" id="tDur">${DUR.map((d,i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${tsel.dur===i}">${d[0]}</button>`).join('')}</div>
+  <button class="btn pink" id="tGo"${tsel.host==null||tsel.first==null?' disabled':''}>✈️ いってらっしゃい！</button>
+  ${trips.length?`<div class="log"><b>たびのきろく</b><br>${trips.slice(-6).reverse().map(r=>`${esc(r.date)}　${esc(r.nick)} → ${esc(HOSTS[r.host].name)}：「${esc(r.value)}」（${FIRST.find(f=>f[2]===r.before)[1]} → ${AFTER.find(f=>f[2]===r.after)[1]}）`).join('<br>')}</div>`:''}`;
+  const feel=()=>{$('#tFeel').innerHTML=tsel.host==null?'':`<div class="lbl">「${esc(HOSTS[tsel.host].rule)}」って、いまどう思う？</div><div class="feel">${FIRST.map(f=>`<button type="button" class="opt" data-v="${f[2]}" aria-pressed="${tsel.first===f[2]}"><div>${f[0]}</div>${f[1]}</button>`).join('')}</div>`;
+    $('#tGo').disabled=tsel.host==null||tsel.first==null};
+  feel();
+  $('#tWho').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;tsel.type=b.dataset.t;$('#tWho').querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  $('#tWhere').onclick=e=>{const b=e.target.closest('.host');if(!b)return;tsel.host=+b.dataset.i;tsel.first=null;$('#tWhere').querySelectorAll('.host').forEach(x=>x.setAttribute('aria-pressed',x===b));feel()};
+  $('#tFeel').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;tsel.first=+b.dataset.v;$('#tFeel').querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#tGo').disabled=false};
+  $('#tDur').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;tsel.dur=+b.dataset.i;$('#tDur').querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  $('#tGo').onclick=()=>{if(tsel.host==null||tsel.first==null)return;
+    trip={type:tsel.type,nick:nickOf(tsel.type),host:tsel.host,before:tsel.first,start:Date.now(),dur:DUR[tsel.dur][1]};store.set('unko-trip',trip);
+    tsel.host=null;tsel.first=null;burst(['✈️','🌏','💩','✨']);renderTrip();scrollTo(0,0)};
+}
+function renderAway(){
+  const h=HOSTS[trip.host],f=Math.min(1,(Date.now()-trip.start)/trip.dur),n=Math.min(4,1+Math.floor(f*4)),done=f>=1;
+  const drawn=$('#tripBox').dataset.n;
+  $('#tripBox').innerHTML=`<div class="away">${chara(T(trip.type))}<span class="e">${h.e}</span></div>
+  <p class="v3lead" style="font-size:20px">${done?`${esc(trip.nick)}が帰ってきた！`:`${esc(trip.nick)}は「${esc(h.name)}」に滞在中`}</p>
+  <div class="card"><div class="meter"><span>旅の進みぐあい</span><b>${done?'おわり！':left(trip.start+trip.dur-Date.now())}</b><div class="bar"><i style="width:${Math.round(f*100)}%"></i></div></div>
+  <div class="meter bias" style="margin-top:8px"><span>${esc(trip.nick)}の「決めつけメーター」</span><b>${BIAS[n-1]}</b><div class="bar"><i style="width:${BIAS[n-1]}%"></i></div></div></div>
+  <div id="pcs">${STAGE.map((st,i)=>i<n?`<div class="pc"${drawn&&i<+drawn?' style="animation:none"':''}><span class="st">📮 ${i+1}通目・${st}</span><div>${esc(h.pc[i])}</div></div>`:`<div class="pc lock"><span class="st">📮 ${i+1}通目</span><div class="small">まだ届いていないよ</div></div>`).join('')}</div>
+  ${done?'<button class="btn pink" id="tHome">🏠 おかえり！を言う</button>':''}`;
+  $('#tripBox').dataset.n=n;
+  if(done){$('#tHome').onclick=welcome;return}
+  tripTimer=setInterval(()=>{if(!$('#v9').classList.contains('on')){clearInterval(tripTimer);return}
+    const f2=Math.min(1,(Date.now()-trip.start)/trip.dur),n2=Math.min(4,1+Math.floor(f2*4));
+    if(n2!==n||f2>=1){renderAway();if(n2!==n)toast('📮 '+trip.nick+'から手紙がとどいたよ')}
+    else{const b=$('#tripBox .meter b');if(b)b.textContent=left(trip.start+trip.dur-Date.now());const i=$('#tripBox .bar i');if(i)i.style.width=Math.round(f2*100)+'%'}},1000);
+}
+function welcome(){
+  const h=HOSTS[trip.host];burst(['🎁','🏠','💩','✨']);
+  $('#tripBox').innerHTML=`<div class="away">${chara(T(trip.type))}<span class="e">🎁</span></div>
+  <div class="gift"><div class="small">${esc(trip.nick)}が持って帰ってきた、おみやげの価値観</div><div class="big">「${esc(h.value)}」</div><div>${esc(h.pc[3])}</div></div>
+  <div class="lbl">出発前、きみは「${esc(h.rule)}」を<br>「${esc(FIRST.find(f=>f[2]===trip.before)[1])}」と思ってたね。いまはどう？</div>
+  <div class="feel" id="tAfter">${AFTER.map(f=>`<button type="button" class="opt" data-v="${f[2]}"><div>${f[0]}</div>${f[1]}</button>`).join('')}</div>
+  <div id="tRes"></div>`;
+  $('#tAfter').onclick=e=>{const b=e.target.closest('.opt');if(!b||!trip)return;const after=+b.dataset.v;
+    $('#tAfter').querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    const r={type:trip.type,nick:trip.nick,host:trip.host,before:trip.before,after,value:h.value,date:new Date().toLocaleDateString('ja-JP'),t:new Date().toISOString()};
+    trips.push(r);store.set('unko-trips',trips);trip=null;store.set('unko-trip',null);
+    const diff=r.before-after;
+    $('#tRes').innerHTML=`<div class="card" style="margin-top:14px"><div class="meter bias"><span>出発前の決めつけ</span><b>${r.before}</b><div class="bar"><i style="width:${r.before}%"></i></div></div>
+    <div class="meter bias" style="margin-top:8px"><span>いまの決めつけ</span><b>${after}</b><div class="bar"><i id="tNow" style="width:${r.before}%"></i></div></div>
+    <p style="margin:10px 0 0">${diff>0?`決めつけが <b>${diff}</b> へったよ。${esc(r.nick)}といっしょに、きみも少し旅してきたのかも。`:'まだ気になってもだいじょうぶ。「気になる」に気づけたのが、最初の一歩だよ。'}</p>
+    <p class="small" style="margin:6px 0 0">きみのまわりにも、「あたりまえ」がちがう人っている？</p></div>
+    <button class="btn" id="tAgain">🌏 また旅に出す</button>`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{const i=$('#tNow');if(i){i.style.transition='width 1.4s';i.style.width=after+'%'}}));
+    if(diff>0)burst(['🌱','✨','💩','🌏']);
+    $('#tRes').scrollIntoView({behavior:'smooth',block:'start'});
+    $('#tAgain').onclick=()=>{delete $('#tripBox').dataset.n;renderTrip()};
+    $('#tAfter').onclick=null;
+  };
+}
+
 /* ===== 管理者ビュー ===== */
 const CN=id=>(COLORS.find(c=>c.id===id)||{n:id||'—'}).n,SN=id=>(SHAPES.find(c=>c.id===id)||{n:id}).n;
 function renderAdmin(){
   const ph=research.filter(r=>r.photo),ok=ph.filter(r=>r.auto===r.color).length;
   $('#adm').innerHTML=`<div class="row" style="gap:16px;text-align:center"><div><div class="big">${research.length}</div><div class="small">記録</div></div><div><div class="big">${ph.length}</div><div class="small">写真あり</div></div><div><div class="big">${ph.length?Math.round(ok/ph.length*100)+'%':'—'}</div><div class="small">自動判定と本人の色が一致</div></div><div><div class="big">${research.filter(r=>r.warn).length}</div><div class="small">要注意の色</div></div></div>
   <table style="margin-top:12px"><tr><th>日時</th><th>写真の判定</th><th>本人の色</th><th>かたち</th><th>注意</th></tr>${research.slice().reverse().map(r=>`<tr><td>${esc(new Date(r.t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</td><td>${r.photo?esc(CN(r.auto)):'—'}</td><td>${esc(CN(r.color))}${r.photo&&r.auto!==r.color?' ✏️':''}</td><td>${esc(SN(r.shape))}</td><td>${esc({red:'赤',black:'黒',pale:'白っぽい'}[r.warn]||'')}</td></tr>`).join('')}</table>
+  <div class="lbl">たびの検証（出発前 → 帰ってきた後の決めつけ）</div>
+  ${trips.length?`<p style="margin:0">${trips.length}回・平均 <b>${Math.round(trips.reduce((a,r)=>a+r.before,0)/trips.length)}</b> → <b>${Math.round(trips.reduce((a,r)=>a+r.after,0)/trips.length)}</b></p>
+  <table><tr><th>日付</th><th>行き先</th><th>出発前</th><th>帰宅後</th></tr>${trips.slice().reverse().map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(HOSTS[r.host].name)}</td><td>${r.before}</td><td>${r.after}</td></tr>`).join('')}</table>`:'<p class="small" style="margin:0">まだ記録がありません</p>'}
   <div class="row"><button class="btn" id="csv">CSVを保存</button><button class="btn ghost" id="csvCopy">CSVをコピー</button></div><button class="btn ghost" id="clr">この端末の検証データを消す</button>`;
   $('#csvCopy').onclick=async()=>{try{await navigator.clipboard.writeText(csvText());toast('CSVをコピーしました')}catch(e){toast('コピーできませんでした')}};
   $('#csv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csvText()],{type:'text/csv'}));a.download='unko-research.csv';a.click()};
