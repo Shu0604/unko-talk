@@ -749,6 +749,23 @@ function born(){
   stageN=0;$('#v3lead').textContent='ん…なにか出そう…';$('#push').hidden=false;$('#skip').hidden=false;updPush();
   show('v3');sfx.born();
 }
+/* ===== 声（ブラウザの読み上げ機能。キャラごとに高さ・速さ・声を変える） ===== */
+const VOICE={
+ challenger:{p:1.3,r:1.25,v:0,hi:'すぽーん！ よっしゃ、まっすぐ行くぜ！'},
+ smile:{p:1.7,r:1.1,v:2,hi:'すぽーん！ やっほー、きみの応援団だよ！'},
+ dreamer:{p:1.5,r:0.8,v:7,hi:'すぽーん… ふわぁ、いい夢みてたの。'},
+ grumpy:{p:0.7,r:1.0,v:5,hi:'すぽーん。…べ、べつに会いたかったわけじゃないし。'},
+ calm:{p:0.9,r:0.7,v:4,hi:'すぽーん。…のんびり、よろしくね。'},
+ mystery:{p:1.1,r:0.9,v:6,hi:'すぽーん！ さて、ぼくは何者でしょう？'}};
+let jaVoices=[];const loadVoices=()=>{try{jaVoices=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang))}catch(e){}};
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function say(text,typeId){
+  if(!sndOn||!('speechSynthesis' in window))return;
+  try{const c=VOICE[typeId]||VOICE.calm,u=new SpeechSynthesisUtterance(text);
+    u.lang='ja-JP';u.pitch=c.p;u.rate=c.r;u.volume=1;
+    if(jaVoices.length)u.voice=jaVoices[c.v%jaVoices.length];
+    speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
 /* ===== ふんばって少しずつ出す ===== */
 let stages=[],stageN=0;
 const FUNN=['ふんっ！','んんん〜っ！','ぬおおっ！','ふんぬっ！','もうひと息っ！'];
@@ -759,6 +776,7 @@ function pushOnce(quiet){
   if(!quiet){
     const h=$('#heroC');h.classList.remove('strain');void h.offsetWidth;h.classList.add('strain');
     const w=document.createElement('div');w.className='funn';w.textContent=last?'すぽーん！':FUNN[(stageN-1)%FUNN.length];$('#hero').append(w);setTimeout(()=>w.remove(),1000);
+    say(last?(VOICE[pal.type]||VOICE.calm).hi:FUNN[(stageN-1)%FUNN.length],pal.type);
     if(navigator.vibrate)try{navigator.vibrate(last?[60,40,120]:40)}catch(e){}
   }
   setTimeout(()=>{el.classList.add('on');$('#v3lead').textContent=el.dataset.s;
@@ -766,7 +784,7 @@ function pushOnce(quiet){
     if(!quiet)(last?el:$('#push')).scrollIntoView({behavior:'smooth',block:last?'nearest':'end'})},quiet?0:420);
 }
 $('#push').onclick=()=>pushOnce(false);
-$('#skip').onclick=()=>{while(stageN<stages.length)pushOnce(true);$('#v3lead').textContent='すぽーん！相棒が生まれた！'};
+$('#skip').onclick=()=>{while(stageN<stages.length)pushOnce(true);$('#v3lead').textContent='すぽーん！相棒が生まれた！';say((VOICE[pal.type]||VOICE.calm).hi,pal.type)};
 
 /* ===== 会話 ===== */
 let sample=null,sampleTried=false,aiOn=false;
