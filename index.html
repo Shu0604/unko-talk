@@ -299,17 +299,19 @@ const setChara=(el,t)=>{el.setAttribute('style',charaStyle(t));el.setAttribute('
 const T=id=>TYPES.find(t=>t.id===id);
 
 /* ===== 記録の選択肢 ===== */
+/* かたちはブリストル便形状スケール（タイプ1〜7）に合わせる。ほし型は遊び用 */
 const SHAPES=[
- {id:'banana',n:'バナナ',d:'M10 50c8-24 40-36 56-24 3 3 0 7-4 6-14-5-32 3-42 22-3 5-11 2-10-4z'},
- {id:'swirl',n:'もりもり',d:'M40 6c7 0 8 7 5 10 11 0 15 10 8 15 13 2 16 18 3 21H24C11 52 14 36 27 33c-6-5-3-14 8-14-3-4-2-13 5-13z'},
- {id:'koro',n:'コロコロ',d:'M22 30a9 9 0 1 1 0 .1M42 26a9 9 0 1 1 0 .1M32 44a9 9 0 1 1 0 .1M52 42a8 8 0 1 1 0 .1'},
- {id:'soft',n:'ふにゃふにゃ',d:'M8 44c0-11 9-14 16-12 2-10 18-11 22-3 10-3 18 5 14 14 3 10-6 13-13 11H20c-8 0-12-5-12-10z'},
- {id:'water',n:'しゃばしゃば',d:'M10 40c6-8 16-4 22-10s16-6 20 2 16 4 18 12-10 12-20 10-14 4-24 2-22-6-16-16z'},
- {id:'star',n:'ほし型？',d:'M40 4l9 19 21 3-15 14 4 21-19-10-19 10 4-21-15-14 21-3z'}
-];
+ {id:'koro',b:1,n:'コロコロ',d:'M18 30a8 8 0 1 1 0 .1M38 24a8 8 0 1 1 0 .1M30 44a8 8 0 1 1 0 .1M52 40a8 8 0 1 1 0 .1M62 22a6 6 0 1 1 0 .1'},
+ {id:'gotsu',b:2,n:'ゴツゴツ',d:'M8 40c-2-7 4-12 10-10 1-7 9-9 13-4 3-6 11-6 14 0 4-5 12-4 14 2 7-1 12 6 9 12 3 6-3 11-9 9-3 5-11 5-14 0-4 5-12 4-14-1-5 4-12 2-13-3-6 1-11-3-10-5z'},
+ {id:'hibi',b:3,n:'ひびわれ',d:'M8 38c0-8 8-12 20-12h26c12 0 18 6 18 12s-6 12-18 12H28C16 50 8 46 8 38zM22 27l3 7M36 26l-2 8M50 27l3 6M30 50l2-7M46 50l-1-6'},
+ {id:'banana',b:4,n:'つるんとバナナ',d:'M10 50c8-24 40-36 56-24 3 3 0 7-4 6-14-5-32 3-42 22-3 5-11 2-10-4z'},
+ {id:'soft',b:5,n:'やわらか',d:'M8 44c0-11 9-14 16-12 2-10 18-11 22-3 10-3 18 5 14 14 3 10-6 13-13 11H20c-8 0-12-5-12-10z'},
+ {id:'doro',b:6,n:'どろどろ',d:'M8 46c1-6 5-5 7-10s6-3 9-8 6 2 10-1 7-5 10 0 7-2 9 4 8 3 7 9-2 8-7 9-5 4-10 2-6 3-11 1-7 2-12 1-11-2-12-5z'},
+ {id:'water',b:7,n:'しゃばしゃば',d:'M10 40c6-8 16-4 22-10s16-6 20 2 16 4 18 12-10 12-20 10-14 4-24 2-22-6-16-16z'},
+ {id:'star',n:'ほし型？',d:'M40 4l9 19 21 3-15 14 4 21-19-10-19 10 4-21-15-14 21-3z'}];
 const COLORS=[{id:'brown',n:'ちゃいろ',c:'#a86b45'},{id:'yellow',n:'きいろ',c:'#e0b03a'},{id:'dark',n:'こげちゃ',c:'#5c3522'},{id:'green',n:'みどり',c:'#7fae6a'},{id:'pink',n:'ピンク',c:'#ff9cc0'},{id:'rainbow',n:'にじいろ',c:'conic-gradient(#ff9cc0,#ffd84d,#7fd6a8,#7fb8ff,#c79bff,#ff9cc0)'}];
 const MOODS=[{id:'good',n:'スッキリ',e:'😆'},{id:'meh',n:'ふつう',e:'🙂'},{id:'hard',n:'がんばった',e:'😤'}];
-const SHAPE2TYPE={banana:'challenger',swirl:'smile',soft:'dreamer',koro:'grumpy',water:'calm',star:'mystery'};
+const SHAPE2TYPE={koro:'grumpy',gotsu:'grumpy',hibi:'smile',banana:'challenger',soft:'dreamer',doro:'dreamer',water:'calm',star:'mystery',swirl:'smile'};
 
 const sel={shape:'banana',color:'brown',mood:'good'};
 /* ===== 写真から色を読む（端末内だけで処理・保存しない） ===== */
@@ -343,38 +345,97 @@ function opts(el,list,key,render){
   $(el).innerHTML=list.map(o=>`<button type="button" class="opt" data-v="${o.id}" aria-pressed="${sel[key]===o.id}">${render(o)}${o.n}</button>`).join('');
   $(el).onclick=e=>{const b=e.target.closest('.opt');if(!b)return;sel[key]=b.dataset.v;$(el).querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 }
-const shapeSvg=o=>`<svg viewBox="0 0 80 64" aria-hidden="true"><path d="${o.d}" fill="#c9895f" stroke="#2b1a10" stroke-width="2.5"/></svg>`;
+const shapeSvg=o=>(o.b?`<small style="display:block;font-size:12px;color:var(--sub)">タイプ${o.b}</small>`:'<small style="display:block;font-size:12px;color:var(--sub)">あそび</small>')+`<svg viewBox="0 0 80 64" aria-hidden="true"><path d="${o.d}" fill="#c9895f" stroke="#2b1a10" stroke-width="2.5"/></svg>`;
 opts('#shapes',SHAPES,'shape',shapeSvg);
 opts('#colors',COLORS,'color',o=>`<div class="sw" style="background:${o.c}"></div>`);
 opts('#moods',MOODS,'mood',o=>`<div style="font-size:28px;line-height:1.3">${o.e}</div>`);
 const pick=(el,v)=>$(el).querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
+/* 写真から形を読む：うんこの部分を切り出し、数・細長さ・でこぼこ・ひび・ふちのくずれでタイプ1〜7に分ける（目安） */
+function readPhotoShape(src,w,h){
+  const N=128,cv=document.createElement('canvas');cv.width=cv.height=N;const ctx=cv.getContext('2d',{willReadFrequently:true}),m=Math.min(w,h);
+  ctx.drawImage(src,(w-m)/2,(h-m)/2,m,m,0,0,N,N);
+  const d=ctx.getImageData(0,0,N,N).data,raw=new Uint8Array(N*N),L=new Float32Array(N*N),S=new Float32Array(N*N);
+  for(let i=0;i<N*N;i++){const [hh,ss,ll]=rgb2hsl(d[i*4],d[i*4+1],d[i*4+2]);L[i]=ll;S[i]=ss;
+    raw[i]=(ll>.82||(ss<.12&&ll>.55)||(hh>180&&hh<300&&ss>.15))?0:((ss>.18||ll<.35)?1:0)}
+  const mask=new Uint8Array(N*N);  // ノイズをならす
+  for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){let c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)c+=raw[(y+dy)*N+x+dx];mask[y*N+x]=c>=5?1:0}
+  const lab=new Int32Array(N*N),comps=[];let id=0;
+  for(let i=0;i<N*N;i++){if(!mask[i]||lab[i])continue;id++;const st=[i],px=[];lab[i]=id;
+    while(st.length){const k=st.pop();px.push(k);const x=k%N,y=(k/N)|0;
+      for(const n of [x>0?k-1:-1,x<N-1?k+1:-1,y>0?k-N:-1,y<N-1?k+N:-1])if(n>=0&&mask[n]&&!lab[n]){lab[n]=id;st.push(n)}}
+    if(px.length>=N*N*.004)comps.push({id,px})}
+  const A=comps.reduce((a,c)=>a+c.px.length,0);
+  if(A<N*N*.02)return null;
+  comps.sort((a,b)=>b.px.length-a.px.length);const big=comps[0],P=big.px,n=P.length;
+  let mx=0,my=0;for(const k of P){mx+=k%N;my+=(k/N)|0}mx/=n;my/=n;
+  let sxx=0,syy=0,sxy=0;for(const k of P){const dx=k%N-mx,dy=((k/N)|0)-my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy}
+  const tr=(sxx+syy)/n,det=(sxx*syy-sxy*sxy)/(n*n),disc=Math.sqrt(Math.max(0,tr*tr/4-det)),l1=tr/2+disc,l2=Math.max(1e-6,tr/2-disc);
+  const elong=Math.sqrt(l1/l2);
+  const edge=[];let inner=0,dark=0,sumL=0,sumS=0;
+  for(const k of P){sumL+=L[k];sumS+=S[k]}const meanL=sumL/n,meanS=sumS/n;
+  for(const k of P){const x=k%N,y=(k/N)|0;const isEdge=x===0||y===0||x===N-1||y===N-1||lab[k-1]!==big.id||lab[k+1]!==big.id||lab[k-N]!==big.id||lab[k+N]!==big.id;
+    if(isEdge)edge.push([x,y]);else{inner++;if(L[k]<meanL-.12)dark++}}
+  const pts=edge.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];for(const q of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
+  for(let i=pts.length-1;i>=0;i--){const q=pts[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}
+  const hull=lo.slice(0,-1).concat(up.slice(0,-1));let ha=0;for(let i=0;i<hull.length;i++){const a=hull[i],b=hull[(i+1)%hull.length];ha+=a[0]*b[1]-b[0]*a[1]}
+  const solidity=n/Math.max(1,Math.abs(ha)/2);
+  const a=Math.sqrt(n*elong/Math.PI),b=Math.sqrt(n/(Math.PI*elong)),ep=Math.PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b)));
+  const rough=edge.length/ep,crack=inner?dark/inner:0,many=comps.length;
+  // 長い方向にそって太さを測り、太さが細かく変わるほど「でこぼこ」
+  const th=Math.atan2(2*sxy,sxx-syy)/2,ux=Math.cos(th),uy=Math.sin(th);let pmin=1e9,pmax=-1e9;
+  const pr=P.map(k=>{const v=(k%N-mx)*ux+(((k/N)|0)-my)*uy;if(v<pmin)pmin=v;if(v>pmax)pmax=v;return v});
+  const B=20,lo2=new Array(B).fill(1e9),hi2=new Array(B).fill(-1e9);
+  P.forEach((k,j)=>{const bi=Math.min(B-1,Math.floor((pr[j]-pmin)/(pmax-pmin+1e-6)*B)),q=-(k%N-mx)*uy+(((k/N)|0)-my)*ux;if(q<lo2[bi])lo2[bi]=q;if(q>hi2[bi])hi2[bi]=q});
+  const tk=lo2.map((l,i)=>hi2[i]>=l?hi2[i]-l+1:0);
+  let bs=0,bc=0;const mid=tk.slice(2,B-2),mt=mid.reduce((a,b)=>a+b,0)/mid.length;
+  for(let i=3;i<B-3;i++){bs+=Math.abs(tk[i]-(tk[i-1]+tk[i+1])/2);bc++}
+  const bumpy=mt?bs/bc/mt:0;
+  let t;
+  if(many>=3&&n<A*.6)t=1;
+  else if(elong>=2){t=(bumpy>.055||rough>1.3)?2:crack>.06?3:4}
+  else if(solidity<.6||(meanL>.5&&meanS<.35))t=7;
+  else if(rough>1.4||solidity<.8)t=6;
+  else t=5;
+  return{b:t,id:SHAPES.find(o=>o.b===t).id,f:{many,elong:+elong.toFixed(2),solidity:+solidity.toFixed(2),rough:+rough.toFixed(2),bumpy:+bumpy.toFixed(3),crack:+crack.toFixed(3)}};
+}
 function analyze(src,w,h){
   const cv=$('#camC'),ctx=cv.getContext('2d'),m=Math.min(w,h);
   ctx.drawImage(src,(w-m)/2,(h-m)/2,m,m,0,0,cv.width,cv.height);cv.style.display='block';
   photo=readPhotoColor(cv);
-  /* 形はいまはAIを使わず、写真ごとにランダムで決める（同じ写真なら同じ結果） */
+  /* 形はブリストルスケールで判定。読めない時だけ写真ごとのランダム（同じ写真なら同じ結果） */
   const px=ctx.getImageData(0,0,cv.width,cv.height).data;let seed=7;
   for(let i=0;i<px.length;i+=97)seed=(seed*31+px[i])>>>0;
   const rnd=n=>{seed=(seed*1103515245+12345)>>>0;return(seed>>>8)%n};
   let guessed=false;
   if(!photo.auto){photo={auto:['brown','yellow','dark','green'][rnd(4)],warn:null};guessed=true}
-  photo.shape=SHAPES.filter(x=>x.id!=='star')[rnd(SHAPES.length-1)].id;
+  const sh=readPhotoShape(src,w,h),shapeGuessed=!sh;
+  photo.shape=sh?sh.id:SHAPES.filter(x=>x.id!=='star')[rnd(SHAPES.length-1)].id;photo.feat=sh?sh.f:null;
   sel.color=photo.auto;pick('#colors',photo.auto);
   sel.shape=photo.shape;pick('#shapes',photo.shape);
-  $('#auto').innerHTML=`📷 判定：かたち <b>${SHAPES.find(x=>x.id===photo.shape).n}</b>／いろ <b>${COLORS.find(c=>c.id===photo.auto).n}</b>${guessed?'（いろはうまく読めなかったのでランダム）':''}。ちがったら下で選び直してね。${photo.warn?'<br>⚠️ 気になる色が少し見えたよ。あとで「からだのヒント」を見てね。':''}`;
+  const so=SHAPES.find(x=>x.id===photo.shape);
+  $('#auto').innerHTML=`📷 自動判定：いろ <b>${COLORS.find(c=>c.id===photo.auto).n}</b>／かたち <b>${so.b?`タイプ${so.b}（${so.n}）`:so.n}</b>${guessed||shapeGuessed?`（${[guessed&&'いろ',shapeGuessed&&'かたち'].filter(Boolean).join('と')}はうまく読めなかったのでランダム）`:''}<br>ちがったら下で選び直してね。${photo.warn?'<br>⚠️ 気になる色が少し見えたよ。あとで「からだのヒント」を見てね。':''}`;
 }
 /* カメラをアプリの中で起動。使えない端末ではスマホのカメラアプリにまかせる */
 let camStream=null;
 const camStop=()=>{if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}$('#camV').classList.remove('on')};
 let camMode='poop';
+/* iPhone・Android どちらでも：まずアプリ内カメラ。だめなら、タップでスマホのカメラを開くボタンを出す（iPhoneは直接タップでないと開けないため） */
+const camFallback=(mode,why)=>{const el=mode==='kit'?$('#kitNote'):$('#auto');
+  el.innerHTML=`${why}<label for="cam" class="btn ghost camfb" data-mode="${mode}" style="display:flex;justify-content:center;align-items:center;margin-top:8px">📷 スマホのカメラで撮る</label>`};
+document.addEventListener('click',e=>{const l=e.target.closest('.camfb');if(l)camMode=l.dataset.mode});
 const openCam=async mode=>{
   camMode=mode;
   $('#camMsg').textContent=mode==='kit'?'キットの6つの窓を白い枠に合わせてね':'まんなかに入れて「撮る」を押してね';
   $('#camGuide').classList.toggle('on',mode==='kit');
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#cam').click();return}
-  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}
-  catch(e){$('#cam').click();return}
-  const v=$('#camVid');v.srcObject=camStream;$('#camV').classList.add('on');try{await v.play()}catch(e){}
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#cam').click();return}
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:1280}},audio:false})}
+  catch(e){
+    try{camStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false})}
+    catch(e2){camFallback(mode,(e2&&e2.name==='NotAllowedError')?'カメラが許可されていないみたい。ブラウザの設定でカメラを許可するか、下のボタンで撮ってね。':'このブラウザではアプリの中でカメラを開けなかったよ。下のボタンで撮ってね。');return}
+  }
+  const v=$('#camVid');v.setAttribute('playsinline','');v.muted=true;v.srcObject=camStream;$('#camV').classList.add('on');
+  try{await v.play()}catch(e){}
 };
 $('#camOpen').onclick=()=>openCam('poop');
 $('#kitOpen').onclick=()=>openCam('kit');
@@ -406,13 +467,14 @@ const updDays=()=>{
   $('#days').textContent=(streak>=2?`🔥${streak}日連続・`:`${set.size}日目・`)+`${dex.length}体`;
 };
 /* 演出：絵文字シャワーと流す音 */
-function burst(emojis=['💩','✨','🫧','⭐']){
+/* クラッカー：半分はかならずうんこ。mult=4 で4倍 */
+function burst(emojis=['💩','✨','🫧','⭐'],mult=1){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const box=document.createElement('div');box.className='burst';
-  for(let i=0;i<26;i++){const s=document.createElement('i');s.textContent=emojis[i%emojis.length];
-    s.style.left=Math.random()*100+'vw';s.style.fontSize=18+Math.random()*22+'px';
-    s.style.animationDelay=(Math.random()*.5)+'s';box.append(s)}
-  document.body.append(box);setTimeout(()=>box.remove(),2600);
+  const box=document.createElement('div');box.className='burst';const n=Math.round(44*mult),spread=mult>1?1.4:.6;
+  for(let i=0;i<n;i++){const s=document.createElement('i');s.textContent=i%2?'💩':emojis[(i>>1)%emojis.length];
+    s.style.left=Math.random()*100+'vw';s.style.fontSize=(i%2?24:18)+Math.random()*(mult>1?34:24)+'px';
+    s.style.animationDelay=(Math.random()*spread)+'s';box.append(s)}
+  document.body.append(box);setTimeout(()=>box.remove(),2600+spread*1000);
 }
 /* ===== 効果音と振動（ファイル不要・その場で合成） ===== */
 let audioCtx=null,sndOn=store.get('unko-sound',true);
@@ -477,12 +539,14 @@ function readKit(){
 const genesBar=(g,mini)=>`<div class="genes${mini?' mini':''}" role="img" aria-label="${GENERA.map((x,i)=>x.n+g[i]+'%').join('、')}">${g.map((v,i)=>`<i style="width:${v}%;background:${GENERA[i].c}"></i>`).join('')}</div>`;
 /* ===== からだのヒント（一般的な目安。診断ではない） ===== */
 const SHAPE_HINT={
- banana:'理想的なかたち！ この調子で、よく噛んで食べよう。',
- swirl:'しっかり出てえらい。水分もこまめにとろう。',
- koro:'コロコロは水分や食物繊維が足りないサインかも。水をコップ1杯、野菜・海藻・きのこを足してみて。',
- soft:'少しやわらかめ。冷たいもの・脂っこいもの・寝不足が続いてないかふり返ってみよう。',
- water:'お腹がゆるいね。水分と塩分をとって、おなかを温めて。2日以上続く・熱や強い腹痛がある時は病院へ。',
- star:'ほし型…！？ 体はいつも想像をこえてくる。'};
+ koro:'タイプ1：コロコロでかたいのは、便秘のサイン。水をコップ1杯、野菜・海藻・きのこを足して、体も動かしてみよう。',
+ gotsu:'タイプ2：ゴツゴツでかためは、便秘ぎみのサイン。水分と食物繊維を少し多めに。',
+ hibi:'タイプ3：表面にひびがあるバナナ形は、ほぼ理想的。この調子！',
+ banana:'タイプ4：つるんとしたバナナ形は、いちばん理想的なかたち！ よく噛んで食べよう。',
+ soft:'タイプ5：やわらかめ。食物繊維が足りないことも。野菜や穀物を足してみよう。',
+ doro:'タイプ6：どろどろは、下痢ぎみのサイン。冷たいもの・脂っこいもの・寝不足やストレスが続いてないかふり返ってみよう。',
+ water:'タイプ7：しゃばしゃばは下痢のサイン。水分と塩分をとって、おなかを温めて。2日以上続く・熱や強い腹痛がある時は病院へ。',
+ star:'ほし型…！？ 体はいつも想像をこえてくる。',swirl:'しっかり出てえらい。水分もこまめにとろう。'};
 const COLOR_HINT={green:'緑っぽいのは、葉物野菜を食べた日や、お腹の動きが速い日によくあるよ。',yellow:'黄色っぽいのは、脂っこい食事のあとや、お腹がゆるい時によくあるよ。',dark:'こげ茶は、お肉が多かったり出にくかったりする時に多い色。野菜と水を足してみよう。'};
 const WARN_HINT={
  red:'赤い色が見えたよ。トマトやビーツなど赤い食べ物のせいでなければ、出血のこともあるので、続くなら早めに病院で相談してね。',
@@ -511,7 +575,7 @@ const nameOf=(list,id)=>list.find(o=>o.id===id).n;
 $('#go').onclick=()=>{
   if(scanning)return;scanning=true;$('#go').disabled=true;
   const kit=$('#kit').checked;
-  research.push({t:new Date().toISOString(),photo:!!photo,auto:photo?photo.auto:'',warn:photo&&photo.warn||'',color:sel.color,shape:sel.shape,mood:sel.mood,kit,kitPhoto:kit&&!!kitGenes,genes:kit&&kitGenes?kitGenes.join('/'):''});store.set('unko-research',research);
+  research.push({t:new Date().toISOString(),photo:!!photo,auto:photo?photo.auto:'',autoShape:photo&&photo.shape||'',warn:photo&&photo.warn||'',color:sel.color,shape:sel.shape,mood:sel.mood,kit,kitPhoto:kit&&!!kitGenes,genes:kit&&kitGenes?kitGenes.join('/'):''});store.set('unko-research',research);
   pal={type:SHAPE2TYPE[sel.shape],...sel,genes:kit?(kitGenes||readKit()):null,kitPhoto:kit&&!!kitGenes};
   show('v2');setChara($('#eggC'),T(pal.type));
   const photoHtml=`<div class="meter"><span>📷 写真から読めたこと</span><div>かたち：<b style="float:none">${nameOf(SHAPES,sel.shape)}</b>　いろ：<b style="float:none">${nameOf(COLORS,sel.color)}</b></div></div>`;
@@ -785,16 +849,16 @@ function welcome(){
 /* ===== 管理者ビュー ===== */
 const CN=id=>(COLORS.find(c=>c.id===id)||{n:id||'—'}).n,SN=id=>(SHAPES.find(c=>c.id===id)||{n:id}).n;
 function renderAdmin(){
-  const ph=research.filter(r=>r.photo),ok=ph.filter(r=>r.auto===r.color).length;
-  $('#adm').innerHTML=`<div class="row" style="gap:16px;text-align:center"><div><div class="big">${research.length}</div><div class="small">記録</div></div><div><div class="big">${ph.length}</div><div class="small">写真あり</div></div><div><div class="big">${ph.length?Math.round(ok/ph.length*100)+'%':'—'}</div><div class="small">自動判定と本人の色が一致</div></div><div><div class="big">${research.filter(r=>r.warn).length}</div><div class="small">要注意の色</div></div></div>
-  <table style="margin-top:12px"><tr><th>日時</th><th>写真の判定</th><th>本人の色</th><th>かたち</th><th>注意</th></tr>${research.slice().reverse().map(r=>`<tr><td>${esc(new Date(r.t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</td><td>${r.photo?esc(CN(r.auto)):'—'}</td><td>${esc(CN(r.color))}${r.photo&&r.auto!==r.color?' ✏️':''}</td><td>${esc(SN(r.shape))}</td><td>${esc({red:'赤',black:'黒',pale:'白っぽい'}[r.warn]||'')}</td></tr>`).join('')}</table>
+  const ph=research.filter(r=>r.photo),ok=ph.filter(r=>r.auto===r.color).length,phs=ph.filter(r=>r.autoShape),oks=phs.filter(r=>r.autoShape===r.shape).length;
+  $('#adm').innerHTML=`<div class="row" style="gap:16px;text-align:center"><div><div class="big">${research.length}</div><div class="small">記録</div></div><div><div class="big">${ph.length}</div><div class="small">写真あり</div></div><div><div class="big">${ph.length?Math.round(ok/ph.length*100)+'%':'—'}</div><div class="small">自動判定と本人の色が一致</div></div><div><div class="big">${phs.length?Math.round(oks/phs.length*100)+'%':'—'}</div><div class="small">自動判定と本人の形が一致</div></div><div><div class="big">${research.filter(r=>r.warn).length}</div><div class="small">要注意の色</div></div></div>
+  <table style="margin-top:12px"><tr><th>日時</th><th>写真の色</th><th>本人の色</th><th>写真の形</th><th>本人の形</th><th>注意</th></tr>${research.slice().reverse().map(r=>`<tr><td>${esc(new Date(r.t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</td><td>${r.photo?esc(CN(r.auto)):'—'}</td><td>${esc(CN(r.color))}${r.photo&&r.auto!==r.color?' ✏️':''}</td><td>${r.autoShape?esc(SN(r.autoShape)):'—'}</td><td>${esc(SN(r.shape))}${r.autoShape&&r.autoShape!==r.shape?' ✏️':''}</td><td>${esc({red:'赤',black:'黒',pale:'白っぽい'}[r.warn]||'')}</td></tr>`).join('')}</table>
   <div class="lbl">たびの検証（出発前 → 帰ってきた後の決めつけ）</div>
   ${trips.length?`<p style="margin:0">${trips.length}回・平均 <b>${Math.round(trips.reduce((a,r)=>a+r.before,0)/trips.length)}</b> → <b>${Math.round(trips.reduce((a,r)=>a+r.after,0)/trips.length)}</b></p>
   <table><tr><th>日付</th><th>行き先</th><th>出発前</th><th>帰宅後</th></tr>${trips.slice().reverse().map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(HOSTS[r.host].name)}</td><td>${r.before}</td><td>${r.after}</td></tr>`).join('')}</table>`:'<p class="small" style="margin:0">まだ記録がありません</p>'}
   <div class="row"><button class="btn" id="csv">CSVを保存</button><button class="btn ghost" id="csvCopy">CSVをコピー</button></div><button class="btn ghost" id="clr">この端末の検証データを消す</button>`;
   $('#csvCopy').onclick=async()=>{try{await navigator.clipboard.writeText(csvText());toast('CSVをコピーしました')}catch(e){toast('コピーできませんでした')}};
   $('#csv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csvText()],{type:'text/csv'}));a.download='unko-research.csv';a.click()};
-  const csvText=()=>{const rows=[['日時','写真','自動判定','注意','本人の色','かたち','気分','DNAキット','キット写真','菌バランス(%)'],...research.map(r=>[r.t,r.photo?1:0,r.auto,r.warn,r.color,r.shape,r.mood,r.kit?1:0,r.kitPhoto?1:0,r.genes||''])];
+  const csvText=()=>{const rows=[['日時','写真','自動判定','注意','本人の色','写真の形','本人の形','気分','DNAキット','キット写真','菌バランス(%)'],...research.map(r=>[r.t,r.photo?1:0,r.auto,r.warn,r.color,r.autoShape||'',r.shape,r.mood,r.kit?1:0,r.kitPhoto?1:0,r.genes||''])];
     return rows.map(r=>r.join(',')).join('\n')};
   $('#clr').onclick=()=>{if(confirm('この端末の検証データを消しますか？')){research=[];store.set('unko-research',research);renderAdmin()}};
 }
@@ -920,7 +984,7 @@ function quizBattle(tid){
   <p class="small">ことばの候補（${WORDS.length}こ）：${WORDS.map(x=>x.w).join('・')}</p><button class="btn ghost" id="bk">もどる</button>`;
   $('#qm1').onclick=()=>quizYouGuess(tid);$('#qm2').onclick=()=>quizPartnerGuess(tid);$('#bk').onclick=battleMenu;
 }
-const quizEnd=(win,msg)=>{if(win){addWin('quiz');burst(['🎉','❓','⭐','💩'])}
+const quizEnd=(win,msg,used=10)=>{if(win){addWin('quiz');burst(['🎉','❓','⭐','💩'],used<=3?4:1)}
   $('#battleBox').innerHTML=`<div class="big" style="text-align:center">${win?'🎉 成功！':'😵 ざんねん…'}</div><p>${msg}</p><p class="small">その言葉、誰かに言ったり、言われたりしたことある？　質問していくと、言葉の正体が見えてくるね。</p><button class="btn" id="bk">もどる</button>`;$('#bk').onclick=battleMenu};
 /* A：相棒が言葉を決めて、きみが質問して当てる */
 function quizYouGuess(tid){
@@ -935,7 +999,7 @@ function quizYouGuess(tid){
       if(used>=MAXQ)return quizEnd(false,`10回使い切っちゃった。正解は「${secret.w}」でした。`);
       draw(`${T(tid).name}：「${QS.find(q=>q[0]===k)[1]}」…${yes?'はい！':'いいえ〜'}`)};
     $('#qa').onclick=e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;used++;const x=WORDS[b.dataset.i];
-      if(x===secret)return quizEnd(true,`${used}回で当てた！ 相棒が決めていたのは「${secret.w}」。`);
+      if(x===secret)return quizEnd(true,`${used}回で当てた！ 相棒が決めていたのは「${secret.w}」。`,used);
       out.add(+b.dataset.i);if(used>=MAXQ)return quizEnd(false,`10回使い切っちゃった。正解は「${secret.w}」でした。`);
       draw(`ざんねん、「${x.w}」じゃないよ`)};
   };draw();
@@ -1003,7 +1067,7 @@ function fightBattle(tid){
     if(hp[1]<=0)return end(true);if(hp[0]<=0)return end(false);
     if(turn>=MAXT)return end(hp[0]>hp[1],true);
     turn++;nextAtk();draw(log)}
-  function end(win,timeup){if(win){addWin('fight');burst(['🎉','⚔️','⭐','💩'])}
+  function end(win,timeup){if(win){addWin('fight');burst(['🎉','⚔️','⭐','💩'],hp[0]>=70?4:1)}
     $('#battleBox').innerHTML=`<div class="big" style="text-align:center">${win?'🎉 勝った！':'💧 流されちゃった…'}</div><p>${timeup?'10ターン終了。HPが多い方の勝ち！<br>':''}${win?'相手の言葉をちゃんと読んで、返せたね。':'言葉に飲まれた日もある。明日また生まれ直そう！'}</p><button class="btn" id="re">もう一回</button><button class="btn ghost" id="bk">もどる</button>`;
     $('#re').onclick=()=>fightBattle(tid);$('#bk').onclick=battleMenu}
   draw('相手がこっちを見ている…！');
