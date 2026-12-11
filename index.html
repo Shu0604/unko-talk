@@ -59,6 +59,14 @@ input[type=text]{width:100%;font:inherit;padding:12px 14px;border-radius:14px;bo
 .msg.me{align-self:flex-end;flex-direction:row-reverse}.msg.me .b{background:#ffe9a8;border-radius:18px 18px 4px 18px}
 .typing .b{color:var(--sub)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.pick{display:flex;flex-wrap:wrap;gap:8px;width:100%;margin-bottom:4px}
+.pick .sw{width:56px;height:56px;padding:0;border-radius:50%;position:relative}.pick .sw span{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap}
+.pick.color{display:grid;grid-template-columns:repeat(auto-fill,56px);justify-content:space-between;gap:22px 10px;padding-bottom:16px}
+.pick .big{font-size:28px;min-width:56px;display:flex;flex-direction:column;align-items:center;line-height:1.1;border-radius:16px}.pick .big small{font-size:11px}
+.help{display:grid;gap:6px;margin-top:8px}.help a{display:block;background:#eef8ff;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;color:inherit;text-decoration:none}.help b{font-size:18px}
+.mem{margin:12px 0}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal b{font-size:12px}
+.cal i{aspect-ratio:1;border-radius:10px;border:1.5px solid #e6d9c8;display:grid;place-items:center;font-size:12px;font-style:normal;background:#fff}.cal i.e{border:0;background:none}.cal i.today{outline:3px solid #ffd93d}
+.room{display:flex;flex-wrap:wrap;gap:6px}.room span{background:#fff6d6;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;font-weight:700}
 .chip{border:2px solid var(--ink);background:#fff;border-radius:99px;padding:8px 14px;font:inherit;font-size:16px;cursor:pointer;min-height:44px;color:inherit}
 .chip.main{background:var(--pink);color:#fff}
 form.send{display:flex;gap:8px;position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));background:var(--bg);padding:6px 0}
@@ -254,6 +262,7 @@ nav.tabs button.on{color:var(--ink)}
   <h1>うんこ図鑑</h1>
   <p class="lead">同じ性格が3体そろうとレベルアップ！</p>
   <div class="dex" id="dex"></div>
+  <div id="memBox"></div>
   <div class="log" id="dexLog"></div>
 </section>
 
@@ -673,14 +682,18 @@ function systemPrompt(){
   const tripMem=learned.length?`\nきみは前に旅に出て、${learned.map(v=>'「'+v+'」').join('、')}ということを学んで帰ってきた。話の流れに合えば、旅の思い出として自然に話してよい。`:'';
   const gene=pal.genes?`\nきみの体の菌バランスでいちばん多いのは${topGene(pal.genes)}。見た目は仲間とそっくりでも中身はちがう、という自覚がある。`:'';
   return `あなたは「うんこトーク」というアプリのうんこキャラクター「${pal.nick}」です。性格は「${t.name}」（${t.desc}）。口調は${t.tone}、タメ口で親しみやすく。${grow}${gene}${tripMem}
-目的：高校生〜大学院生くらいのユーザーが「学生だから」「田舎だから」「もう大人だから」「自分には無理」など、自分に貼っているラベルや思い込みに気づき、外せるように手伝うこと。
+いまの話題：「${topic?topic.q:''}」（${topic?topic.c:''}）。${memLine()}
+目的：①「答えの決まっていない問い」で気軽に楽しく話して、ユーザーの視野を広げること。②ユーザーが「学生だから」「自分には無理」など自分に貼っているラベルや思い込みに気づき、外せるように手伝うこと。
 ルール：
+- 何を答えても正解・評価はつけず、「へえ〜！」「それいいね」と面白がる。
+- ユーザーが「自分なんて」と言ったら、否定も説教もせず「そっか〜。でもボクは前にキミが〇〇って言ってたの覚えてるよ」のように、前の答えから別の一面をそっと見せる。
+- 本当につらそうな内容（死にたい、消えたい、いじめ、暴力など）は明るく流さず、やさしく受け止め、家の人・先生など信頼できる人や相談窓口に話すようすすめる。
 - 返答は2〜3文、全体で100字以内。
 - まずユーザーの言葉をそのまま受け止めて、共感や驚きのリアクションを1文で返す（否定・説教・詰問はしない）。
 - 次に、そこから少しだけ深掘りする問いを1つだけ投げる。答えや正解は教えない。
 - うんこならではのユーモア（毎日流されても次の日また出てくる、など）を時々入れてよい。
 - 「AI」や「質問するだけ」などメタな発言はしない。
-- 会話が十分深まった（ユーザーが自分の思い込みに気づいた様子がある）と感じたら、最後に「そろそろ流れたくなってきたかも」と自然に締めの合図を入れる。
+- 話題がラベル（自分なんて〇〇）のとき、会話が十分深まった（ユーザーが自分の思い込みに気づいた様子がある）と感じたら、最後に「そろそろ流れたくなってきたかも」と自然に締めの合図を入れる。
 出力はキャラのセリフ本文のみ。`;
 }
 // AIが使えない時のルール応答（共感→問い）
@@ -697,8 +710,16 @@ const RULES=[
 const SOFT=['なるほど、話してくれてありがとう。','そっかそっか。','うんうん、聞いてるよ。','へぇ〜！','それ、すごく大事なことかも。'];
 const GENERIC=['それって、いつからそう思うようになったの？','もしその言葉がなかったら、どうなると思う？','逆の立場だったら、友達になんて言ってあげる？','明日のきみなら、どう考えると思う？'];
 const used=new Set();
+const JIBUN=/自分なんて|じぶんなんて|私なんて|わたしなんて|僕なんて|ぼくなんて|俺なんて|おれなんて|どうせ(自分|私|僕|俺)/;
 function ruleReply(text){
   const pick=a=>a.find(x=>!used.has(x))||a[0];
+  const gm=goodMem();
+  if(JIBUN.test(text)&&gm&&gm.a!==text){if(!label)label=(RULES.find(r=>r.k.test(text))||{}).label||'自分なんて';
+    return `そっか〜。でもボクは、キミが前に「${gm.a}」って教えてくれたの覚えてるよ。そういうキミもいるんだよね。その「自分なんて」は、いつ貼られたラベルだと思う？`}
+  if(topic&&!topic.label&&!RULES.some(r=>r.k.test(text))){
+    const r=topic.moya?SOFTR[turn%SOFTR.length]:REACT[(turn+text.length)%REACT.length];
+    const f=FOLLOW[topic.c]||GENERIC;const q=pick(f);used.add(q);
+    return turn>=2?r+'教えてくれてありがとう！':r+q}
   for(const r of RULES){if(r.k.test(text)){if(!label)label=r.label;const a=pick(r.r),q=pick(r.q);used.add(a);used.add(q);return a+q}}
   const a=SOFT[turn%SOFT.length],q=pick(GENERIC);used.add(q);return a+q;
 }
@@ -708,26 +729,128 @@ function guessLabel(){
 }
 const CHIPS=['学生だからまだ早いかな','田舎出身だし無理かも','もう20歳だしちゃんとしなきゃ','失敗するのが怖い','普通はこうするでしょ'];
 function setChips(list){$('#chips').innerHTML=list.map(c=>`<button type="button" class="chip${c.main?' main':''}" data-a="${c.a||''}">${esc(c.t||c)}</button>`).join('')}
+/* 答えの決まっていない問い：キャラが先に自分の答えを言う */
+const OPENQ=[
+ {c:'小さないいこと',q:'最近、ちょっとだけ「お、いいじゃん」って思ったことある？',me:'ボクはね、きのう便器がピカピカで「お、いいじゃん」ってなった！',ex:['ごはんがおいしかった','ちょっと早起きできた','うーん、思いつかない']},
+ {c:'小さないいこと',q:'今日見たもので、一番きれいだったものは？',me:'ボクがいちばんきれいだと思ったのは、流れる水のキラキラ！',ex:['空','花','スマホで撮った写真']},
+ {c:'小さないいこと',q:'最近だれかに言われて、ちょっとうれしかった言葉ってある？',me:'ボクは「今日もいい形だね」って言われたのがうれしかった（笑）',ex:['ありがとう','おつかれさま','すごいね']},
+ {c:'ちょっとモヤッと',moya:1,q:'最近、ちょっとモヤッとしたことあった？ボクに流していいよ〜',me:'ボクは、せっかく出てきたのにすぐ流されてモヤッとしたよ〜',ex:['課題が多い','友だちとすれちがった','とくにないよ']},
+ {c:'ちょっとモヤッと',moya:1,q:'「あ〜あ」ってなった瞬間、ひとつだけ教えて',me:'ボクの「あ〜あ」は、トイレットペーパーが切れてたとき…',ex:['電車に乗りおくれた','寝坊した','スマホの充電が切れた']},
+ {c:'好きなもの',fav:1,q:'最近ハマってるものある？食べ物でも音でも、なんでもいいよ',me:'ボクは最近、食物繊維にハマってる！',ex:['音楽','ゲーム','おかし']},
+ {c:'好きなもの',fav:1,q:'一生食べ続けられるおやつをひとつ選ぶなら？',me:'ボクはさつまいも一択！おなかが喜ぶからね',ex:['チョコ','ポテチ','グミ']},
+ {c:'好きなもの',fav:1,q:'好きなにおいってある？',me:'ボクにそれ聞く？…まあ、せっけんのにおいは好きだよ（笑）',ex:['雨のにおい','パン屋さん','洗濯したての服']},
+ {c:'もしも',q:'もし明日、なんでもひとつ上手になれるとしたら何がいい？',me:'ボクは泳ぎ！いつも流されてばっかりだから',ex:['歌','絵','料理']},
+ {c:'もしも',q:'もし動物になれるなら、どの動物になって何をしたい？',me:'ボクはフンコロガシになって、なかまに会いに行きたい！',ex:['ねこになって昼寝','鳥になって空を飛ぶ','イルカになって泳ぐ']},
+ {c:'もしも',q:'10年後のキミが、今のキミに手紙を書くとしたら、最初の一文は何かな？',me:'10年後のボクはもう流れてるかも（笑）でもきっと「よく出てきたね」って書くよ',ex:['大丈夫だよ','がんばってるね','それでいいよ']},
+ {c:'視点を変える',q:'今日いちばん頑張ってたのは、キミの体のどこだと思う？',me:'ボクは、キミの腸だと思う！ボクをここまで運んでくれたし',ex:['足','目','頭']},
+ {c:'視点を変える',q:'最近会った人の中で「この人おもしろいな」って思ったのはだれ？どこが？',me:'ボクは、たびで会った人たちがみんなおもしろかった！',ex:['友だち','家族','先生']},
+ {c:'視点を変える',q:'いつも通る道で、まだ気づいてないものってありそう？',me:'ボクはいつも同じ管を通るけど、たぶん見落としてるものだらけ！',ex:['看板','小さい花','ねこ']},
+ {c:'言葉じゃなくていい',kind:'color',q:'今日の気分を色にすると何色？',me:'ボクは今日、茶色の気分！…いつもかも（笑）'},
+ {c:'言葉じゃなくていい',kind:'weather',q:'今の気持ちに近い天気は？',me:'ボクはいま🌈にじ！キミと話せてるからね'},
+ {c:'言葉じゃなくていい',kind:'sound',q:'今日を音であらわすと？',me:'ボクの今日は「スポーン！」だったよ'},
+ {c:'言葉じゃなくていい',kind:'emoji',q:'今日の自分を絵文字ひとつで！',me:'ボクの今日は💩…そのまんまだね（笑）'},
+ {c:'自分なんて',label:1,q:'ねえ、最近「自分なんて〇〇だから」って思ったことある？',ex:CHIPS},
+ {c:'自分なんて',label:1,q:'「どうせ自分は〇〇だし」って、最近つぶやいたことある？',ex:CHIPS}
+];
+const PICK={
+ color:{list:[['あか','#ff5a5a','元気が出る色だね！'],['オレンジ','#ffa63d','あったかい色だね'],['きいろ','#ffd93d','まぶしい！'],['みどり','#5ccf7a','のんびりしてそう'],['みずいろ','#7fd3ff','すっきりしてそう'],['あお','#4a7bff','おちついた感じかな'],['むらさき','#a77bff','ふしぎな感じ！'],['ピンク','#ff8fc8','かわいい！'],['ちゃいろ','#9b6a43','ボクとおそろいだ！'],['はいいろ','#a5a5a5','そういう日もあるよね'],['くろ','#333333','しずかな日なのかな'],['しろ','#ffffff','まっさらだね']]},
+ weather:{list:[['☀️','はれ','いい天気だ〜！'],['🌥','くもり','ふんわりした日だね'],['🌧','あめ','雨の日もあるよね'],['⛈','かみなり','ゴロゴロしてたんだね'],['🌈','にじ','わぁ、ボクとおそろい！'],['🌪','たつまき','いそがしかったのかな'],['❄️','ゆき','ひんやりした日だね']]},
+ sound:{list:['ドーン','ふわ〜','シャキーン','ズーン','キラキラ','ポヨン','ザワザワ','スーッ']},
+ emoji:{list:['😆','🙂','😐','😪','😤','🥲','🤔','🥳','😌','🫠','🔥','🌱']}
+};
+const REACT=['へえ〜！','それいいね！','おもしろ〜い！','わかる気がする！','なにそれ、気になる！'];
+const SOFTR=['そっかぁ…','それはモヤッとするね。','話してくれてありがとう。'];
+const FOLLOW={'小さないいこと':['それ、どんなところが「いいじゃん」だった？','そのこと、だれかに話した？'],'ちょっとモヤッと':['いまはそのモヤモヤ、どのくらい残ってる？','それ、ボクがいっしょに流してあげようか？'],'好きなもの':['それのどんなところが好き？','それ、いつから好きなの？'],'もしも':['それができたら、まず何する？','それを選んだ理由、聞いてもいい？'],'視点を変える':['へえ〜、それは気づかなかった！ほかにもありそう？','明日ちょっと確かめてみる？'],'言葉じゃなくていい':['その気分になったのは、なにかあったから？言わなくても大丈夫だよ。']};
+/* 本当につらい話への備え：明るく流さず、人につなぐ */
+const CRISIS=/死にたい|しにたい|死のう|消えたい|きえたい|いなくなりたい|自殺|じさつ|リスカ|自傷|生きてる意味|生きる意味|殺され|虐待|ぎゃくたい|いじめられ|殴られ|なぐられ|暴力をふるわれ|つらすぎ|もう限界/;
+const HELP=[['24時間子供SOSダイヤル','0120-0-78310','24時間・子ども向け'],['チャイルドライン','0120-99-7777','18歳まで'],['よりそいホットライン','0120-279-338','24時間'],['#いのちSOS','0120-061-338','']];
+let topic=null,awaitAns=null,crisis=false,answers=store.get('unko-answers',[]);
+const dkey=(d=new Date())=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+function saveAns(a,extra={}){if(!topic)return;answers.push({d:dkey(),c:topic.c,q:topic.q,a:String(a).slice(0,40),kind:topic.kind||'text',...extra});answers=answers.slice(-300);store.set('unko-answers',answers)}
+function goodMem(){const g=answers.filter(x=>!x.crisis&&(x.c==='小さないいこと'||x.c==='好きなもの'||x.c==='もしも'||x.c==='視点を変える'));return g[g.length-1]||null}
+function memLine(){const m=answers.filter(x=>!x.crisis&&x.c!=='自分なんて').slice(-5);return m.length?`\nユーザーが前に答えてくれたこと：${m.map(x=>`「${x.q}」→「${x.a}」`).join('、')}。自然に思い出して触れてよい。`:''}
+function bubbleHTML(html){const m=bubble('');m.querySelector('.b').innerHTML=html;return m}
+function pickQ(exclude){
+  const last=store.get('unko-qlast',[]);
+  let pool=OPENQ.filter(q=>q!==exclude&&!last.includes(OPENQ.indexOf(q)));if(!pool.length)pool=OPENQ.filter(q=>q!==exclude);
+  const q=pool[Math.floor(Math.random()*pool.length)];store.set('unko-qlast',[...last,OPENQ.indexOf(q)].slice(-8));return q;
+}
+function setPick(kind){
+  const P=PICK[kind];let h='';
+  if(kind==='color')h=P.list.map(([n,c])=>`<button type="button" class="chip sw" data-pick="${n}" style="background:${c}" aria-label="${n}"><span>${n}</span></button>`).join('');
+  else if(kind==='weather')h=P.list.map(([e,n])=>`<button type="button" class="chip big" data-pick="${n}">${e}<small>${n}</small></button>`).join('');
+  else if(kind==='sound')h=P.list.map(n=>`<button type="button" class="chip" data-pick="${n}">「${n}」</button>`).join('');
+  else h=P.list.map(e=>`<button type="button" class="chip big" data-pick="${e}">${e}</button>`).join('');
+  $('#chips').innerHTML=`<div class="pick ${kind}">${h}</div><button type="button" class="chip" data-a="next">ほかの質問がいい 🔄</button>`;
+}
+async function askQ(q){
+  topic=q;awaitAns=q;turn=0;label='';
+  if(q.me){await wait(700);bubble(q.me)}
+  await wait(800);bubble(q.q);history.push({role:'assistant',content:(q.me?q.me+'\n':'')+q.q});
+  if(q.kind)setPick(q.kind);
+  else setChips([...q.ex.map(t=>({t})),{t:'ほかの質問がいい 🔄',a:'next'}]);
+}
+function endChips(){
+  const c=[{t:'もうひとつ質問して！',a:'next',main:true},{t:'きょうはここまで 👋',a:'bye'}];
+  if(topic&&(topic.moya||topic.label))c.unshift({t:'いっしょに流す 🚽',a:'flush',main:true});
+  setChips(c);
+}
+async function onPick(v){
+  setChips([]);const kind=topic.kind,P=PICK[kind];let shown=v,react='へえ〜！',extra={};
+  if(kind==='color'){const it=P.list.find(x=>x[0]===v);extra.col=it[1];shown='🎨 '+v;react=`へえ〜！${v}かぁ。${it[2]}`}
+  else if(kind==='weather'){const it=P.list.find(x=>x[1]===v);shown=it[0]+' '+v;react=`${it[0]}${v}なんだね。${it[2]}`}
+  else if(kind==='sound'){shown=`「${v}」`;react=`「${v}」！いい音〜！`}
+  else {react=`${v}！なるほど〜、伝わったよ！`}
+  bubble(shown,true);history.push({role:'user',content:shown});saveAns(shown,extra);awaitAns=null;turn++;
+  await wait(600);bubble(react);await wait(700);bubble(FOLLOW['言葉じゃなくていい'][0]);
+  history.push({role:'assistant',content:react+FOLLOW['言葉じゃなくていい'][0]});
+  setChips([{t:'ひみつ 🤫',a:'secret'},{t:'もうひとつ質問して！',a:'next'},{t:'きょうはここまで 👋',a:'bye'}]);
+}
+function crisisReply(){
+  crisis=true;
+  bubble('話してくれて、ありがとう。それは、ひとりで抱えなくていいことだよ。');
+  bubbleHTML(`ボクはうんこだから、ちゃんと助けてあげられないのがくやしい。家の人や先生、保健室の先生、友だちなど、信頼できる人に話してみてほしいな。今すぐ話を聞いてくれる場所もあるよ。<div class="help">${HELP.map(([n,t,w])=>`<a href="tel:${t.replace(/-/g,'')}">📞 ${n}<br><b>${t}</b>${w?`<small>（${w}）</small>`:''}</a>`).join('')}<div class="small">命があぶないときは、迷わず 119（救急）や 110 へ。</div></div>`);
+  history.push({role:'assistant',content:'話してくれてありがとう。ひとりで抱えなくていいよ。信頼できる人や相談窓口に話してみてね。'});
+  setChips([{t:'もう少し話を聞いて',a:'listen'},{t:'きょうはここまで 👋',a:'bye'}]);
+}
+function byeTalk(){
+  const before=lvOf(pal.type),date=new Date().toLocaleDateString('ja-JP');
+  dex.push({type:pal.type,nick:pal.nick,date,label:'',talk:topic?topic.c:'おしゃべり',gift:GIFTS[(dex.length+3)%GIFTS.length],genes:pal.genes||null});store.set('unko-dex',dex);updDays();
+  bubble('またね！きょうの答えは、図鑑の「きぶんカレンダー」と「相棒の部屋」に残しておいたよ。');
+  if(lvOf(pal.type)>before){burst(['🎉','⭐','💩','✨']);toast(`🎉 ${T(pal.type).name}が Lv.${lvOf(pal.type)} になった！`)}
+  setChips([{t:'図鑑を見る 📖',a:'dex',main:true},{t:'あしたのうんこでまた会おう',a:'home'}]);
+}
 
 $('#talk').onclick=async()=>{
   pal.nick=$('#nick').value.trim()||'うんぴ';
-  history=[];turn=0;label='';used.clear();$('#chat').innerHTML='';setChips([]);
+  history=[];turn=0;label='';used.clear();crisis=false;$('#chat').innerHTML='';setChips([]);
   show('v4');
   $('#aiNote').textContent='';
   await wait(300);bubble(`やっほー！さっきまできみのお腹にいた「${pal.nick}」だよ。`);
-  const past=pastLabels();
-  if(past.length){await wait(800);bubble(`前のなかまたちと「${past[past.length-1]}」を流したの、ちゃんと覚えてるよ。${lvOf(pal.type)>1?`Lv.${lvOf(pal.type)}になった`:'ちょっと育った'}ぼくに、また聞かせて。`)}
-  await wait(900);const q='ねえ、最近「自分なんて〇〇だから」って思ったことある？';bubble(q);history.push({role:'assistant',content:`やっほー！「${pal.nick}」だよ。${q}`});
-  setChips(CHIPS);
+  const past=pastLabels(),gm=goodMem();
+  if(gm&&Math.random()<.5){await wait(800);bubble(`そういえば前に「${gm.a}」って教えてくれたよね。ボク、ちゃんと覚えてるよ。`)}
+  else if(past.length){await wait(800);bubble(`前のなかまたちと「${past[past.length-1]}」を流したの、ちゃんと覚えてるよ。${lvOf(pal.type)>1?`Lv.${lvOf(pal.type)}になった`:'ちょっと育った'}ぼくに、また聞かせて。`)}
+  await askQ(pickQ());
   getSample().then(s=>{aiOn=!!s;$('#aiNote').textContent=''});
 };
-$('#chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;
-  if(c.dataset.a==='flush')return goFlush();
-  if(c.dataset.a==='more'){setChips([]);bubble('やった！じゃあもうちょっと話そ。さっきの話、もう少し聞かせて？');return}
+$('#chips').onclick=async e=>{
+  const p=e.target.closest('[data-pick]');if(p&&!busy)return onPick(p.dataset.pick);
+  const c=e.target.closest('.chip');if(!c||busy)return;const a=c.dataset.a;
+  if(a==='flush')return goFlush();
+  if(a==='next'){setChips([]);bubble('じゃあ、つぎの質問！');return askQ(pickQ(topic))}
+  if(a==='bye'){setChips([]);return byeTalk()}
+  if(a==='dex')return show('v6');
+  if(a==='home'){resetPhoto();return show('v1')}
+  if(a==='secret'){setChips([]);await wait(400);bubble('ひみつもいいね！言葉にしなくても、色やスタンプで伝わったよ。');return endChips()}
+  if(a==='listen'){setChips([]);bubble('うん。ゆっくりでいいよ。ここに打ち込んでね。');return}
+  if(a==='more'){setChips([]);bubble('やった！じゃあもうちょっと話そ。さっきの話、もう少し聞かせて？');return}
   $('#inp').value=c.textContent;$('#send').requestSubmit()};
 $('#send').onsubmit=async e=>{
   e.preventDefault();const text=$('#inp').value.trim();if(!text||busy)return;
-  $('#inp').value='';setChips([]);bubble(text,true);history.push({role:'user',content:text});turn++;busy=true;
+  $('#inp').value='';setChips([]);bubble(text,true);history.push({role:'user',content:text});turn++;
+  if(CRISIS.test(text)){if(awaitAns){saveAns(text,{crisis:1});awaitAns=null}await wait(500);return crisisReply()}
+  if(awaitAns){saveAns(text);awaitAns=null}
+  busy=true;
   const tm=bubble(THINK[Math.floor(Math.random()*THINK.length)]);tm.classList.add('typing');const b=tm.querySelector('.b');
   let reply='';
   const s=await getSample();
@@ -740,16 +863,20 @@ $('#send').onsubmit=async e=>{
   }
   if(!reply){await wait(700);reply=ruleReply(text)}
   tm.classList.remove('typing');b.textContent=reply;history.push({role:'assistant',content:reply});busy=false;
-  const ending=/流れたく|流されたく/.test(reply);
-  if(ending||turn>=4){
-    if(!ending){await wait(700);bubble('ねえ、そろそろぼく、流れたくなってきたかも。きみはどうする？')}
-    setChips([{t:'いっしょに流す 🚽',a:'flush',main:true},{t:'もう少し話す',a:'more'}]);
-    if(turn>=4)turn=1; // 「もう少し話す」なら再び数ターン
-  }
+  if(crisis){setChips([{t:'きょうはここまで 👋',a:'bye'}]);return}
+  if(topic&&topic.label||label){
+    const ending=/流れたく|流されたく/.test(reply);
+    if(ending||turn>=4){
+      if(!ending){await wait(700);bubble('ねえ、そろそろぼく、流れたくなってきたかも。きみはどうする？')}
+      setChips([{t:'いっしょに流す 🚽',a:'flush',main:true},{t:'もう少し話す',a:'more'},{t:'ほかの質問がいい 🔄',a:'next'}]);
+      if(turn>=4)turn=1;
+    }
+  }else if(turn>=2){endChips()}
 };
 
 /* ===== 流す ===== */
 function goFlush(){
+  if(!label&&topic&&topic.moya){const m=answers.filter(x=>x.c==='ちょっとモヤッと').pop();if(m)label=m.a.slice(0,20)}
   label=label||guessLabel();
   $('#labelInp').value=label;$('#flushW').textContent=label;setChara($('#flushC'),T(pal.type));
   $('#toilet').classList.remove('flush');$('#result').innerHTML='';$('#flush').hidden=false;show('v5');
@@ -977,6 +1104,18 @@ function checkAdmin(){
 addEventListener('hashchange',checkAdmin);checkAdmin();
 
 /* ===== 図鑑 ===== */
+function renderMem(){
+  const box=$('#memBox');if(!box)return;
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  const col={},wx={};answers.forEach(x=>{if(x.col)col[x.d]=x.col});
+  let cells='日月火水木金土'.split('').map(w=>`<b>${w}</b>`).join('')+'<i class="e"></i>'.repeat(first);
+  for(let d=1;d<=days;d++){const k=`${y}-${m+1}-${d}`,c=col[k];cells+=`<i${c?` style="background:${c};border-color:var(--ink)"`:''}${d===now.getDate()?' class="today"':''}>${d}</i>`}
+  const fav=[...new Set(answers.filter(x=>x.c==='好きなもの'&&!x.crisis).map(x=>x.a))].slice(-12);
+  const good=answers.filter(x=>x.c==='小さないいこと'&&!x.crisis).slice(-4).reverse();
+  box.innerHTML=`<div class="card mem"><div class="lbl">🎨 きぶんカレンダー（${m+1}月）</div><div class="cal">${cells}</div><div class="small">「今日の気分を色にすると？」に答えると、その日に色がぬられるよ。</div></div>
+  <div class="card mem"><div class="lbl">🧸 相棒の部屋（キミの好きなもの）</div>${fav.length?`<div class="room">${fav.map(f=>`<span>${esc(f)}</span>`).join('')}</div>`:'<div class="small">「好きなもの」の質問に答えると、ここに飾られていくよ。</div>'}</div>
+  ${good.length?`<div class="card mem"><div class="lbl">✨ 小さないいことメモ</div>${good.map(g=>`<div class="small">${esc(g.d.replace(/^\d+-/,'').replace('-','/'))}　${esc(g.a)}</div>`).join('')}</div>`:''}`;
+}
 function renderDex(){
   const found=TYPES.filter(t=>countOf(t.id)>0).length,pct=Math.round(found/TYPES.length*100);
   let bar=$('#dexBar');
@@ -986,7 +1125,8 @@ function renderDex(){
     return `<div class="dexc${n?'':' locked'}">${n?`<span class="lv">Lv.${lv}</span>`:''}${lv>1?'<span class="crown">👑</span>':''}
     <div style="transform:scale(${n?Math.min(1+(lv-1)*.08,1.25):1})">${chara(t)}</div>
     <b>${n?esc(t.name):'？？？'}</b><div class="cnt">${[0,1,2].map(i=>`<i class="${i<k?'on':''}"></i>`).join('')}</div><div class="small">${n}体${n?`・あと${3-k}体でLv.${lv+1}`:''}</div></div>`}).join('');
-  $('#dexLog').innerHTML=dex.length?'<b>きろく</b><br>'+dex.slice(-8).reverse().map(d=>`${esc(d.date)}　${esc(d.nick)}（${esc(T(d.type).name)}）— <s>${esc(d.label)}</s> → 「${esc(d.gift)}」${d.genes?genesBar(d.genes,1):''}`).join('<br>'):'まだ誰もいないよ。きろくから相棒を生もう！';
+  renderMem();
+  $('#dexLog').innerHTML=dex.length?'<b>きろく</b><br>'+dex.slice(-8).reverse().map(d=>`${esc(d.date)}　${esc(d.nick)}（${esc(T(d.type).name)}）— ${d.label?`<s>${esc(d.label)}</s>`:`💬${esc(d.talk||'おしゃべり')}`} → 「${esc(d.gift)}」${d.genes?genesBar(d.genes,1):''}`).join('<br>'):'まだ誰もいないよ。きろくから相棒を生もう！';
 }
 $('#demo').onclick=()=>{
   if(store.get('unko-demo',false)){toast('サンプルはもう入ってるよ');return}
