@@ -513,15 +513,20 @@ function renderAdmin(){
   const ph=research.filter(r=>r.photo),ok=ph.filter(r=>r.auto===r.color).length;
   $('#adm').innerHTML=`<div class="row" style="gap:16px;text-align:center"><div><div class="big">${research.length}</div><div class="small">記録</div></div><div><div class="big">${ph.length}</div><div class="small">写真あり</div></div><div><div class="big">${ph.length?Math.round(ok/ph.length*100)+'%':'—'}</div><div class="small">自動判定と本人の色が一致</div></div><div><div class="big">${research.filter(r=>r.warn).length}</div><div class="small">要注意の色</div></div></div>
   <table style="margin-top:12px"><tr><th>日時</th><th>写真の判定</th><th>本人の色</th><th>かたち</th><th>注意</th></tr>${research.slice().reverse().map(r=>`<tr><td>${esc(new Date(r.t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</td><td>${r.photo?esc(CN(r.auto)):'—'}</td><td>${esc(CN(r.color))}${r.photo&&r.auto!==r.color?' ✏️':''}</td><td>${esc(SN(r.shape))}</td><td>${esc({red:'赤',black:'黒',pale:'白っぽい'}[r.warn]||'')}</td></tr>`).join('')}</table>
-  <button class="btn" id="csv">CSVでダウンロード</button><button class="btn ghost" id="clr">この端末の検証データを消す</button>`;
-  $('#csv').onclick=()=>{const rows=[['日時','写真','自動判定','注意','本人の色','かたち','気分','DNAキット'],...research.map(r=>[r.t,r.photo?1:0,r.auto,r.warn,r.color,r.shape,r.mood,r.kit?1:0])];
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='unko-research.csv';a.click()};
+  <div class="row"><button class="btn" id="csv">CSVを保存</button><button class="btn ghost" id="csvCopy">CSVをコピー</button></div><button class="btn ghost" id="clr">この端末の検証データを消す</button>`;
+  $('#csvCopy').onclick=async()=>{try{await navigator.clipboard.writeText(csvText());toast('CSVをコピーしました')}catch(e){toast('コピーできませんでした')}};
+  $('#csv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csvText()],{type:'text/csv'}));a.download='unko-research.csv';a.click()};
+  const csvText=()=>{const rows=[['日時','写真','自動判定','注意','本人の色','かたち','気分','DNAキット'],...research.map(r=>[r.t,r.photo?1:0,r.auto,r.warn,r.color,r.shape,r.mood,r.kit?1:0])];
+    return rows.map(r=>r.join(',')).join('\n')};
   $('#clr').onclick=()=>{if(confirm('この端末の検証データを消しますか？')){research=[];store.set('unko-research',research);renderAdmin()}};
 }
+let adminOk=false;
 function checkAdmin(){
   if(location.hash!=='#admin')return;
-  if(sessionStorage.getItem('unko-admin')!=='1'){const p=prompt('管理者の合言葉');if(p!==ADMIN_PASS){toast('合言葉がちがいます');window.history.replaceState(null,'',location.pathname);return}sessionStorage.setItem('unko-admin','1')}
-  renderAdmin();show('v8');
+  show('v8');
+  if(adminOk){renderAdmin();return}
+  $('#adm').innerHTML=`<form id="admF"><div class="lbl" style="margin-top:0">管理者の合言葉</div><input type="password" id="admP" autocomplete="off"><button class="btn">ひらく</button></form>`;
+  $('#admF').onsubmit=e=>{e.preventDefault();if($('#admP').value===ADMIN_PASS){adminOk=true;renderAdmin()}else toast('合言葉がちがいます')};
 }
 addEventListener('hashchange',checkAdmin);checkAdmin();
 
