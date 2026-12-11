@@ -175,9 +175,9 @@ nav.tabs button.on{color:var(--ink)}
 .feel{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
 .feel .opt{font-size:15px}.feel .opt div{font-size:28px}
 .away{display:grid;place-items:center;position:relative;padding:4px 0}
-.away .chara{width:min(44vw,170px);animation:travel 3s ease-in-out infinite}
+.away .chara{width:min(44vw,170px);animation:hop1 .9s cubic-bezier(.3,.7,.4,1) 1 both}@keyframes hop1{0%{transform:translateY(0)}35%{transform:translateY(-28px) rotate(-4deg)}65%{transform:translateY(0)}80%{transform:translateY(-6px)}100%{transform:translateY(0)}}.away.still .chara,.away.still .e{animation:none}
 @keyframes travel{0%,100%{transform:translate(-14px,0) rotate(-4deg)}50%{transform:translate(14px,-10px) rotate(4deg)}}
-.away .e{position:absolute;right:12%;top:6%;font-size:40px;animation:bob 2s ease-in-out infinite}
+.away .e{position:absolute;right:12%;top:6%;font-size:40px;animation:hop1 .9s .15s cubic-bezier(.3,.7,.4,1) 1 both}
 .pc{background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:12px 14px;margin-top:12px;box-shadow:3px 3px 0 var(--ink);animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
 .pc .st{display:inline-block;background:var(--yel);border:2px solid var(--ink);border-radius:99px;padding:0 10px;font-weight:800;font-size:14px;margin-bottom:4px}
 .photo{margin:8px 0 0;background:#fff;border:2px solid var(--ink);border-radius:6px;padding:8px 8px 4px;box-shadow:2px 3px 0 rgba(0,0,0,.18);transform:rotate(-1.2deg)}
@@ -1396,7 +1396,7 @@ function renderAway(){
   const d=destOf(trip.dest),now=Date.now(),sch=schedOf(trip),end=tripEnd(trip),f=Math.min(1,(now-trip.start)/(end-trip.start)),n=sch.filter(x=>x<=now).length,done=now>=end;
   const answered=trip.ans.filter(Boolean).length,meter=Math.max(10,100-answered*30);
   const drawn=$('#tripBox').dataset.n;
-  $('#tripBox').innerHTML=`<div id="awayMain"><div class="away">${chara(TL(trip.type))}<span class="e">${d.e}</span></div>
+  $('#tripBox').innerHTML=`<div id="awayMain"><div class="away${drawn?' still':''}">${chara(TL(trip.type))}<span class="e">${d.e}</span></div>
   <p class="v3lead" style="font-size:20px">${done?`${esc(trip.nick)}が帰ってきた！`:`${esc(trip.nick)}は${esc(d.n)}を旅行中`}</p>
   <div class="card"><div class="meter"><span>旅の進みぐあい</span><b>${done?'おわり！':left(end-now)}</b><div class="bar"><i style="width:${Math.round(f*100)}%"></i></div></div>
   <div class="meter bias" style="margin-top:8px"><span>${esc(d.n)}への「決めつけメーター」</span><b>${meter}</b><div class="bar"><i style="width:${meter}%"></i></div></div>
@@ -1412,7 +1412,7 @@ function renderAway(){
     answer(i,q.g==='ox'?(b.dataset.v==='1')===q.a:b.dataset.v===q.a)};
   $('#pcs').oninput=e=>{const m=e.target.id&&e.target.id.match(/^ls(\d)$/);if(m)$('#lo'+m[1]).textContent=e.target.value+trip.qs[+m[1]].unit};
   if(done){$('#tHome').onclick=welcome;return}
-  tripTimer=setInterval(()=>{if(!$('#v9').classList.contains('on')){clearInterval(tripTimer);return}
+  clearInterval(tripTimer);tripTimer=setInterval(()=>{if(!$('#v9').classList.contains('on')){clearInterval(tripTimer);return}
     const t2=Date.now(),n2=schedOf(trip).filter(x=>x<=t2).length;
     if(n2!==n||t2>=end){clearInterval(tripTimer);const y=scrollY;renderAway();scrollTo(0,y);if(n2!==n)toast('📮 '+trip.nick+'から写真つきの手紙がとどいたよ')}
     else{const b=$('#awayMain .meter b');if(b)b.textContent=left(end-t2);const i=$('#awayMain .bar i');if(i)i.style.width=Math.round(Math.min(1,(t2-trip.start)/(end-trip.start))*100)+'%'}},1000);
