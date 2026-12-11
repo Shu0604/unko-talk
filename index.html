@@ -125,6 +125,23 @@ nav.tabs button.on{color:var(--ink)}
 .pushbtn{font-size:22px;min-height:64px;scroll-margin-bottom:110px;animation:throb 1.2s ease-in-out infinite}
 @keyframes throb{50%{transform:scale(1.04)}}
 .skip[hidden]{display:none}
+.mtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.mtabs button{font:inherit;font-weight:800;font-size:17px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;padding:10px;cursor:pointer;min-height:48px;color:inherit}
+.mtabs button[aria-pressed=true]{background:var(--yel);box-shadow:3px 3px 0 var(--ink)}
+.map{margin-top:10px;position:relative}.map svg{display:block;width:100%;height:auto;background:#bfe3f5;border:2.5px solid var(--ink);border-radius:18px}
+.map .land{fill:#f7e3b5;stroke:#2b1a10;stroke-width:1.2;stroke-linejoin:round}
+.map .pin{cursor:pointer}.map .pin circle{fill:var(--pink);stroke:#2b1a10;stroke-width:1.5}.map .pin.done circle{fill:var(--mint)}
+.map .pin text{font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:3px;fill:#2b1a10}
+.map .pin:focus-visible circle{stroke-width:3}
+.pinpop{animation:pinp 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pinp{50%{transform:scale(1.25)}}
+.spots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.spots .chip{font-size:15px}.spots .chip.done{background:#d9f7ea}
+.spot{margin-top:12px;background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:14px;box-shadow:4px 4px 0 var(--ink);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.spot .fact{background:#fff6d6;border:2px dashed var(--ink);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:16px}
+.spot .q{font-weight:800;font-size:18px;margin:10px 0 6px}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ox .chip{font-size:40px;font-weight:800;min-height:80px;border-radius:18px}
+.sl{display:flex;align-items:center;gap:12px}.sl input{flex:1;accent-color:var(--pink)}.sl output{font-size:26px;font-weight:800;min-width:3.5em;text-align:right}
+.lvup{text-align:center;font-size:30px;font-weight:800;color:var(--pink);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@media(prefers-reduced-motion:reduce){.pinpop{animation:none}}
 .row3{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row3 .btn{font-size:16px;padding:12px 4px;line-height:1.3;margin-top:10px}
 .qz{font-size:20px;font-weight:800;line-height:1.45;margin:10px 0}
 .ans{display:grid;gap:8px}.ans .chip{text-align:left;font-size:16px;padding:12px 14px;border-radius:16px}
@@ -805,10 +822,97 @@ function renderTrip(){
     trip={type:tsel.type,nick:nickOf(tsel.type),host:tsel.host,before:tsel.first,start:Date.now(),dur:DUR[tsel.dur][1]};store.set('unko-trip',trip);
     tsel.host=null;tsel.first=null;burst(['✈️','🌏','💩','✨']);renderTrip();scrollTo(0,0)};
 }
+/* ===== 旅先で寄り道：日本地図・世界地図から選んで、ちょっと知らない発見＋かんたんゲーム ===== */
+const JP_LAND=[
+ [[140,41.4],[141.2,41.8],[141.7,42.6],[143.3,42],[145.6,43.3],[145.3,44.3],[144,44.1],[141.9,45.5],[141.6,44.3],[141.4,43.2],[140.3,43.2],[139.9,42.2]],
+ [[141.4,41.4],[141.6,40.4],[142,39.6],[141,38.3],[140.9,36.9],[140.6,35.7],[139.8,35],[139.2,35.2],[138.7,34.6],[137,34.6],[136.8,35],[136.2,34.2],[135.1,33.6],[135.4,34.6],[134.2,34.6],[133,34.3],[132.3,34.2],[131,34],[130.9,34.4],[131.6,34.7],[132.6,35.4],[133.5,35.5],[134.9,35.6],[135.8,35.5],[136,36],[136.7,36.8],[137.3,37.5],[137,36.8],[138.5,37.2],[139.5,38.2],[139.9,39],[140,40.3],[140.3,41.2]],
+ [[132.4,33.3],[132.9,32.8],[133.6,33.4],[134.3,33.3],[134.7,33.8],[134.4,34.2],[133.6,34.4],[132.8,34]],
+ [[129.8,33.3],[130.4,33.9],[131,33.9],[131.6,33.3],[131.9,32.6],[131.3,31.4],[130.7,31],[130.2,31.3],[130.1,32.4],[129.6,32.8]],
+ [[127.6,26.1],[127.9,26.2],[128.3,26.8],[128.1,26.9],[127.7,26.5]]];
+const W_LAND=[
+ [[-168,65],[-140,70],[-100,72],[-80,68],[-62,60],[-55,50],[-66,44],[-76,35],[-81,25],[-90,29],[-97,26],[-105,20],[-92,15],[-83,9],[-78,8],[-87,13],[-105,22],[-117,32],[-124,40],[-125,49],[-135,58],[-150,60],[-165,62]],
+ [[-80,9],[-72,12],[-60,10],[-50,0],[-35,-5],[-39,-15],[-48,-28],[-58,-38],[-65,-55],[-72,-50],[-74,-40],[-71,-18],[-81,-5]],
+ [[-10,36],[-9,43],[-2,44],[-5,48],[2,51],[8,54],[10,57],[5,61],[14,67],[25,71],[30,69],[40,67],[45,60],[40,50],[30,46],[28,41],[23,38],[20,40],[13,45],[12,38],[5,43],[-1,38]],
+ [[-5,50],[1,51],[0,53],[-3,58],[-6,57],[-5,54]],
+ [[-17,21],[-10,30],[-5,36],[10,37],[20,32],[32,31],[35,23],[43,12],[51,12],[40,-3],[40,-15],[35,-25],[28,-33],[18,-34],[12,-18],[13,-5],[9,4],[-8,4],[-17,14]],
+ [[28,41],[36,36],[35,30],[43,13],[53,17],[58,23],[66,25],[72,20],[77,8],[80,15],[88,22],[92,21],[98,16],[101,3],[104,1],[107,10],[109,20],[117,24],[122,30],[121,40],[130,43],[140,52],[141,60],[160,61],[180,66],[180,72],[140,73],[110,77],[80,73],[60,70],[45,68],[40,67],[45,60],[40,50],[30,46]],
+ [[130,31],[135,34],[140,36],[142,40],[141,45],[139,38],[131,33]],
+ [[114,-22],[122,-17],[131,-12],[137,-12],[142,-11],[146,-19],[153,-26],[150,-37],[141,-38],[131,-31],[115,-34]]];
+/* g: choice（3択）/ ox（○×）/ slider（数をあてる） */
+const SPOTS={jp:[
+ {id:'hokkaido',n:'北海道',e:'🍜',at:[142.8,43.3],fact:'北海道で人気のカップ焼きそば「やきそば弁当」には中華スープの素が入っていて、湯切りしたお湯でスープを作って飲む。',g:'choice',q:'やきそば弁当の、湯切りしたお湯はどうする？',a:'スープにして飲む',o:['すぐに捨てる','めんにもう一度かける']},
+ {id:'aomori',n:'青森',e:'🍎',at:[140.7,40.7],fact:'日本でとれるりんごの、およそ6割が青森県産。りんごの品種は日本だけで2000以上あるとも言われる。',g:'slider',q:'青森のりんごは、日本のりんごの約何％？',ans:60,tol:10,unit:'％'},
+ {lr:1,id:'nagano',n:'長野',e:'🦗',at:[138.2,36.2],fact:'長野県の一部では、イナゴのつくだ煮や「蜂の子」（ハチの幼虫）が昔から食べられてきた。山に囲まれた土地の、大切なたんぱく源だった。',g:'ox',q:'長野では、ハチの幼虫「蜂の子」が食べられてきた。',a:true},
+ {id:'toyama',n:'富山',e:'🌊',at:[137.2,36.7],fact:'富山では昆布がほとんどとれないのに、昆布をよく食べる。江戸時代、北海道と大阪を行き来した「北前船」が富山に寄って、昆布を運んだから。',g:'choice',q:'富山で、さしみを昆布ではさんで味をうつす料理は？',a:'昆布じめ',o:['昆布アイス','昆布ラーメン']},
+ {id:'aichi',n:'愛知',e:'☕',at:[137.1,35],fact:'愛知の喫茶店では、朝に飲み物を頼むと、トーストやゆで卵などがおまけでつく「モーニング」が多い。',g:'choice',q:'愛知の喫茶店のモーニング。朝コーヒーを頼むと？',a:'トーストやゆで卵がついてくる',o:['値段が2倍になる','おかわりが禁止になる']},
+ {id:'kagawa',n:'香川',e:'🍲',at:[134,34.25],fact:'香川は「うどん県」とも呼ばれるほど、うどんにお金を使う。セルフの店では、自分でめんを湯通しして温めたり、天ぷらを選んだりする。',g:'ox',q:'香川のセルフうどん店では、自分でめんを温めることがある。',a:true},
+ {id:'okinawa',n:'沖縄',e:'🌺',at:[127.8,26.4],fact:'沖縄では春の「シーミー（清明祭）」に、家族や親せきがお墓の前に集まり、ごちそうを広げてご先祖さまといっしょに食べる。',g:'choice',q:'シーミー（清明祭）では、お墓の前で何をする？',a:'家族でごちそうを食べる',o:['運動会をする','だれも近づかない']}],
+ world:[
+ {id:'mongolia',n:'モンゴル',e:'⛺',at:[104,47],fact:'遊牧民の家「ゲル」は組み立て式。家族で数時間あれば建てられて、季節ごとに家ごと引っこしする。',g:'ox',q:'ゲルは、一度建てたら動かせない。',a:false},
+ {id:'india',n:'インド',e:'🍛',at:[78,22],fact:'インドの家庭には決まった「カレー粉」はなく、クミンやターメリックなどのスパイスを、家ごと・料理ごとに組み合わせる。「カレー粉」はイギリスで商品になったもの。',g:'choice',q:'インドの家庭のカレーの味は？',a:'家ごとにスパイスの組み合わせがちがう',o:['国で決まったレシピがある','みんな同じカレー粉を使う']},
+ {id:'ethiopia',n:'エチオピア',e:'🫓',at:[39,9],fact:'エチオピアでは、クレープのような「インジェラ」を大皿でみんなで食べる。相手の口に食べ物を運ぶ「グルシャ」は、大切に思う気持ちの表し方。',g:'choice',q:'「グルシャ」って何？',a:'相手の口に食べ物を運ぶ、愛情の表し方',o:['食べ残しをしかること','いちばん先に食べる権利']},
+ {id:'finland',n:'フィンランド',e:'🧖',at:[26,63],fact:'人口およそ550万人のフィンランドには、サウナが約300万あると言われる。家やマンション、会社にもサウナがある。',g:'choice',q:'フィンランドのサウナの数は？',a:'約300万',o:['約3千','約30万']},
+ {id:'sweden',n:'スウェーデン',e:'🐟',at:[15,59],fact:'ニシンを発酵させた缶詰「シュールストレミング」は、缶の中でも発酵が進んで缶がふくらむ。においがとても強いので、外で開けることが多い。',g:'ox',q:'シュールストレミングは、家の中で開けるのがふつう。',a:false},
+ {id:'mexico',n:'メキシコ',e:'💀',at:[-102,23],fact:'11月はじめの「死者の日」は、ご先祖さまの魂を明るくにぎやかに迎えるお祭り。ガイコツの形の砂糖菓子や、オレンジ色の花でかざる。',g:'choice',q:'死者の日にかざる、オレンジ色の花は？',a:'マリーゴールド',o:['ひまわり','チューリップ']},
+ {id:'thailand',n:'タイ',e:'🙏',at:[101,15],fact:'タイでは頭は大切な場所とされていて、人の頭にさわるのは失礼とされることが多い。子どもの頭をなでるのも、気をつけたほうがいい。',g:'ox',q:'タイでは、人の頭をなでるのはいつでもほめ言葉になる。',a:false},
+ {id:'brazil',n:'ブラジル',e:'👍',at:[-50,-12],fact:'指で丸を作る「OKサイン」は、ブラジルでは失礼な意味になることがある。いいね！を伝えたい時は、親指を立てるのが安心。',g:'choice',q:'ブラジルで「いいね！」を伝えるのに安心なのは？',a:'親指を立てる',o:['指で丸を作る','両手でバツを作る']}]};
+let mapKind='jp';
+const tripLv=()=>store.get('unko-tripLv',{}),stamps=()=>store.get('unko-stamps',{});
+function mapSvg(kind){
+  const land=kind==='jp'?JP_LAND:W_LAND,spots=SPOTS[kind],k0=kind==='jp'?Math.cos(36*Math.PI/180):1;
+  const all=land.flat().concat(spots.map(x=>x.at));
+  let x0=Math.min(...all.map(p=>p[0]*k0)),x1=Math.max(...all.map(p=>p[0]*k0)),y0=Math.min(...all.map(p=>-p[1])),y1=Math.max(...all.map(p=>-p[1]));
+  const pad=kind==='jp'?1.2:8;x0-=pad;x1+=pad;y0-=pad;y1+=pad;
+  const pr=p=>[(p[0]*k0-x0).toFixed(2),(-p[1]-y0).toFixed(2)],W=x1-x0,H=y1-y0,r=kind==='jp'?.5:5.5,fs=kind==='jp'?.85:8;
+  const st=(stamps()[trip.type]||[]);
+  return `<svg viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}" role="img" aria-label="${kind==='jp'?'日本地図':'世界地図'}（イラスト）">
+  ${land.map(pg=>`<polygon class="land" points="${pg.map(p=>pr(p).join(',')).join(' ')}" style="stroke-width:${kind==='jp'?.12:.8}"/>`).join('')}
+  ${spots.map(sp=>{const [x,y]=pr(sp.at),d=st.includes(sp.id);return `<g class="pin${d?' done':''}" data-s="${sp.id}" tabindex="0" role="button" aria-label="${sp.n}"><circle cx="${x}" cy="${y}" r="${r}" class="${d?'':'pinpop'}" style="stroke-width:${kind==='jp'?.15:1.2}"/><text x="${sp.lr?(+x+r*1.6).toFixed(2):x}" y="${sp.lr?(+y+fs*.35).toFixed(2):(+y-r*1.5).toFixed(2)}" font-size="${fs}" text-anchor="${sp.lr?'start':'middle'}" style="stroke-width:${kind==='jp'?.25:2}px">${sp.e}${sp.n}</text></g>`}).join('')}</svg>`;
+}
+function renderMap(){
+  const box=$('#mapArea');if(!box||!trip)return;
+  const st=stamps()[trip.type]||[];
+  box.innerHTML=`<div class="lbl">🗺️ 旅先で寄り道しよう！（${esc(trip.nick)}の たびLv.${tripLv()[trip.type]||1}）</div>
+  <div class="mtabs"><button type="button" data-k="jp" aria-pressed="${mapKind==='jp'}">🗾 日本地図</button><button type="button" data-k="world" aria-pressed="${mapKind==='world'}">🌏 世界地図</button></div>
+  <div class="map">${mapSvg(mapKind)}</div>
+  <div class="spots">${SPOTS[mapKind].map(sp=>`<button type="button" class="chip${st.includes(sp.id)?' done':''}" data-s="${sp.id}">${sp.e} ${sp.n}${st.includes(sp.id)?' ✅':''}</button>`).join('')}</div>
+  <div id="spotBox"></div>`;
+  box.querySelector('.mtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;mapKind=b.dataset.k;renderMap()};
+  const go=e=>{const t=e.target.closest('[data-s]');if(t)openSpot(t.dataset.s)};
+  box.querySelector('.map').onclick=go;box.querySelector('.spots').onclick=go;
+  box.querySelector('.map').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(e)}};
+}
+function openSpot(id){
+  const sp=SPOTS[mapKind].find(x=>x.id===id);if(!sp||!trip)return;const tid=trip.type;
+  let game='';
+  if(sp.g==='choice'){const o=[sp.a,...sp.o].sort(()=>Math.random()-.5);game=`<div class="ans">${o.map(x=>`<button type="button" class="chip" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}
+  else if(sp.g==='ox')game=`<div class="ox"><button type="button" class="chip" data-v="1">⭕</button><button type="button" class="chip" data-v="0">❌</button></div>`;
+  else game=`<div class="sl"><input type="range" id="slv" min="0" max="100" step="10" value="50" aria-label="数をえらぶ"><output id="slo">50${sp.unit}</output></div><button class="btn" id="slok">これにする！</button>`;
+  $('#spotBox').innerHTML=`<div class="spot"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:40px">${sp.e}</span><div><b style="font-size:20px">${esc(sp.n)}</b><div class="small">${esc(trip.nick)}が寄り道して見つけた！</div></div></div>
+  <div class="fact">💡 <b>ちょっと知らない発見</b><br>${esc(sp.fact)}</div>
+  <div class="q">🎮 ${esc(sp.q)}</div>${game}<div id="spRes"></div></div>`;
+  $('#spotBox').scrollIntoView({behavior:'smooth',block:'start'});
+  let done=false;
+  const finish=ok=>{if(done)return;done=true;
+    const st=stamps(),mine=st[tid]||[],first=ok&&!mine.includes(sp.id);let lvTxt='';
+    if(first){mine.push(sp.id);st[tid]=mine;store.set('unko-stamps',st);const L=tripLv();L[tid]=(L[tid]||1)+1;store.set('unko-tripLv',L);lvTxt=`<div class="lvup">🎉 たびLv.${L[tid]} にレベルアップ！</div>`;burst(['🎉','⭐','🗺️','💩'],2)}
+    else if(ok)burst(['⭐','✨','💩']);
+    $('#spRes').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?'⭕ せいかい！':'🤔 ざんねん！'}</b>${sp.g==='slider'?`<br>こたえは約${sp.ans}${sp.unit}`:sp.g==='ox'?`<br>こたえは ${sp.a?'⭕':'❌'}`:`<br>こたえは「${esc(sp.a)}」`}</div>${lvTxt}
+    ${!ok?'<button class="btn" id="spAgain">もう一回ちょうせん</button>':''}<button class="btn ghost" id="spMap">🗺️ 地図にもどる</button>`;
+    $('#spMap').onclick=()=>{renderMap();$('#mapArea').scrollIntoView({behavior:'smooth',block:'start'})};
+    if($('#spAgain'))$('#spAgain').onclick=()=>openSpot(id);
+    if(first){const box=$('#mapArea .lbl');if(box)box.textContent=`🗺️ 旅先で寄り道しよう！（${trip.nick}の たびLv.${tripLv()[tid]}）`}
+  };
+  const ans=$('#spotBox .ans'),ox=$('#spotBox .ox');
+  if(ans)ans.onclick=e=>{const b=e.target.closest('.chip');if(!b||done)return;const ok=b.dataset.v===sp.a;ans.querySelectorAll('.chip').forEach(x=>{if(x.dataset.v===sp.a)x.classList.add('ok');else if(x===b)x.classList.add('ng')});finish(ok)};
+  if(ox)ox.onclick=e=>{const b=e.target.closest('.chip');if(!b||done)return;const ok=(b.dataset.v==='1')===sp.a;b.classList.add(ok?'ok':'ng');finish(ok)};
+  if($('#slv')){$('#slv').oninput=e=>$('#slo').textContent=e.target.value+sp.unit;$('#slok').onclick=()=>finish(Math.abs(+$('#slv').value-sp.ans)<=sp.tol)}
+}
 function renderAway(){
   const h=HOSTS[trip.host],f=Math.min(1,(Date.now()-trip.start)/trip.dur),n=Math.min(4,1+Math.floor(f*4)),done=f>=1;
   const drawn=$('#tripBox').dataset.n;
-  $('#tripBox').innerHTML=`<div class="away">${chara(T(trip.type))}<span class="e">${h.e}</span></div>
+  if(!$('#awayMain')){$('#tripBox').innerHTML='<div id="awayMain"></div><div id="mapArea"></div>';renderMap()}
+  $('#awayMain').innerHTML=`<div class="away">${chara(T(trip.type))}<span class="e">${h.e}</span></div>
   <p class="v3lead" style="font-size:20px">${done?`${esc(trip.nick)}が帰ってきた！`:`${esc(trip.nick)}は「${esc(h.name)}」に滞在中`}</p>
   <div class="card"><div class="meter"><span>旅の進みぐあい</span><b>${done?'おわり！':left(trip.start+trip.dur-Date.now())}</b><div class="bar"><i style="width:${Math.round(f*100)}%"></i></div></div>
   <div class="meter bias" style="margin-top:8px"><span>${esc(trip.nick)}の「決めつけメーター」</span><b>${BIAS[n-1]}</b><div class="bar"><i style="width:${BIAS[n-1]}%"></i></div></div></div>
@@ -819,7 +923,7 @@ function renderAway(){
   tripTimer=setInterval(()=>{if(!$('#v9').classList.contains('on')){clearInterval(tripTimer);return}
     const f2=Math.min(1,(Date.now()-trip.start)/trip.dur),n2=Math.min(4,1+Math.floor(f2*4));
     if(n2!==n||f2>=1){renderAway();if(n2!==n)toast('📮 '+trip.nick+'から手紙がとどいたよ')}
-    else{const b=$('#tripBox .meter b');if(b)b.textContent=left(trip.start+trip.dur-Date.now());const i=$('#tripBox .bar i');if(i)i.style.width=Math.round(f2*100)+'%'}},1000);
+    else{const b=$('#awayMain .meter b');if(b)b.textContent=left(trip.start+trip.dur-Date.now());const i=$('#awayMain .bar i');if(i)i.style.width=Math.round(f2*100)+'%'}},1000);
 }
 function welcome(){
   const h=HOSTS[trip.host];burst(['🎁','🏠','💩','✨']);
@@ -960,7 +1064,7 @@ function memories(tid){
   const t=T(tid),list=trips.filter(r=>r.type===tid).slice().reverse(),away=trip&&trip.type===tid;
   const bN=v=>(FIRST.find(f=>f[2]===v)||['',''])[1],aN=v=>(AFTER.find(f=>f[2]===v)||['',''])[1];
   setBattleHead('旅の思い出','旅から帰ってきた相棒の、おみやげと手紙のアルバムだよ。');
-  $('#battleBox').innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div style="width:80px">${chara(t)}</div><div><b>${esc(t.name)}</b>の旅の思い出<br><span class="small">${list.length}回 旅をしたよ${away?'（いまも旅の途中！）':''}</span></div></div>
+  $('#battleBox').innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div style="width:80px">${chara(t)}</div><div><b>${esc(t.name)}</b>の旅の思い出<br><span class="small">たびLv.${tripLv()[tid]||1}・${list.length}回 旅をしたよ${away?'（いまも旅の途中！）':''}</span></div></div>
   ${list.length?list.map(r=>{const h=HOSTS[r.host];return `<div class="mem"><div class="hd"><span class="e">${h.e}</span><div><b>${esc(h.name)}</b><div class="small">${esc(r.date)}・${esc(r.nick)}が行ってきた</div></div></div>
     <div class="val">🎁「${esc(r.value)}」</div>
     <div class="meter bias"><span>出発前のきみ：${esc(bN(r.before))}</span><b>${r.before}</b><div class="bar"><i style="width:${r.before}%"></i></div></div>
