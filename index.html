@@ -80,6 +80,7 @@ form.send button{flex:none;width:56px;border-radius:14px;border:0;background:var
 /* 流す */
 .toilet{position:relative;width:220px;height:220px;margin:16px auto;border-radius:50%;background:radial-gradient(circle,#bfe9ff 0 55%,#fff 56% 70%,var(--ink) 71% 73%,#fff 74%);display:grid;place-items:center}
 .toilet .chara{width:110px}
+.toilet.mini{width:160px;height:160px;margin:8px auto}.toilet.mini .chara{width:80px}
 .toilet .word{position:absolute;bottom:22%;font-weight:800;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:0 8px;font-size:14px}
 .toilet.flush .chara,.toilet.flush .word{animation:swirl 1.6s ease-in forwards}
 @keyframes swirl{to{transform:rotate(900deg) scale(0);opacity:0}}
@@ -425,6 +426,16 @@ const shapeSvgOld=o=>(o.b?`<small style="display:block;font-size:12px;color:var(
 /* ブリストルスケールのキャラクター（タイプ1〜7）。えらんだ形と色で、相棒の見た目が決まる */
 const OL='#2b1a10';
 /* アメリカンレトロ風のうんこキャラ：細い線・フラットな色・小さなテクスチャ線・大きな目 */
+function bzFaceOld(cx,cy,s,m){
+  const eye=(x,shut)=>shut?`<path d="M${x-5*s} ${cy} q${5*s} ${4*s} ${10*s} 0" fill="none" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="${cy}" rx="${6*s}" ry="${7*s}" fill="#fff" stroke="${OL}" stroke-width="${2.2*s}"/><circle cx="${x+1.2*s}" cy="${cy+1*s}" r="${3.2*s}" fill="${OL}"/><circle cx="${x+2.4*s}" cy="${cy-1*s}" r="${1*s}" fill="#fff"/>`;
+  const L=cx-9*s,R=cx+9*s,my=cy+12*s;let h='';
+  if(m==='grumpy')h=eye(L)+eye(R)+`<path d="M${L-6*s} ${cy-10*s} l${10*s} ${4*s}M${R+6*s} ${cy-10*s} l${-10*s} ${4*s}" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/><path d="M${cx-6*s} ${my+2*s} q${6*s} ${-4*s} ${12*s} 0" fill="none" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/>`;
+  else if(m==='sleepy')h=eye(L,1)+eye(R,1)+`<ellipse cx="${cx}" cy="${my}" rx="${3*s}" ry="${2.4*s}" fill="${OL}"/><text x="${R+9*s}" y="${cy-8*s}" font-size="${9*s}" font-weight="900" fill="${OL}">z</text>`;
+  else if(m==='wow')h=eye(L)+eye(R)+`<ellipse cx="${cx}" cy="${my}" rx="${3.6*s}" ry="${4.4*s}" fill="${OL}"/>`;
+  else if(m==='dizzy')h=`<path d="M${L-4*s} ${cy-4*s}l${8*s} ${8*s}M${L+4*s} ${cy-4*s}l${-8*s} ${8*s}M${R-4*s} ${cy-4*s}l${8*s} ${8*s}M${R+4*s} ${cy-4*s}l${-8*s} ${8*s}" stroke="${OL}" stroke-width="${2.6*s}" stroke-linecap="round"/><path d="M${cx-8*s} ${my} q${2*s} ${-3*s} ${4*s} 0 t${4*s} 0 t${4*s} 0 t${4*s} 0" fill="none" stroke="${OL}" stroke-width="${2.4*s}" stroke-linecap="round"/>`;
+  else h=eye(L)+eye(R)+`<path d="M${cx-8*s} ${my-2*s} q${8*s} ${10*s} ${16*s} 0z" fill="${OL}"/><path d="M${cx-4*s} ${my+2.6*s} q${4*s} ${3*s} ${8*s} 0" fill="#ff8fa3"/>`;
+  return h+`<ellipse cx="${L-4*s}" cy="${cy+8*s}" rx="${3.4*s}" ry="${2*s}" fill="#ff8fa3" opacity=".55"/><ellipse cx="${R+4*s}" cy="${cy+8*s}" rx="${3.4*s}" ry="${2*s}" fill="#ff8fa3" opacity=".55"/>`;
+}
 function bzFace(cx,cy,s,m,F){
   const W=2.2*s,st=`stroke="${OL}" stroke-width="${W}" stroke-linecap="round" stroke-linejoin="round"`;
   const eye=(x,o={})=>{const rx=7*s,ry=9.5*s;let h=`<ellipse cx="${x}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" ${st}/>`;
@@ -462,20 +473,20 @@ function bristolSvg(shape,color){
   switch(shape){
    case 'koro':{const P=[[24,78,11],[94,80,10],[86,30,8],[30,36,7],[58,100,7]];
      b=P.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${F}" ${ol}/><circle cx="${x-r*.32}" cy="${y-r*.1}" r="${r*.14}" fill="${OL}"/><circle cx="${x+r*.32}" cy="${y-r*.1}" r="${r*.14}" fill="${OL}"/>`+dash([[x+r*.35,y+r*.4,.6]])).join('')
-       +`<circle cx="60" cy="58" r="27" fill="${F}" ${ol}/>`+dash([[40,44,-1.9],[80,70,-.9],[72,36,-.3]])+bzFace(60,54,1.1,'wow',FL);break}
+       +`<circle cx="60" cy="58" r="27" fill="${F}" ${ol}/>`+dash([[40,44,-1.9],[80,70,-.9],[72,36,-.3]])+bzFaceOld(60,54,1.1,'wow');break}
    case 'gotsu':{const L=[[22,70,15],[38,56,17],[60,50,19],[82,56,17],[98,70,15],[42,80,15],[64,82,15],[84,80,13]];
-     b=blobs(L)+dash([[16,66,-1.9],[96,64,-.5],[30,84,2.4],[90,84,.6],[50,36,-2.2]])+bzFace(60,60,1.2,'angry',FL);break}
-   case 'hibi':b=tube('M18 76 Q60 30 102 76',44)+`<path d="M30 56 l5 5 l-3 5 M84 50 l-4 5 l4 4 M96 66 l-5 2" fill="none" stroke="${OL}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`+dash([[24,78,2.3],[94,80,.8]])+bzFace(60,55,.72,'grin',FL);break;
-   case 'banana':b=tube('M14 48 Q60 104 106 48',36)+dash([[20,50,-1.6],[100,50,-1.5],[40,78,2.3],[82,80,.8]])+bzFace(60,71,.8,'happy',FL);break;
+     b=blobs(L)+dash([[16,66,-1.9],[96,64,-.5],[30,84,2.4],[90,84,.6],[50,36,-2.2]])+bzFaceOld(60,60,1.2,'grumpy');break}
+   case 'hibi':b=tube('M18 76 Q60 30 102 76',44)+`<path d="M30 56 l5 5 l-3 5 M84 50 l-4 5 l4 4 M96 66 l-5 2" fill="none" stroke="${OL}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`+dash([[24,78,2.3],[94,80,.8]])+bzFaceOld(60,52,1.05,'smile');break;
+   case 'banana':b=tube('M14 48 Q60 104 106 48',36)+dash([[20,50,-1.6],[100,50,-1.5],[40,78,2.3],[82,80,.8]])+bzFaceOld(60,73,1.05,'smile');break;
    case 'soft':{const E=[[28,80,20,14],[92,80,20,14],[60,62,28,22]];
-     b=E.map(([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${F}" ${ol}/>`).join('')+dash([[14,80,-1.7],[104,78,-1.4],[34,88,2.4],[90,88,.7]])+bzFace(60,56,1.1,'calm',FL);break}
+     b=E.map(([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${F}" ${ol}/>`).join('')+dash([[14,80,-1.7],[104,78,-1.4],[34,88,2.4],[90,88,.7]])+bzFaceOld(60,56,1.1,'sleepy');break}
    case 'doro':{const fz=[[20,84,8],[28,70,8],[38,58,9],[50,48,9],[64,44,10],[78,48,9],[90,58,9],[98,72,8],[102,86,8],[60,80,32]];
-     b=blobs(fz)+`<path d="M24 94 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0" fill="${F}" ${ol}/><circle cx="28" cy="106" r="4" fill="${F}" ${ol}/><circle cx="96" cy="106" r="3" fill="${F}" ${ol}/>`+dash([[22,76,-2],[98,64,-.8],[64,30,-1.2]])+bzFace(60,68,1.25,'dizzy',FL);break}
+     b=blobs(fz)+`<path d="M24 94 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0" fill="${F}" ${ol}/><circle cx="28" cy="106" r="4" fill="${F}" ${ol}/><circle cx="96" cy="106" r="3" fill="${F}" ${ol}/>`+dash([[22,76,-2],[98,64,-.8],[64,30,-1.2]])+bzFaceOld(60,68,1.25,'dizzy');break}
    case 'water':b=`<ellipse cx="60" cy="86" rx="52" ry="18" fill="${F}" ${ol}/><path d="M28 82 q32 -10 64 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>`+
-     [[24,26,1],[96,20,.8],[82,46,.6]].map(([x,y,k])=>`<path d="M${x} ${y} q${-7*k} ${11*k} 0 ${15*k} q${7*k} ${-4*k} 0 ${-15*k}z" fill="${F}" ${ol}/>`).join('')+dash([[18,90,2.6],[102,88,.6]])+bzFace(60,78,.95,'wow',FL);break;
+     [[24,26,1],[96,20,.8],[82,46,.6]].map(([x,y,k])=>`<path d="M${x} ${y} q${-7*k} ${11*k} 0 ${15*k} q${7*k} ${-4*k} 0 ${-15*k}z" fill="${F}" ${ol}/>`).join('')+dash([[18,90,2.6],[102,88,.6]])+bzFaceOld(60,78,.95,'wow');break;
    case 'star':{const d='M60 10 L72.9 42.2 L105.6 44.2 L80.9 65.7 L88.2 98.8 L60 80.6 L31.8 98.8 L39.1 65.7 L14.4 44.2 L47.1 42.2Z';
      b=`<path d="${d}" fill="${F}" stroke="${OL}" stroke-width="${SW}" stroke-linejoin="round"/>`+dash([[58,24,-1.9],[92,50,-.4],[36,86,2.2],[82,86,.9]])+
-     `<path d="M14 18 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z M104 94 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6z" fill="#ffd84d" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/>`+bzFace(60,56,1,'lash',FL);break}
+     `<path d="M14 18 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z M104 94 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6z" fill="#ffd84d" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/>`+bzFaceOld(60,56,1,'wow');break}
    default:return '';
   }
   return `<svg viewBox="0 0 120 116" aria-hidden="true">${def}${b}</svg>`;
@@ -947,9 +958,12 @@ function crisisReply(){
 function byeTalk(){
   const before=lvOf(pal.type),date=new Date().toLocaleDateString('ja-JP');
   dex.push({type:pal.type,nick:pal.nick,rbw:pal.color==='rainbow',shape:pal.shape,color:pal.color,date,label:'',talk:topic?topic.c:'おしゃべり',gift:GIFTS[(dex.length+3)%GIFTS.length],genes:pal.genes||null});store.set('unko-dex',dex);updDays();
-  bubble('またね！きょうの答えは、図鑑の「きぶんカレンダー」と「相棒の部屋」に残しておいたよ。');
+  const fw=document.createElement('div');fw.className='msg';fw.style.cssText='max-width:100%;justify-content:center';fw.innerHTML='<div class="toilet mini"><div class="chara"></div></div>';$('#chat').appendChild(fw);
+  setChara(fw.querySelector('.chara'),PT());fw.scrollIntoView({behavior:'smooth',block:'center'});
+  setTimeout(()=>{fw.querySelector('.toilet').classList.add('flush');try{flushSound()}catch(e){}},700);
+  setTimeout(()=>bubble('ジャーッ…！ またね！きょうの答えは、図鑑の「きぶんカレンダー」と「相棒の部屋」に残しておいたよ。'),2500);
   if(lvOf(pal.type)>before){burst(['🎉','⭐','💩','✨']);toast(`🎉 ${T(pal.type).name}が Lv.${lvOf(pal.type)} になった！`)}
-  setChips([{t:'図鑑を見る 📖',a:'dex',main:true},{t:'あしたのうんこでまた会おう',a:'home'}]);
+  setTimeout(()=>setChips([{t:'図鑑を見る 📖',a:'dex',main:true},{t:'あしたのうんこでまた会おう',a:'home'}]),2600);
 }
 
 $('#talk').onclick=async()=>{
@@ -1589,6 +1603,10 @@ function renderDex(){
     return `<div class="dexc${n?'':' locked'}">${n?`<span class="lv">Lv.${lv}</span>`:''}${lv>1?'<span class="crown">👑</span>':''}
     <div style="transform:scale(${n?Math.min(1+(lv-1)*.08,1.25):1})">${chara(t)}</div>
     <b>${n?esc(t.name):'？？？'}</b><div class="cnt">${[0,1,2].map(i=>`<i class="${i<k?'on':''}"></i>`).join('')}</div><div class="small">${n}体${n?`・あと${3-k}体でLv.${lv+1}`:''}</div></div>`}).join('');
+  let sb=$('#dexShape');if(!sb){sb=document.createElement('div');sb.id='dexShape';$('#dex').after(sb)}
+  const shF=SHAPES.filter(o=>dex.some(d=>d.shape===o.id)).length;
+  sb.innerHTML=`<div class="lbl" style="margin-top:16px">💩 かたち図鑑（ブリストルスケール）　${shF}/${SHAPES.length}</div><div class="dex">${SHAPES.map(o=>{const ds=dex.filter(d=>d.shape===o.id),last=ds[ds.length-1];
+    return `<div class="dexc${ds.length?'':' locked'}"><div class="chara bz">${bristolSvg(o.id,last?last.color:'brown')}</div><b>${ds.length?esc(o.n.replace('？','')):'？？？'}</b><div class="small">${o.b?'タイプ'+o.b:'あそび'}・${ds.length}体</div></div>`}).join('')}</div>`;
   renderMem();
   $('#dexLog').innerHTML=dex.length?'<b>きろく</b><br>'+dex.slice(-8).reverse().map(d=>`${esc(d.date)}　${esc(d.nick)}（${esc(T(d.type).name)}）— ${d.label?`<s>${esc(d.label)}</s>`:`💬${esc(d.talk||'おしゃべり')}`} → 「${esc(d.gift)}」${d.genes?genesBar(d.genes,1):''}`).join('<br>'):'まだ誰もいないよ。きろくから相棒を生もう！';
 }
