@@ -352,9 +352,16 @@ function analyze(src,w,h){
   const cv=$('#camC'),ctx=cv.getContext('2d'),m=Math.min(w,h);
   ctx.drawImage(src,(w-m)/2,(h-m)/2,m,m,0,0,cv.width,cv.height);cv.style.display='block';
   photo=readPhotoColor(cv);
-  if(!photo.auto){$('#auto').textContent='うまく読み取れなかった…明るいところでもう一度撮るか、下から選んでね。';photo=null;return}
+  /* 形はいまはAIを使わず、写真ごとにランダムで決める（同じ写真なら同じ結果） */
+  const px=ctx.getImageData(0,0,cv.width,cv.height).data;let seed=7;
+  for(let i=0;i<px.length;i+=97)seed=(seed*31+px[i])>>>0;
+  const rnd=n=>{seed=(seed*1103515245+12345)>>>0;return(seed>>>8)%n};
+  let guessed=false;
+  if(!photo.auto){photo={auto:['brown','yellow','dark','green'][rnd(4)],warn:null};guessed=true}
+  photo.shape=SHAPES.filter(x=>x.id!=='star')[rnd(SHAPES.length-1)].id;
   sel.color=photo.auto;pick('#colors',photo.auto);
-  $('#auto').innerHTML=`📷 自動判定：<b>${COLORS.find(c=>c.id===photo.auto).n}</b>。ちがったら下で選び直してね。${photo.warn?'<br>⚠️ 気になる色が少し見えたよ。あとで「からだのヒント」を見てね。':''}`;
+  sel.shape=photo.shape;pick('#shapes',photo.shape);
+  $('#auto').innerHTML=`📷 判定：かたち <b>${SHAPES.find(x=>x.id===photo.shape).n}</b>／いろ <b>${COLORS.find(c=>c.id===photo.auto).n}</b>${guessed?'（いろはうまく読めなかったのでランダム）':''}。ちがったら下で選び直してね。${photo.warn?'<br>⚠️ 気になる色が少し見えたよ。あとで「からだのヒント」を見てね。':''}`;
 }
 /* カメラをアプリの中で起動。使えない端末ではスマホのカメラアプリにまかせる */
 let camStream=null;
