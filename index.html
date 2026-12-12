@@ -856,6 +856,7 @@ const VOICE={
  grumpy:{p:0.7,r:1.0,v:5,hi:'すぽーん。…べ、べつに会いたかったわけじゃないし。',bye:'…べ、べつにさみしくないし。…またな。',go:'…ちょっと行ってくる。べつに心配しなくていいし。'},
  calm:{p:0.9,r:0.7,v:4,hi:'すぽーん。…のんびり、よろしくね。',bye:'のんびり、ながれていくね。…またね。',go:'のんびり、いってきます。'},
  mystery:{p:1.1,r:0.9,v:6,hi:'すぽーん！ さて、ぼくは何者でしょう？',bye:'この先には、なにがあるのかな？ またね！',go:'なぞの旅へ、いってきまーす！'}};
+const VOICE_SPEED=2; /* 読み上げ全体の速さ（1=元の速さ） */
 let jaVoices=[];const loadVoices=()=>{try{jaVoices=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang))}catch(e){}};
 if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 /* iPhoneは「最初の読み上げ」を指でタップした瞬間に始めないと鳴らないので、最初のタッチで無音の読み上げをして準備しておく */
@@ -870,7 +871,7 @@ function say(text,typeId,queue){
   text=String(text||'').replace(/（笑）|\(笑\)/g,'').replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]/gu,'').trim(); /* 絵文字は読み上げない */
   if(!sndOn||!text||!('speechSynthesis' in window))return;
   try{const c=vOf(typeId),u=new SpeechSynthesisUtterance(text);
-    u.lang='ja-JP';u.pitch=c.p;u.rate=c.r;u.volume=1;
+    u.lang='ja-JP';u.pitch=c.p;u.rate=Math.min(c.r*VOICE_SPEED,10);u.volume=1; /* キャラごとの速さの差はそのまま、全体を VOICE_SPEED 倍に */
     if(!jaVoices.length)loadVoices();
     if(jaVoices.length)u.voice=jaVoices[c.v%jaVoices.length];
     if(!queue&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel(); /* 会話はつづけて読む */ /* Androidは cancel 直後の speak が消えることがあるので、話している時だけ止める */
