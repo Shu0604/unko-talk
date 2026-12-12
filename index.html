@@ -544,7 +544,7 @@ function bristolSvg(shape,color){
 
 const shapeSvg=shapeSvgOld;
 const BZ_TALK={koro:'コロコロに分かれてるよ。水分少なめかも？',gotsu:'ゴツゴツかたまってるよ。ちょっとかため！',hibi:'ひびわれソーセージ。もうすこしでバナナ！',banana:'つるんとバナナ。いちばん理想のかたち！',soft:'ふにゃっとやわらか。まあまあいい感じ！',doro:'どろどろ。おなか、だいじょうぶかな？',water:'みずみたい。おなかを休めてね。',star:'ブリストルスケールにはない、あそび用のかたち。キラッと光るふしぎなキャラが生まれるよ！'};
-const lookCol=()=>['brown','dark'].includes(sel.color)?'pink':sel.color;
+const lookCol=()=>sel.color;
 function updBz(){const b=document.querySelector('#looks [data-v=shape] .bzop');if(b)b.innerHTML=bristolSvg('banana',lookCol())}
 opts('#shapes',SHAPES,'shape',shapeSvg);
 const LOOKS=[{id:'shape',n:'かたちキャラ'},{id:'classic',n:'にこにこうんこ'}];
