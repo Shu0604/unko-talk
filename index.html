@@ -1035,7 +1035,11 @@ const HELP=[['24時間子供SOSダイヤル','0120-0-78310','24時間・子ど�
 let topic=null,awaitAns=null,crisis=false,answers=store.get('unko-answers',[]);
 const dkey=(d=new Date())=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 function saveAns(a,extra={}){if(!topic)return;answers.push({d:dkey(),c:topic.c,q:topic.q,a:String(a).slice(0,40),kind:topic.kind||'text',...extra});answers=answers.slice(-300);store.set('unko-answers',answers)}
-function goodMem(){const g=answers.filter(x=>!x.crisis&&(x.c==='小さないいこと'||x.c==='好きなもの'||x.c==='もしも'||x.c==='視点を変える'||x.c==='考えなおす'));return g[g.length-1]||null}
+/* 「いい思い出」として持ち出してよい答えか。決めつけ・ネガティブな言葉・「わからない」などは思い出にしない */
+const NEG=/無理|できない|向いてない|苦手|失敗|怖|こわ|どうせ|なんて|だから|だし|しなきゃ|べき|嫌|きらい|つらい|しんどい|最悪|むかつく|うざ|ムカ|イライラ|疲れ|つかれ|悲し|かなし|さみし|寂し|ダメ|だめ/;
+const EMPTY=/^(うーん|うん|ない|なし|とくにない|特にない|わからない|わかんない|思いつかない|ひみつ|べつに|別に|まだない|\.+|…+)[。！!？?ー〜]*$/;
+const okMem=x=>{const a=String(x.a||'').replace(/^[🎨\s]+/u,'').trim();return a.length>=2&&!x.crisis&&!x.label&&!CRISIS.test(a)&&!JIBUN.test(a)&&!NEG.test(a)&&!EMPTY.test(a)&&!RULES.some(r=>r.k.test(a))&&!/思いつかない|わからない|まだない/.test(a)};
+function goodMem(){const g=answers.filter(x=>(x.c==='小さないいこと'||x.c==='好きなもの'||x.c==='もしも'||x.c==='視点を変える'||x.c==='考えなおす')&&okMem(x));return g[g.length-1]||null}
 function memLine(){const m=answers.filter(x=>!x.crisis&&x.c!=='自分なんて').slice(-5);return m.length?`\nユーザーが前に答えてくれたこと：${m.map(x=>`「${x.q}」→「${x.a}」`).join('、')}。自然に思い出して触れてよい。`:''}
 function bubbleHTML(html){const m=bubble('');m.querySelector('.b').innerHTML=html;return m}
 function pickQ(exclude){
