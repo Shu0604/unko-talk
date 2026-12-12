@@ -274,12 +274,22 @@ button,.opt,.chip{-webkit-user-select:none;user-select:none}
 input,textarea,select{font-size:max(16px,1em)} /* iPhoneで入力時に画面が勝手に拡大されないように */
 .dexc{overflow-wrap:anywhere}
 .map svg{touch-action:manipulation}
+.more-opt{margin-top:14px;border:2.5px dashed var(--line);border-radius:16px;padding:4px 12px 12px;background:#fffdf9}
+.more-opt summary{cursor:pointer;font-weight:800;padding:10px 0;color:var(--sub);list-style:none}.more-opt summary::-webkit-details-marker{display:none}
+.more-opt summary::before{content:'＋ '}.more-opt[open] summary::before{content:'－ '}
+.scan .egg{font-size:110px;line-height:1.1;display:inline-block;animation:shake .5s infinite}
+.chara.sil{filter:brightness(0) opacity(.2)}
+.skip{font-size:16px;font-weight:800;color:var(--ink);border:2px solid var(--line);border-radius:99px;padding:8px 18px;text-decoration:none;background:#fff}
+#tv{min-width:40px;min-height:36px;font-size:18px}
+.fov .fch{position:relative}.fov .ftag{position:absolute;left:50%;top:100%;transform:translateX(-50%);background:#fff;border:3px solid var(--ink);border-radius:10px;padding:2px 12px;font-weight:900;font-size:20px;white-space:nowrap;box-shadow:3px 3px 0 var(--ink)}
+.flist{display:grid;gap:8px;max-height:320px;overflow:auto}.fl{border-top:1.5px dashed var(--line);padding-top:6px}.fl:first-child{border-top:0;padding-top:0}
+.fl s{font-weight:800;font-size:17px;text-decoration-thickness:2px;text-decoration-color:var(--pink)}.fl span{margin-left:6px}.fl small{display:block;color:var(--sub);font-size:12px}
 @media (max-width:360px){h1{font-size:24px}.opt{font-size:13px}}
 </style>
 </head>
 <body>
 <div class="app">
-<header><b>💩 うんこトーク</b><span style="display:flex;gap:6px;align-items:center;background:none;border:0;padding:0"><button type="button" id="snd" aria-label="効果音のオンオフ" style="background:#fff;border:2px solid var(--line);border-radius:99px;font-size:14px;padding:1px 8px;cursor:pointer">🔊</button><span id="days">はじめまして</span></span></header>
+<header><b>💩 うんこトーク</b><span style="display:flex;gap:6px;align-items:center;background:none;border:0;padding:0"><button type="button" id="tv" aria-label="相棒の声のオンオフ" style="background:#fff;border:2px solid var(--line);border-radius:99px;cursor:pointer">🗣️</button><button type="button" id="snd" aria-label="効果音のオンオフ" style="background:#fff;border:2px solid var(--line);border-radius:99px;font-size:14px;padding:1px 8px;cursor:pointer">🔊</button><span id="days">はじめまして</span></span></header>
 
 <!-- 1 記録 -->
 <section class="view on" id="v1">
@@ -288,18 +298,20 @@ input,textarea,select{font-size:max(16px,1em)} /* iPhoneで入力時に画面が
   <div class="cam"><button type="button" class="btn ghost" id="camOpen" style="flex:1;margin:0">📷 カメラを起動</button><input type="file" id="cam" accept="image/*" capture="environment" hidden><canvas id="camC" width="144" height="144" aria-label="撮った写真"></canvas></div>
   <div class="camv" id="camV" role="dialog" aria-label="カメラ"><p id="camMsg">まんなかに入れて「撮る」を押してね</p><div class="camf"><video id="camVid" playsinline muted autoplay></video><div class="guide" id="camGuide"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="row"><button type="button" class="btn ghost" id="camX">やめる</button><button type="button" class="btn pink" id="camShot">📸 撮る</button></div></div>
   <p class="auto" id="auto">写真はスマホの中だけで読み取り、保存も送信もしません。</p>
-  <div class="lbl">かたち</div><div class="opts" id="shapes"></div><div class="lbl">キャラのみため</div><div class="opts" id="looks"></div>
+  <div class="lbl">かたちをえらぶ（写真を撮ったら自動で入るよ）</div><div class="opts" id="shapes"></div>
+  <details class="more-opt" id="moreOpt"><summary>もっとくわしく（いろ・気分・DNAキット）</summary>
   <div class="lbl">いろ</div><div class="opts" id="colors"></div>
   <div class="lbl">出たときの気分</div><div class="opts" id="moods"></div>
-  <label class="kit"><input type="checkbox" id="kit"><span>🧬 DNA検査キットの結果も読み込む<small>月1回くらい。属レベルで6種類の菌のバランスを調べます（キットを撮らない時はデモ値）</small></span></label>
+  <label class="kit"><input type="checkbox" id="kit"><span>🧬 DNA検査キットの結果も読み込む<small>月1回くらい。おなかにいる代表的な6種類の菌のバランスがわかります（キットを撮らない時はお試しの値）</small></span></label>
   <div class="kitbox" id="kitBox"><button type="button" class="btn mint" id="kitOpen" style="margin-top:0">🧬 キットをカメラで読み取る</button><div id="kitPrev"></div><p class="auto" id="kitNote">キットの6つの窓を、左から順に枠に合わせて撮ってね。色が濃い窓ほど、その菌が多いよ。</p></div>
-  <button class="btn" id="go">相棒を生む</button>
-  <button class="btn ghost" id="demo">発表デモ用：図鑑にサンプルを入れる</button>
+  </details>
+  <button class="btn" id="go">💩 相棒を生む</button>
+  <button class="btn ghost" id="demo" hidden>発表デモ用：図鑑にサンプルを入れる</button>
 </section>
 
 <!-- 2 分析 -->
 <section class="view" id="v2">
-  <div class="scan"><div class="chara" id="eggC"></div><h2 id="scanTxt">ワイヤレス通信中…</h2></div>
+  <div class="scan"><div class="egg" id="eggC" aria-hidden="true">🚽</div><h2 id="scanTxt">ワイヤレス通信中…</h2></div>
   <div class="card"><div class="stats" id="meters"></div></div>
   <p class="small" id="scanNote"></p>
 </section>
@@ -315,14 +327,13 @@ input,textarea,select{font-size:max(16px,1em)} /* iPhoneで入力時に画面が
   </div>
   <div class="card stage" id="stGenes" data-s="遺伝子がでた！"><div id="pgenes"></div></div>
   <div class="stage" data-s="からだのヒントがでた！"><div id="hints"></div></div>
-  <div class="stage" data-s="うん勢がでた！"><div class="fortune" id="fortune" style="margin-top:0;font-size:17px"></div></div>
   <div class="stage" data-s="すぽーん！相棒が生まれた！">
     <div class="lbl">この子に名前をつけてね</div>
     <div class="nickrow"><input type="text" id="nick" maxlength="12" placeholder="例：もりお"><button type="button" class="dice" id="dice" aria-label="名前をランダムに決める">🎲</button></div>
     <button class="btn pink" id="talk">話してみる</button>
   </div>
   <button class="btn pushbtn" id="push">💪 ふんばる！</button>
-  <button type="button" class="skip" id="skip">ぜんぶ一気に出す</button>
+  <button type="button" class="skip" id="skip">⏩ ぜんぶ一気に出す</button>
 </section>
 
 <!-- 4 会話 -->
@@ -337,7 +348,7 @@ input,textarea,select{font-size:max(16px,1em)} /* iPhoneで入力時に画面が
 <section class="view" id="v5">
   <h1>手放したい言葉を、<br>いっしょに流そう</h1>
   <p class="lead">流したい言葉は書きかえてもOK。</p>
-  <input type="text" id="labelInp" maxlength="20">
+  <input type="text" id="labelInp" maxlength="20" placeholder="例：どうせ自分なんて">
   <div class="toilet" id="toilet"><div class="chara" id="flushC"></div><div class="word" id="flushW"></div></div>
   <button class="btn" id="flush">流す 🚽</button>
   <div id="result"></div>
@@ -364,6 +375,7 @@ input,textarea,select{font-size:max(16px,1em)} /* iPhoneで入力時に画面が
   <h1>相棒のたび</h1>
   <p class="lead">行き先の都道府県や国をえらんで、相棒を旅に送り出そう。旅先から、写真とクイズつきの手紙が届くよ。</p>
   <div id="tripBox"></div>
+  <button type="button" class="btn ghost" id="tripMore" hidden>📮 旅の思い出・理由さがしクイズ</button>
 </section>
 
 <!-- 管理者：検証データ（URLの末尾に #admin） -->
@@ -378,7 +390,6 @@ input,textarea,select{font-size:max(16px,1em)} /* iPhoneで入力時に画面が
   <button data-go="v1" class="on"><span>✍️</span>きろく</button>
   <button data-go="v6"><span>📖</span>図鑑</button>
   <button data-go="v9"><span>🌏</span>たび</button>
-  <button data-go="v7"><span>⚔️</span>バトル</button>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -407,8 +418,10 @@ function charaStyle(t){
   return `background-image:url('${S.src}');background-size:${S.W/S.cw*100}% ${S.H/S.ch*100}%;background-position:${px}% ${py}%`;
 }
 const chara=(t,extra='')=>{const sv=t.bz?bristolSvg(t.bz,t.col):'';return sv?`<div class="chara bz" role="img" aria-label="${esc(t.name)}"${extra}>${sv}</div>`:`<div class="chara${t.rbw?' rbw':''}" style="${charaStyle(t)}" role="img" aria-label="${esc(t.name)}"${extra}></div>`};
-const PT=()=>({...T(pal.type),rbw:pal.color==='rainbow',bz:pal.look==='classic'?null:pal.shape,col:pal.color});
-const TL=id=>{const d=dex.filter(x=>x.type===id).slice(-1)[0];return {...T(id),rbw:!!(d&&d.rbw),bz:d&&d.look!=='classic'&&d.shape,col:d&&d.color}};
+/* キャラの見た目は「かたちキャラ」に統一。昔の記録や、まだいない性格は、その性格の代表のかたちで出す */
+const REP={challenger:'banana',smile:'hibi',dreamer:'soft',grumpy:'gotsu',calm:'water',mystery:'star'};
+const PT=()=>({...T(pal.type),rbw:pal.color==='rainbow',bz:pal.shape||REP[pal.type],col:pal.color});
+const TL=id=>{const d=dex.filter(x=>x.type===id).slice(-1)[0];return {...T(id),rbw:!!(d&&d.rbw),bz:(d&&d.shape&&d.shape!=='swirl'&&d.shape)||REP[id],col:(d&&d.color)||'brown'}};
 const setChara=(el,t)=>{const sv=t.bz?bristolSvg(t.bz,t.col):'';el.innerHTML=sv;el.classList.toggle('bz',!!sv);if(sv)el.removeAttribute('style');else el.setAttribute('style',charaStyle(t));el.classList.toggle('rbw',!sv&&!!t.rbw);el.setAttribute('role','img');el.setAttribute('aria-label',t.name)};
 const T=id=>TYPES.find(t=>t.id===id);
 
@@ -427,7 +440,7 @@ const COLORS=[{id:'brown',n:'ちゃいろ',c:'#a86b45'},{id:'yellow',n:'きい�
 const MOODS=[{id:'good',n:'スッキリ',e:'😆'},{id:'meh',n:'ふつう',e:'🙂'},{id:'hard',n:'がんばった',e:'😤'}];
 const SHAPE2TYPE={koro:'grumpy',gotsu:'grumpy',hibi:'smile',banana:'challenger',soft:'dreamer',doro:'dreamer',water:'calm',star:'mystery',swirl:'smile'};
 
-const sel={shape:'banana',color:'brown',mood:'good',look:store.get('unko-look','shape')};
+const sel={shape:'banana',color:'brown',mood:'good',look:'shape'}; /* 見た目は「かたちキャラ」に統一 */
 /* ===== 写真から色を読む（端末内だけで処理・保存しない） ===== */
 let photo=null; // {auto:'brown'|..., warn:'red'|'black'|'pale'|null}
 function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;
@@ -567,8 +580,6 @@ const lookCol=()=>sel.color;
 function updBz(){const b=document.querySelector('#looks [data-v=shape] .bzop');if(b)b.innerHTML=bristolSvg('banana',lookCol())}
 opts('#shapes',SHAPES,'shape',shapeSvg);
 const LOOKS=[{id:'shape',n:'かたちキャラ'},{id:'classic',n:'にこにこうんこ'}];
-opts('#looks',LOOKS,'look',o=>`<div class="bzop">${o.id==='classic'?chara(T('smile')):bristolSvg('banana',lookCol())}</div>`);
-$('#looks').addEventListener('click',()=>setTimeout(()=>store.set('unko-look',sel.look)));
 opts('#colors',COLORS,'color',o=>`<div class="sw" style="background:${o.c}"></div>`);
 opts('#moods',MOODS,'mood',o=>`<div style="font-size:28px;line-height:1.3">${o.e}</div>`);
 $('#shapes').addEventListener('click',()=>setTimeout(updBz));$('#colors').addEventListener('click',()=>setTimeout(updBz));setTimeout(updBz);
@@ -672,8 +683,9 @@ $('#cam').onchange=e=>{
 
 /* ===== 画面切替 ===== */
 const show=id=>{if(id!=='v3')hush();document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
-  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===id||(id.match(/v[2-5]/)&&b.dataset.go==='v1')));
-  scrollTo(0,0);if(id==='v6')renderDex();if(id==='v7')battleMenu();if(id==='v9')renderTrip()};
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===id||(id.match(/v[2-5]/)&&b.dataset.go==='v1')||(id==='v7'&&b.dataset.go==='v9')));
+  scrollTo(0,0);if(id==='v6')renderDex();if(id==='v7')tripExtra();if(id==='v9'){renderTrip();$('#tripMore').hidden=!dex.length}};
+$('#tripMore').onclick=()=>show('v7');
 document.querySelector('nav.tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.go)};
 
 /* ===== 図鑑データ ===== */
@@ -723,7 +735,7 @@ const sfx={
 };
 const flushSound=()=>sfx.flush();
 /* ボタンを押したら自動で音と振動 */
-document.addEventListener('click',e=>{const b=e.target.closest('button,.opt,label.kit');if(!b||b.id==='snd'||b.id==='flush'||b.id==='camShot')return;
+document.addEventListener('click',e=>{const b=e.target.closest('button,.opt,label.kit');if(!b||b.id==='snd'||b.id==='tv'||b.id==='flush'||b.id==='camShot')return;
   if(b.classList.contains('opt'))sfx.pick();else sfx.tap()},true);
 updDays();
 $('#snd').textContent=sndOn?'🔊':'🔇';$('#snd').onclick=()=>{sndOn=!sndOn;store.set('unko-sound',sndOn);$('#snd').textContent=sndOn?'🔊':'🔇';if(sndOn)sfx.pick()};
@@ -800,7 +812,7 @@ $('#go').onclick=()=>{
   const kit=$('#kit').checked;
   research.push({t:new Date().toISOString(),photo:!!photo,auto:photo?photo.auto:'',autoShape:photo&&photo.shape||'',warn:photo&&photo.warn||'',color:sel.color,shape:sel.shape,mood:sel.mood,kit,kitPhoto:kit&&!!kitGenes,genes:kit&&kitGenes?kitGenes.join('/'):''});store.set('unko-research',research);
   pal={type:SHAPE2TYPE[sel.shape],...sel,genes:kit?(kitGenes||readKit()):null,kitPhoto:kit&&!!kitGenes};
-  show('v2');setChara($('#eggC'),PT());
+  show('v2');
   const photoHtml=`<div class="meter"><span>${photo?'📷 写真から読めたこと':'✍️ えらんだこと'}</span><div>かたち：<b style="float:none">${nameOf(SHAPES,sel.shape)}</b>　いろ：<b style="float:none">${nameOf(COLORS,sel.color)}</b></div></div>`;
   $('#meters').innerHTML=photoHtml+(kit?`<div class="lbl" style="margin:6px 0 0">🧬 ${pal.kitPhoto?'キットの写真から読んだ':'6種類の'}菌のバランス${pal.kitPhoto?'':'（デモ値）'}</div>`+GENERA.map((x,i)=>`<div class="meter"><span>${x.n}</span><b>${pal.genes[i]}%</b><div class="bar"><i data-w="${pal.genes[i]}" style="background:${x.c}"></i></div></div>`).join(''):'');
   $('#scanNote').textContent=(kit?'':'🧬 DNAキットを使うと、見た目ではわからない中身（6種類の菌のバランス）が相棒の「遺伝子」になるよ。')+'※体調の目安とキャラづくり用です。医療の診断ではありません。';
@@ -814,9 +826,9 @@ const NICKS=['もりお','うんぴ','バナお','つるり','ぷりん','もこ
 $('#dice').onclick=()=>{const n=NICKS[Math.floor(Math.random()*NICKS.length)];$('#nick').value=n;toast('「'+n+'」はどう？')};
 function born(){
   const t=T(pal.type);
-  setChara($('#heroC'),PT());if(pal.color==='rainbow')setTimeout(()=>toast('🌈 にじいろのうんこが生まれた！'),600);
+  setChara($('#heroC'),PT());$('#heroC').classList.add('sil'); /* 生まれるまではシルエット */
   $('#ptype').textContent=t.name;
-  $('#plv').textContent=`図鑑 ${countOf(t.id)}体目 → この子で${countOf(t.id)+1}体目`;
+  $('#plv').textContent=countOf(t.id)?`この性格のなかま ${countOf(t.id)+1}体目`:'🆕 はじめての性格！';
   $('#pdesc').textContent=t.desc;
   $('#pstats').innerHTML=`<div class="small">${photo?'📷':'✍️'} かたち：${nameOf(SHAPES,sel.shape)}／いろ：${nameOf(COLORS,sel.color)}／気分：${nameOf(MOODS,sel.mood)}</div>`;
   if(pal.genes){
@@ -825,12 +837,11 @@ function born(){
     <p class="small" style="margin:8px 0 0">${twin?`図鑑の「${esc(twin.nick)}」と見た目はそっくり。でも中身は <b>${geneDiff(pal.genes,twin.genes)}%</b> ちがう。`:`見た目は同じ「${esc(t.name)}」でも、このバランスはきみだけ。`}<br>うんこはみんな似て見える。でも、ひとつとして同じ中身はない。</p>`;
   }else $('#pgenes').innerHTML='';
   $('#hints').innerHTML=healthHints();
-  const f=FORTUNES[(seedOf(sel.shape+sel.color+sel.mood+new Date().toDateString()))%FORTUNES.length];pal.fortune=f;
-  $('#fortune').innerHTML=`🔮 <b>今日のうん勢：${f[0]}</b><br>${f[1]}`;
   $('#nick').value='';
   stages=[...document.querySelectorAll('#v3 .stage')].filter(el=>el.id!=='stGenes'||pal.genes);
   document.querySelectorAll('#v3 .stage').forEach(el=>el.classList.remove('on'));
-  stageN=0;$('#v3lead').textContent='ん…なにか出そう…';$('#push').hidden=false;$('#skip').hidden=false;updPush();
+  quickBirth=dex.length>0; /* 2回目からは1回ふんばるだけで生まれる */
+  stageN=0;$('#v3lead').textContent='ん…なにか出そう…';$('#push').hidden=false;$('#skip').hidden=quickBirth;updPush();
   show('v3');sfx.born();
 }
 /* ===== 声（ブラウザの読み上げ機能。キャラごとに高さ・速さ・声を変える） ===== */
@@ -848,23 +859,28 @@ let voiceReady=false;
 const unlockVoice=()=>{if(voiceReady||!('speechSynthesis' in window))return;voiceReady=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}loadVoices()};
 document.addEventListener('touchend',unlockVoice,{capture:true,passive:true});document.addEventListener('click',unlockVoice,true); /* iPhoneは touchend / click だけが「ユーザーの操作」とみなされる */
 const vOf=typeId=>VOICE[typeId]||VOICE.calm;
-function say(text,typeId){
+/* 会話の声は、効果音（🔊）とは別に 🗣️ でオンオフできる */
+let talkOn=store.get('unko-talkvoice',true);
+const updTv=()=>{$('#tv').textContent=talkOn?'🗣️':'🤐';$('#tv').setAttribute('aria-pressed',talkOn)};
+function say(text,typeId,queue){
+  text=String(text||'').replace(/（笑）|\(笑\)/g,'').replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]/gu,'').trim(); /* 絵文字は読み上げない */
   if(!sndOn||!text||!('speechSynthesis' in window))return;
   try{const c=vOf(typeId),u=new SpeechSynthesisUtterance(text);
     u.lang='ja-JP';u.pitch=c.p;u.rate=c.r;u.volume=1;
     if(!jaVoices.length)loadVoices();
     if(jaVoices.length)u.voice=jaVoices[c.v%jaVoices.length];
-    if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel(); /* Androidは cancel 直後の speak が消えることがあるので、話している時だけ止める */
+    if(!queue&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel(); /* 会話はつづけて読む */ /* Androidは cancel 直後の speak が消えることがあるので、話している時だけ止める */
     if(speechSynthesis.paused)speechSynthesis.resume();
     speechSynthesis.speak(u)}catch(e){}
 }
 /* ほかの画面に移ったら読み上げを止める */
 function hush(){try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
+updTv();$('#tv').onclick=()=>{talkOn=!talkOn;store.set('unko-talkvoice',talkOn);updTv();if(!talkOn)hush();toast(talkOn?'🗣️ 相棒の声：オン':'🤐 相棒の声：オフ（効果音はそのまま）')};
 /* ===== ふんばって少しずつ出す ===== */
-let stages=[],stageN=0;
+let stages=[],stageN=0,quickBirth=false;
 const FUNN=['ふんっ！','んんん〜っ！','ぬおおっ！','ふんぬっ！','もうひと息っ！'];
-const updPush=()=>{const left=stages.length-stageN;$('#push').textContent=left>1?`💪 ふんばる！（あと${left}回）`:'💪 さいごのひとふんばり！'};
+const updPush=()=>{const left=stages.length-stageN;$('#push').textContent=quickBirth?'💪 ふんばる！':left>1?`💪 ふんばる！（あと${left}回）`:'💪 さいごのひとふんばり！'};
 function pushOnce(quiet){
   if(stageN>=stages.length)return;
   const el=stages[stageN++],last=stageN>=stages.length;
@@ -875,10 +891,10 @@ function pushOnce(quiet){
     if(navigator.vibrate)try{navigator.vibrate(last?[60,40,120]:40)}catch(e){}
   }
   setTimeout(()=>{el.classList.add('on');$('#v3lead').textContent=el.dataset.s;
-    if(last){$('#push').hidden=true;$('#skip').hidden=true;if(!quiet)burst(['💩','✨','🎉','⭐'])}else updPush();
+    if(last){$('#push').hidden=true;$('#skip').hidden=true;$('#heroC').classList.remove('sil');if(pal.color==='rainbow')toast('🌈 にじいろのうんこが生まれた！');if(!quiet)burst(['💩','✨','🎉','⭐'])}else updPush();
     if(!quiet)(last?el:$('#push')).scrollIntoView({behavior:'smooth',block:last?'nearest':'end'})},quiet?0:420);
 }
-$('#push').onclick=()=>pushOnce(false);
+$('#push').onclick=()=>{if(quickBirth)while(stageN<stages.length-1)pushOnce(true);pushOnce(false)};
 $('#skip').onclick=()=>{while(stageN<stages.length)pushOnce(true);$('#v3lead').textContent='すぽーん！相棒が生まれた！';say((VOICE[pal.type]||VOICE.calm).hi,pal.type)};
 
 /* ===== 会話 ===== */
@@ -889,11 +905,12 @@ async function getSample(){
   return sample;
 }
 let history=[],turn=0,label='',busy=false;
-function bubble(text,me){
+function bubble(text,me,silent){
   const m=document.createElement('div');m.className='msg'+(me?' me':'');
   m.innerHTML=(me?'':chara(PT()))+'<div class="b"></div>';
   m.querySelector('.b').textContent=text;
-  $('#chat').append(m);m.scrollIntoView({block:'end',behavior:'smooth'});return m;
+  $('#chat').append(m);m.scrollIntoView({block:'end',behavior:'smooth'});
+  if(!me&&!silent&&text&&talkOn&&pal)say(text,pal.type,true);return m;
 }
 /* 返事を考えている間に相棒が言うセリフ */
 const THINK=['いま考えてる途中だよ…','うーん、ちょっと待ってね…','ふむふむ、おなかの中で考え中…','なるほどね…いま言葉にしてるとこ…'];
@@ -1029,10 +1046,17 @@ async function askQ(q){
   if(q.kind)setPick(q.kind);
   else setChips([...q.ex.map(t=>({t})),{t:'ほかの質問がいい 🔄',a:'next'}]);
 }
+/* どの質問のあとでも、さいごは「流す」にたどり着けるようにする */
 function endChips(){
-  const c=[{t:'もうひとつ質問して！',a:'next',main:true},{t:'きょうはここまで 👋',a:'bye'}];
-  if(topic&&(topic.moya||topic.label))c.unshift({t:'いっしょに流す 🚽',a:'flush',main:true});
+  const c=[{t:'流したい言葉を決める 🚽',a:'flushask',main:true},{t:'もうひとつ質問して！',a:'next'},{t:'きょうはここまで 👋',a:'bye'}];
+  if(topic&&(topic.moya||topic.label))c[0]={t:'いっしょに流す 🚽',a:'flush',main:true};
   setChips(c);
+}
+const FLUSH_IDEAS=['どうせ自分なんて','学生だからまだ早い','失敗したら終わり','普通はこうするべき','もう遅い'];
+function askFlush(){
+  bubble('さいごに、きょう流したい言葉ある？「自分なんて〇〇」みたいな決めつけでも、モヤモヤでもいいよ。');
+  const own=label?[label]:[];
+  setChips([...[...new Set([...own,...FLUSH_IDEAS])].slice(0,5).map(t=>({t,a:'lab'})),{t:'✏️ 自分で書く',a:'labw',main:true},{t:'きょうは流さない 👋',a:'bye'}]);
 }
 async function onPick(v){
   setChips([]);const kind=topic.kind,P=PICK[kind];let shown=v,react='へえ〜！',extra={};
@@ -1043,7 +1067,7 @@ async function onPick(v){
   bubble(shown,true);history.push({role:'user',content:shown});saveAns(shown,extra);awaitAns=null;turn++;
   await wait(600);bubble(react);await wait(700);bubble(FOLLOW['言葉じゃなくていい'][0]);
   history.push({role:'assistant',content:react+FOLLOW['言葉じゃなくていい'][0]});
-  setChips([{t:'ひみつ 🤫',a:'secret'},{t:'もうひとつ質問して！',a:'next'},{t:'きょうはここまで 👋',a:'bye'}]);
+  setChips([{t:'流したい言葉を決める 🚽',a:'flushask',main:true},{t:'ひみつ 🤫',a:'secret'},{t:'もうひとつ質問して！',a:'next'},{t:'きょうはここまで 👋',a:'bye'}]);
 }
 function crisisReply(){
   crisis=true;
@@ -1053,10 +1077,10 @@ function crisisReply(){
   setChips([{t:'もう少し話を聞いて',a:'listen'},{t:'きょうはここまで 👋',a:'bye'}]);
 }
 /* 会話のあと：画面いっぱいのトイレで相棒がうずに乗って流れていく */
-function flushShow(msg,done,speech){
+function flushShow(msg,done,speech,word){
   const o=document.createElement('div');o.className='fov';o.setAttribute('role','dialog');o.setAttribute('aria-label','相棒が流れていくよ');
   const sp=[...Array(12)].map((_,i)=>{const a=i/12*Math.PI*2,r=140+(i%3)*40;return `<i class="fsp" style="--x:${Math.round(Math.cos(a)*r)}px;--y:${Math.round(Math.sin(a)*r)}px;animation-delay:${(2.4+i%4*.08).toFixed(2)}s">💧</i>`}).join('');
-  o.innerHTML=`<div class="jaa">ジャーーッ！</div><div class="fbowl"><div class="fwater"></div><div class="fch"><div class="chara"></div></div>${sp}</div><div class="fmsg">${esc(msg)}</div><button class="dskip" type="button">スキップ</button>`;
+  o.innerHTML=`<div class="jaa">ジャーーッ！</div><div class="fbowl"><div class="fwater"></div><div class="fch"><div class="chara"></div>${word?`<span class="ftag">${esc(word)}</span>`:''}</div>${sp}</div><div class="fmsg">${esc(msg)}</div><button class="dskip" type="button">スキップ</button>`;
   document.body.appendChild(o);setChara(o.querySelector('.chara'),PT());
   say(speech||vOf(pal.type).bye,pal.type);
   let end=false;const fin=()=>{if(end)return;end=true;o.classList.add('out');setTimeout(()=>{o.remove();done&&done()},400)};
@@ -1088,6 +1112,9 @@ $('#chips').onclick=async e=>{
   const p=e.target.closest('[data-pick]');if(p&&!busy)return onPick(p.dataset.pick);
   const c=e.target.closest('.chip');if(!c||busy)return;const a=c.dataset.a;
   if(a==='flush')return goFlush();
+  if(a==='flushask'){setChips([]);return askFlush()}
+  if(a==='lab'){label=c.textContent;return goFlush()}
+  if(a==='labw'){label='';goFlush();$('#labelInp').value='';$('#flushW').textContent='　';setTimeout(()=>$('#labelInp').focus(),300);return}
   if(a==='next'){setChips([]);bubble('じゃあ、つぎの質問！');return askQ(pickQ(topic))}
   if(a==='bye'){setChips([]);return byeTalk()}
   if(a==='dex')return show('v6');
@@ -1102,7 +1129,7 @@ $('#send').onsubmit=async e=>{
   if(CRISIS.test(text)){if(awaitAns){saveAns(text,{crisis:1});awaitAns=null}await wait(500);return crisisReply()}
   if(awaitAns){saveAns(text);awaitAns=null}
   busy=true;
-  const tm=bubble(THINK[Math.floor(Math.random()*THINK.length)]);tm.classList.add('typing');const b=tm.querySelector('.b');
+  const tm=bubble(THINK[Math.floor(Math.random()*THINK.length)],false,true);tm.classList.add('typing');const b=tm.querySelector('.b');
   let reply='';
   const s=await getSample();
   if(s){
@@ -1114,6 +1141,7 @@ $('#send').onsubmit=async e=>{
   }
   if(!reply){await wait(700);reply=ruleReply(text)}
   tm.classList.remove('typing');b.textContent=reply;history.push({role:'assistant',content:reply});busy=false;
+  if(talkOn)say(reply,pal.type,true);
   if(crisis){setChips([{t:'きょうはここまで 👋',a:'bye'}]);return}
   if(topic&&topic.label||label){
     const ending=/流れたく|流されたく/.test(reply);
@@ -1136,7 +1164,7 @@ $('#labelInp').oninput=e=>$('#flushW').textContent=e.target.value||'　';
 const GIFTS=['まだ途中のひと','ためしてみるひと','何度でも出なおすひと','においで覚えられるひと','あしたも出てくるひと','形がまだないひと','寄り道がうまいひと'];
 $('#flush').onclick=()=>{
   label=$('#labelInp').value.trim()||'自分なんて';
-  $('#toilet').classList.add('flush');$('#flush').hidden=true;flushShow(`「${label}」といっしょに流れていくよ〜`,()=>$('#result').scrollIntoView({behavior:'smooth',block:'start'}),`「${label}」は、ボクがもっていくね。${vOf(pal.type).bye}`);
+  $('#toilet').classList.add('flush');$('#flush').hidden=true;flushShow(`「${label}」といっしょに流れていくよ〜`,()=>$('#result').scrollIntoView({behavior:'smooth',block:'start'}),`「${label}」は、ボクがもっていくね。${vOf(pal.type).bye}`,label);
   const date=new Date().toLocaleDateString('ja-JP');
   const before=lvOf(pal.type);
   const gift=GIFTS[(dex.length+label.length)%GIFTS.length];
@@ -1147,7 +1175,7 @@ $('#flush').onclick=()=>{
     <div>流した言葉：<s>${esc(label)}</s></div><div class="big">きょうのきみは<br>「${esc(gift)}」</div>
     <div class="small">この名前は${esc(pal.nick)}からの贈りもの。気に入らなければ、明日また流せばいい。</div></div>
     ${up?`<div class="card" style="margin-top:12px;background:#fff6d6;text-align:center"><div class="big">🎉 レベルアップ！</div>${esc(T(pal.type).name)}が Lv.${lvOf(pal.type)} になった！</div>`:''}
-    <p style="text-align:center;font-weight:800;margin:16px 0 0">📖 図鑑に登録しました</p>
+    <p style="text-align:center;font-weight:800;margin:16px 0 0">🚽 これまでに流した言葉：${dex.filter(d=>d.label).length}こ<br><span class="small">図鑑でいつでも見かえせるよ</span></p>
     <button class="btn" id="toDex">図鑑を見る</button>
     <button class="btn mint" id="share">結果をシェアする</button>
     <button class="btn ghost" id="again">あしたのうんこでまた会おう</button>`;
@@ -1171,7 +1199,7 @@ const HOSTS=[
  {e:'🫓',name:'食べさせ合う家',rule:'相手の口にごはんを運ぶ',pc:['人の口にごはんを運んでる！？ はずかしくない…？','それは「あなたを大事に思ってるよ」っていう気持ちの伝え方なんだって。','ぼくも一口もらったら、なんだか家族になれた気がした。','やさしさの形って、言葉だけじゃないんだ。'],value:'エチオピアでは、相手の口に食べ物を運ぶ「グルシャ」が愛情のしるし',msg:['人の口にごはんを！？','大事に思う気持ちなんだって','家族になれた気がした','エチオピアでは愛情のしるし'],ph:[['🫓','😳','🙌'],['🫓','💞','👐'],['🫓','🤗','🏠'],['💞','🌍','💡']],bg:'#fff0e6,#ffb38f'},
  {e:'🐟',name:'においの強い発酵食の町',rule:'においの強い発酵食が大好き',pc:['うっ、すごいにおい…くさい！','町の人はこのにおいを「おいしそう！」って言ってる。','鼻をつまんで一口…あれ、深い味！','ぼくだって、においで嫌われがち。「くさい」で決めつけられるつらさ、知ってたのに。'],value:'日本の納豆やくさやも、においが強い発酵食品。海外の人がおどろくこともある',msg:['うっ、すごいにおい！','町の人は「おいしそう」だって','あれ、深い味！','納豆もにおいの強い食べ物'],ph:[['🐟','🤢','💨'],['🐟','😍','🏘️'],['🐟','😋','✨'],['💩','🐟','💡']],bg:'#e6f6fb,#8fd0e6'}];
 const STAGE=['とまどい','よく見てみた','やってみた','わかった'],BIAS=[90,65,40,15];
-const DUR=[['発表デモ（1分）',60e3,'demo'],['2日（朝とお昼に1通ずつ）',0,'m2'],['4日（毎朝1通）',0,'m4']];
+const DUR=[['1分',60e3,'demo']]; /* 旅は1分で4通届く。すぐ体験できるように1つにしぼった */
 /* 手紙は朝7〜9時ごろ（うんこが出やすい時間）に届く。デモだけは1分で4通 */
 const hash01=n=>{const x=Math.sin(n%1e7+1)*1e4;return x-Math.floor(x)};
 const morningMode=t=>t&&(t.mode==='m2'||t.mode==='m4');
@@ -1184,7 +1212,7 @@ function schedOf(t){
 const tripEnd=t=>morningMode(t)?schedOf(t)[3]:t.start+t.dur;
 const fmtT=ts=>{const d=new Date(ts);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
 function pcPhoto(h,i,tid,ts){const [a,b,c]=h.ph[i];
-  return `<figure class="photo"><div class="ph" style="background:linear-gradient(160deg,${h.bg})" role="img" aria-label="旅先の写真"><span class="p1">${a}</span><span class="p2">${b}</span><span class="p3">${c}</span><div class="me">${chara(T(tid))}</div>${ts?`<span class="ts">📷 ${fmtT(ts)}</span>`:''}</div><figcaption>${esc(h.msg[i])}</figcaption></figure>`}
+  return `<figure class="photo"><div class="ph" style="background:linear-gradient(160deg,${h.bg})" role="img" aria-label="旅先の写真"><span class="p1">${a}</span><span class="p2">${b}</span><span class="p3">${c}</span><div class="me">${chara(TL(tid))}</div>${ts?`<span class="ts">📷 ${fmtT(ts)}</span>`:''}</div><figcaption>${esc(h.msg[i])}</figcaption></figure>`}
 const FIRST=[['😖','ありえない…',90],['🤔','ちょっと気になる',60],['😆','やってみたい！',25]];
 const AFTER=[['😖','やっぱりありえない',90],['🤔','まだちょっと気になる',60],['🙂','わかる気がしてきた',30],['😆','やってみたい！',15]];
 let trip=store.get('unko-trip',null),trips=store.get('unko-trips',[]),tsel={type:null,host:null,first:null,dur:0},tripTimer=null;
@@ -1536,7 +1564,7 @@ function renderTrip(){
   ${jp?'':`<input type="search" id="dQ" placeholder="🔍 国の名前でさがす（例：ケニア）" value="${esc(dq)}" autocomplete="off">`}
   <div class="spots" id="dList">${list.length?list.map(x=>`<button type="button" class="chip${x.id===dsel.id?' on':''}" data-d="${x.id}">${x.e} ${esc(x.n)}${vis.includes(dsel.k+':'+x.id)?' ✅':''}</button>`).join(''):'<span class="small">見つからなかったよ</span>'}</div>
   <div class="dsel">${sel?`<span class="e">${sel.e}</span><div><b>${esc(sel.n)}</b>に行く！<div class="small">${jp?sel.reg+'地方':sel.reg}・旅先から、クイズつきの手紙が届くよ</div></div>`:'<div class="small">地図か一覧から、行き先をえらんでね</div>'}</div>
-  <div class="lbl">どれくらい行く？</div><div class="opts" id="tDur">${DUR.map((d,i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${tsel.dur===i}">${d[0]}</button>`).join('')}</div><p class="small" style="margin:4px 0 0">📮 手紙は朝7〜9時ごろ（うんこが出やすい時間）に写真つきで届くよ。「2日」はお昼12時ごろにも1通。デモは1分で4通。</p>
+  <div id="tDur" hidden></div><p class="small" style="margin:10px 0 0">📮 1分の旅で、写真とクイズつきの手紙が4通届くよ。</p>
   <button class="btn pink" id="tGo"${sel?'':' disabled'}>🚽 いってらっしゃい！</button>
   ${trips.length?`<div class="log"><b>たびのきろく</b><br>${trips.slice(-6).reverse().map(r=>r.dest?`${esc(r.date)}　${esc(r.nick)} → ${esc(r.e||'')}${esc(r.name)}（クイズ ${r.score}/3）`:`${esc(r.date)}　${esc(r.nick)} → ${esc(HOSTS[r.host].name)}`).join('<br>')}</div>`:''}`;
   const save=()=>store.set('unko-dsel',dsel);
@@ -1639,7 +1667,7 @@ function renderAwayOld(){
   const h=HOSTS[trip.host],now=Date.now(),sch=schedOf(trip),end=tripEnd(trip),f=Math.min(1,(now-trip.start)/(end-trip.start)),n=sch.filter(x=>x<=now).length,done=now>=end;
   const drawn=$('#tripBox').dataset.n;
   if(!$('#awayMain')){$('#tripBox').innerHTML='<div id="awayMain"></div><div id="mapArea"></div>';renderMap()}
-  $('#awayMain').innerHTML=`<div class="away">${chara(T(trip.type))}<span class="e">${h.e}</span></div>
+  $('#awayMain').innerHTML=`<div class="away">${chara(TL(trip.type))}<span class="e">${h.e}</span></div>
   <p class="v3lead" style="font-size:20px">${done?`${esc(trip.nick)}が帰ってきた！`:`${esc(trip.nick)}は「${esc(h.name)}」に滞在中`}</p>
   <div class="card"><div class="meter"><span>旅の進みぐあい</span><b>${done?'おわり！':left(end-now)}</b><div class="bar"><i style="width:${Math.round(f*100)}%"></i></div></div>
   <div class="meter bias" style="margin-top:8px"><span>${esc(trip.nick)}の「決めつけメーター」</span><b>${n?BIAS[n-1]:100}</b><div class="bar"><i style="width:${n?BIAS[n-1]:100}%"></i></div></div>
@@ -1655,7 +1683,7 @@ function renderAwayOld(){
 }
 function welcomeOld(){
   const h=HOSTS[trip.host];burst(['🎁','🏠','💩','✨']);
-  $('#tripBox').innerHTML=`<div class="away">${chara(T(trip.type))}<span class="e">🎁</span></div>
+  $('#tripBox').innerHTML=`<div class="away">${chara(TL(trip.type))}<span class="e">🎁</span></div>
   <div class="gift"><div class="small">${esc(trip.nick)}が持って帰ってきた、おみやげの価値観</div><div class="big">「${esc(h.value)}」</div><div>${esc(h.pc[3])}</div></div>
   <div class="lbl">出発前、きみは「${esc(h.rule)}」を<br>「${esc(FIRST.find(f=>f[2]===trip.before)[1])}」と思ってたね。いまはどう？</div>
   <div class="feel" id="tAfter">${AFTER.map(f=>`<button type="button" class="opt" data-v="${f[2]}"><div>${f[0]}</div>${f[1]}</button>`).join('')}</div>
@@ -1737,15 +1765,19 @@ function renderDex(){
   bar.innerHTML=`<div class="small">コンプリート率 ${found}/${TYPES.length}種（${pct}%）${pct===100?' 🎉 全種コンプリート！':''}</div><div class="dexbar"><i style="width:${pct}%"></i></div>`;
   $('#dex').innerHTML=TYPES.map(t=>{const n=countOf(t.id),lv=lvOf(t.id),k=n%3;
     return `<div class="dexc${n?'':' locked'}">${n?`<span class="lv">Lv.${lv}</span>`:''}${lv>1?'<span class="crown">👑</span>':''}
-    <div style="transform:scale(${n?Math.min(1+(lv-1)*.08,1.25):1})">${chara(t)}</div>
+    <div style="transform:scale(${n?Math.min(1+(lv-1)*.08,1.25):1})">${chara(TL(t.id))}</div>
     <b>${n?esc(t.name):'？？？'}</b><div class="cnt">${[0,1,2].map(i=>`<i class="${i<k?'on':''}"></i>`).join('')}</div><div class="small">${n}体${n?`・あと${3-k}体でLv.${lv+1}`:''}</div></div>`}).join('');
   let sb=$('#dexShape');if(!sb){sb=document.createElement('div');sb.id='dexShape';$('#dex').after(sb)}
   const shF=SHAPES.filter(o=>dex.some(d=>d.shape===o.id)).length;
   sb.innerHTML=`<div class="lbl" style="margin-top:16px">💩 かたち図鑑（ブリストルスケール）　${shF}/${SHAPES.length}</div><div class="dex">${SHAPES.map(o=>{const ds=dex.filter(d=>d.shape===o.id),last=ds[ds.length-1];
     return `<div class="dexc${ds.length?'':' locked'}"><div class="chara bz">${bristolSvg(o.id,last?last.color:'brown')}</div><b>${ds.length?esc(o.n.replace('？','')):'？？？'}</b><div class="small">${o.b?'タイプ'+o.b:'あそび'}・${ds.length}体</div></div>`}).join('')}</div>`;
+  let fw=$('#flushLog');if(!fw){fw=document.createElement('div');fw.id='flushLog';$('#dexBar').before(fw)}
+  const fl=dex.filter(d=>d.label);
+  fw.innerHTML=`<div class="card mem" style="margin:0 0 14px"><div class="lbl" style="margin-top:0">🚽 これまでに流した言葉　<span class="tag" style="font-size:15px">${fl.length}こ</span></div>${fl.length?`<div class="flist">${fl.slice().reverse().map(d=>`<div class="fl"><s>${esc(d.label)}</s><span>→ 「${esc(d.gift)}」</span><small>${esc(d.date)}・${esc(d.nick)}</small></div>`).join('')}</div>`:'<div class="small">相棒と話したあと、手放したい言葉を流すと、ここにたまっていくよ。</div>'}</div>`;
   renderMem();
   $('#dexLog').innerHTML=dex.length?'<b>きろく</b><br>'+dex.slice(-8).reverse().map(d=>`${esc(d.date)}　${esc(d.nick)}（${esc(T(d.type).name)}）— ${d.label?`<s>${esc(d.label)}</s>`:`💬${esc(d.talk||'おしゃべり')}`} → 「${esc(d.gift)}」${d.genes?genesBar(d.genes,1):''}`).join('<br>'):'まだ誰もいないよ。きろくから相棒を生もう！';
 }
+if(/demo/.test(location.search+location.hash))$('#demo').hidden=false; /* 発表デモ用ボタンは URL に ?demo をつけた時だけ出す */
 $('#demo').onclick=()=>{
   if(store.get('unko-demo',false)){toast('サンプルはもう入ってるよ');return}
   store.set('unko-demo',true);
@@ -1760,6 +1792,8 @@ const SECRETS=['学生だから','田舎だから','もう大人だから','自�
 const wins=()=>store.get('unko-wins',{quiz:0,fight:0});
 function addWin(k){const w=wins();w[k]++;store.set('unko-wins',w)}
 const setBattleHead=(h,l)=>{$('#v7 h1').textContent=h;$('#battleLead').textContent=l};
+/* バトルはタブから外した（アプリの軸「決めつけを外す」に集中）。旅のおまけ（思い出・理由さがし）だけ「たび」から開ける */
+function tripExtra(){const tid=(trip&&trip.type)||tsel.type||(dex.length?dex[dex.length-1].type:null);if(!tid){show('v9');return}tripMenu(tid)}
 function battleMenu(){
   setBattleHead('バトル＆たび','相棒をえらんで遊ぼう。');
   if(!dex.length){$('#battleBox').innerHTML='<p>まだ相棒がいないよ。まずは「きろく」から相棒を生もう！</p>';return}
@@ -1782,11 +1816,11 @@ const RANK=[[6,'あたりまえマスター 🏆','どの「へん」にも理�
 function tripMenu(tid){
   setBattleHead('旅のゲーム','旅でふれた「あたりまえ」で遊んだり、思い出を見かえしたりしよう。');
   const n=trips.filter(r=>r.type===tid).length;
-  $('#battleBox').innerHTML=`<div class="hero"><div class="chara bob" style="${charaStyle(T(tid))};width:140px"></div></div>
+  $('#battleBox').innerHTML=`<div class="hero"><div class="bob" style="width:140px;margin:0 auto">${chara(TL(tid))}</div></div>
   <button class="btn" id="g1" style="background:#7a5cff">🧭 理由さがしクイズ<br><span style="font-size:14px;font-weight:400">いろんな「あたりまえ」の理由を当てよう</span></button>
   <button class="btn mint" id="g2">📮 旅の思い出（${n}回分）<br><span style="font-size:14px;font-weight:400">おみやげの価値観と手紙のアルバム</span></button>
   <button class="btn ghost" id="bk">もどる</button>`;
-  $('#g1').onclick=()=>tripGame(tid);$('#g2').onclick=()=>memories(tid);$('#bk').onclick=battleMenu;
+  $('#g1').onclick=()=>tripGame(tid);$('#g2').onclick=()=>memories(tid);$('#bk').onclick=()=>show('v9');
 }
 function tripGame(tid){
   setBattleHead('旅のゲーム','いろんな「あたりまえ」の理由をさがそう。決めつけの答えにだまされないでね！');
@@ -1795,7 +1829,7 @@ function tripGame(tid){
   function ask(){
     const hi=order[q],h=HOSTS[hi],w=WHY[hi];
     const opts=[{t:w.ok,ok:1},...w.ng.map(x=>({t:x,ok:0}))].sort(()=>Math.random()-.5);
-    $('#battleBox').innerHTML=`${dots()}<div style="display:flex;gap:10px;align-items:center"><div style="width:72px">${chara(t)}</div><div class="small">第${q+1}問／全${order.length}問</div><span style="font-size:44px;margin-left:auto">${h.e}</span></div>
+    $('#battleBox').innerHTML=`${dots()}<div style="display:flex;gap:10px;align-items:center"><div style="width:72px">${chara(TL(tid))}</div><div class="small">第${q+1}問／全${order.length}問</div><span style="font-size:44px;margin-left:auto">${h.e}</span></div>
     <div class="qz">「${esc(h.name)}」では、${esc(h.rule)}のがあたりまえ。<br>どうしてだと思う？</div>
     <div class="ans" id="ans">${opts.map((o,i)=>`<button type="button" class="chip" data-i="${i}">${esc(o.t)}</button>`).join('')}</div><div id="fbk"></div>`;
     $('#ans').onclick=e=>{const b=e.target.closest('.chip');if(!b||res[q]!=null)return;const o=opts[+b.dataset.i];res[q]=!!o.ok;
@@ -1809,7 +1843,7 @@ function tripGame(tid){
     const n=res.filter(Boolean).length,r=RANK.find(x=>n>=x[0]);
     const best=store.get('unko-tripgame-best',0);if(n>best)store.set('unko-tripgame-best',n);
     if(n>=4)burst(['🏆','🌏','💩','✨']);
-    $('#battleBox').innerHTML=`${dots()}<div class="hero"><div class="chara bob" style="${charaStyle(t)};width:150px"></div></div>
+    $('#battleBox').innerHTML=`${dots()}<div class="hero"><div class="bob" style="width:150px;margin:0 auto">${chara(TL(tid))}</div></div>
     <div style="text-align:center"><div class="small">${order.length}問中</div><div style="font-size:44px;font-weight:800;line-height:1.1">${n}問せいかい</div>
     <div class="tag" style="margin-top:8px">${r[1]}</div><p style="margin:10px 0 0">${r[2]}</p><p class="small">自己ベスト：${Math.max(n,best)}問</p></div>
     <div class="row"><button class="btn pink" id="ag">もう一回</button><button class="btn mint" id="tt">🌏 たびに出す</button></div><button class="btn ghost" id="bk">もどる</button>`;
@@ -1843,7 +1877,7 @@ const WORDS=[['学生だから','school'],['理系だから','school ability'],[
 const MAXQ=10,has=(x,k)=>x.a.includes(k);
 function quizBattle(tid){
   setBattleHead('質問バトル','「決めつけの言葉」を、はい／いいえの質問で10回以内に当てるゲーム。');
-  $('#battleBox').innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div style="width:80px">${chara(T(tid))}</div><div>どっちが当てる？</div></div>
+  $('#battleBox').innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div style="width:80px">${chara(TL(tid))}</div><div>どっちが当てる？</div></div>
   <div class="row"><button class="btn pink" id="qm1" style="flex:1">🙋 きみが当てる</button><button class="btn mint" id="qm2" style="flex:1">💩 相棒が当てる</button></div>
   <p class="small">ことばの候補（${WORDS.length}こ）：${WORDS.map(x=>x.w).join('・')}</p><button class="btn ghost" id="bk">もどる</button>`;
   $('#qm1').onclick=()=>quizYouGuess(tid);$('#qm2').onclick=()=>quizPartnerGuess(tid);$('#bk').onclick=battleMenu;
@@ -1854,7 +1888,7 @@ const quizEnd=(win,msg,used=10)=>{if(win){addWin('quiz');burst(['🎉','❓','�
 function quizYouGuess(tid){
   const secret=WORDS[Math.floor(Math.random()*WORDS.length)];let used=0;const out=new Set(),asked=new Set();
   const draw=(line='')=>{
-    $('#battleBox').innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div style="width:72px">${chara(T(tid))}</div><div><b>のこり ${MAXQ-used} 回</b><br><span class="small">質問も、はずれの答えも1回ずつ使うよ</span></div></div>
+    $('#battleBox').innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div style="width:72px">${chara(TL(tid))}</div><div><b>のこり ${MAXQ-used} 回</b><br><span class="small">質問も、はずれの答えも1回ずつ使うよ</span></div></div>
     <p style="font-weight:800;min-height:1.5em">${line}</p>
     <div class="lbl">質問する</div><div class="chips" id="qq">${QS.map(([k,q])=>`<button type="button" class="chip" data-k="${k}" ${asked.has(k)?'disabled style="opacity:.35"':''}>${q}</button>`).join('')}</div>
     <div class="lbl">答える（ちがうと思うものは消えていくよ）</div><div class="chips" id="qa">${WORDS.map((x,i)=>`<button type="button" class="chip" data-i="${i}" ${out.has(i)?'disabled style="opacity:.25;text-decoration:line-through"':''}>${x.w}</button>`).join('')}</div>`;
@@ -1876,14 +1910,14 @@ function quizPartnerGuess(tid){
     if(!cand.length)return quizEnd(false,`${nm}「あれ？ どの言葉にも合わない…答えがまちがってたかも？」`);
     if(used>=MAXQ)return quizEnd(false,`${nm}「10回じゃ当てられなかった…くやしい！」 きみの勝ち。`);
     if(cand.length===1){const g=cand[0];used++;
-      $('#battleBox').innerHTML=`<div class="hero"><div class="chara bob" style="${charaStyle(T(tid))};width:120px"></div></div><p class="big" style="text-align:center">「${g.w}」でしょ！</p><div class="row"><button class="btn pink" id="y" style="flex:1">せいかい</button><button class="btn ghost" id="n" style="flex:1">ちがう</button></div>`;
+      $('#battleBox').innerHTML=`<div class="hero"><div class="bob" style="width:120px;margin:0 auto">${chara(TL(tid))}</div></div><p class="big" style="text-align:center">「${g.w}」でしょ！</p><div class="row"><button class="btn pink" id="y" style="flex:1">せいかい</button><button class="btn ghost" id="n" style="flex:1">ちがう</button></div>`;
       $('#y').onclick=()=>quizEnd(true,`${nm}が${used}回で当てた！ 言葉はちゃんと質問すれば、正体が見えてくる。`);
       $('#n').onclick=()=>{cand=cand.filter(x=>x!==g);next()};return}
     /* いちばん候補を半分に分けられる質問をえらぶ */
     let best=null,score=-1;for(const [k,q] of QS){if(asked.has(k))continue;const y=cand.filter(x=>has(x,k)).length,s=Math.min(y,cand.length-y);if(s>score){score=s;best=[k,q]}}
     if(!best||score===0){const g=cand[Math.floor(Math.random()*cand.length)];cand=[g,...cand.filter(x=>x!==g)];cand.length=1;return next()}
     asked.add(best[0]);used++;
-    $('#battleBox').innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div style="width:72px">${chara(T(tid))}</div><div><b>${used}問目</b>（のこり ${MAXQ-used}）<br><span class="small">候補はあと ${cand.length} こ</span></div></div>
+    $('#battleBox').innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div style="width:72px">${chara(TL(tid))}</div><div><b>${used}問目</b>（のこり ${MAXQ-used}）<br><span class="small">候補はあと ${cand.length} こ</span></div></div>
     <p class="big">「${best[1]}」</p><div class="row"><button class="btn pink" id="y" style="flex:1">はい</button><button class="btn ghost" id="n" style="flex:1">いいえ</button></div>`;
     const ans=v=>{cand=cand.filter(x=>has(x,best[0])===v);next()};$('#y').onclick=()=>ans(true);$('#n').onclick=()=>ans(false);
   };
@@ -1902,7 +1936,7 @@ function fightBattle(tid){
   let atk;const nextAtk=()=>{atk=FOE_ATK[Math.floor(Math.random()*3)];atk.line=atk.lines[Math.floor(Math.random()*3)]};nextAtk();
   const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
   const draw=msg=>{
-    $('#battleBox').innerHTML=`<div class="vs"><div><div id="me">${chara(T(tid))}</div><div class="hp"><i id="hp0" style="width:${hp[0]}%"></i></div><small>Lv.${myLv}　HP ${hp[0]}</small></div><b>VS</b><div><div id="foe">${chara(foe)}</div><div class="hp"><i id="hp1" style="width:${hp[1]}%"></i></div><small>${esc(foe.name)}　HP ${hp[1]}</small></div></div>
+    $('#battleBox').innerHTML=`<div class="vs"><div><div id="me">${chara(TL(tid))}</div><div class="hp"><i id="hp0" style="width:${hp[0]}%"></i></div><small>Lv.${myLv}　HP ${hp[0]}</small></div><b>VS</b><div><div id="foe">${chara(foe)}</div><div class="hp"><i id="hp1" style="width:${hp[1]}%"></i></div><small>${esc(foe.name)}　HP ${hp[1]}</small></div></div>
     <p class="small" style="margin:6px 0 0">ターン ${turn}/${MAXT}${charge?'　🔥ためている（次のこうげき2倍）':''}</p>
     <p id="blog" style="min-height:2.6em;font-weight:700;margin:4px 0">${msg}</p>
     <div class="card" style="padding:8px 12px;margin:0 0 8px;background:#fff4e0">💬 ${esc(foe.name)}がかまえている：「${atk.line}」</div>
