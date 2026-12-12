@@ -274,6 +274,7 @@ button,.opt,.chip{-webkit-user-select:none;user-select:none}
 input,textarea,select{font-size:max(16px,1em)} /* iPhoneで入力時に画面が勝手に拡大されないように */
 .dexc{overflow-wrap:anywhere}
 .map svg{touch-action:manipulation}
+.kitmain{border-color:var(--mint);background:#eefaf6}
 .more-opt{margin-top:14px;border:2.5px dashed var(--line);border-radius:16px;padding:4px 12px 12px;background:#fffdf9}
 .more-opt summary{cursor:pointer;font-weight:800;padding:10px 0;color:var(--sub);list-style:none}.more-opt summary::-webkit-details-marker{display:none}
 .more-opt summary::before{content:'＋ '}.more-opt[open] summary::before{content:'－ '}
@@ -299,12 +300,12 @@ input,textarea,select{font-size:max(16px,1em)} /* iPhoneで入力時に画面が
   <div class="camv" id="camV" role="dialog" aria-label="カメラ"><p id="camMsg">まんなかに入れて「撮る」を押してね</p><div class="camf"><video id="camVid" playsinline muted autoplay></video><div class="guide" id="camGuide"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="row"><button type="button" class="btn ghost" id="camX">やめる</button><button type="button" class="btn pink" id="camShot">📸 撮る</button></div></div>
   <p class="auto" id="auto">写真はスマホの中だけで読み取り、保存も送信もしません。</p>
   <div class="lbl">かたちをえらぶ（写真を撮ったら自動で入るよ）</div><div class="opts" id="shapes"></div>
-  <details class="more-opt" id="moreOpt"><summary>もっとくわしく（いろ・気分・DNAキット）</summary>
+  <details class="more-opt" id="moreOpt"><summary>もっとくわしく（いろ・気分）</summary>
   <div class="lbl">いろ</div><div class="opts" id="colors"></div>
   <div class="lbl">出たときの気分</div><div class="opts" id="moods"></div>
-  <label class="kit"><input type="checkbox" id="kit"><span>🧬 DNA検査キットの結果も読み込む<small>月1回くらい。おなかにいる代表的な6種類の菌のバランスがわかります（キットを撮らない時はお試しの値）</small></span></label>
-  <div class="kitbox" id="kitBox"><button type="button" class="btn mint" id="kitOpen" style="margin-top:0">🧬 キットをカメラで読み取る</button><div id="kitPrev"></div><p class="auto" id="kitNote">キットの6つの窓を、左から順に枠に合わせて撮ってね。色が濃い窓ほど、その菌が多いよ。</p></div>
   </details>
+  <label class="kit kitmain"><input type="checkbox" id="kit"><span>🧬 DNA検査キットの結果も読み込む<small>月1回くらい。おなかにいる代表的な6種類の菌のバランスがわかります（キットを撮らない時はお試しの値）</small></span></label>
+  <div class="kitbox" id="kitBox"><button type="button" class="btn mint" id="kitOpen" style="margin-top:0">🧬 キットをカメラで読み取る</button><div id="kitPrev"></div><p class="auto" id="kitNote">キットの6つの窓を、左から順に枠に合わせて撮ってね。色が濃い窓ほど、その菌が多いよ。</p></div>
   <button class="btn" id="go">💩 相棒を生む</button>
   <button class="btn ghost" id="demo" hidden>発表デモ用：図鑑にサンプルを入れる</button>
 </section>
@@ -327,6 +328,7 @@ input,textarea,select{font-size:max(16px,1em)} /* iPhoneで入力時に画面が
   </div>
   <div class="card stage" id="stGenes" data-s="遺伝子がでた！"><div id="pgenes"></div></div>
   <div class="stage" data-s="からだのヒントがでた！"><div id="hints"></div></div>
+  <div class="stage" data-s="うん勢がでた！"><div class="fortune" id="fortune" style="margin-top:0;font-size:17px"></div></div>
   <div class="stage" data-s="すぽーん！相棒が生まれた！">
     <div class="lbl">この子に名前をつけてね</div>
     <div class="nickrow"><input type="text" id="nick" maxlength="12" placeholder="例：もりお"><button type="button" class="dice" id="dice" aria-label="名前をランダムに決める">🎲</button></div>
@@ -837,10 +839,12 @@ function born(){
     <p class="small" style="margin:8px 0 0">${twin?`図鑑の「${esc(twin.nick)}」と見た目はそっくり。でも中身は <b>${geneDiff(pal.genes,twin.genes)}%</b> ちがう。`:`見た目は同じ「${esc(t.name)}」でも、このバランスはきみだけ。`}<br>うんこはみんな似て見える。でも、ひとつとして同じ中身はない。</p>`;
   }else $('#pgenes').innerHTML='';
   $('#hints').innerHTML=healthHints();
+  const f=FORTUNES[(seedOf(sel.shape+sel.color+sel.mood+new Date().toDateString()))%FORTUNES.length];pal.fortune=f;
+  $('#fortune').innerHTML=`🔮 <b>今日のうん勢：${f[0]}</b><br>${f[1]}`;
   $('#nick').value='';
   stages=[...document.querySelectorAll('#v3 .stage')].filter(el=>el.id!=='stGenes'||pal.genes);
   document.querySelectorAll('#v3 .stage').forEach(el=>el.classList.remove('on'));
-  quickBirth=dex.length>0; /* 2回目からは1回ふんばるだけで生まれる */
+  quickBirth=false; /* ふんばるは毎回すべての段階を出す */
   stageN=0;$('#v3lead').textContent='ん…なにか出そう…';$('#push').hidden=false;$('#skip').hidden=quickBirth;updPush();
   show('v3');sfx.born();
 }
