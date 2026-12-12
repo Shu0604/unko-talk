@@ -9,6 +9,11 @@
 <meta property="og:title" content="うんこトーク">
 <meta property="og:description" content="今日のうんこから相棒が生まれる。話して、決めつけを流して、図鑑に集めよう。">
 <meta name="theme-color" content="#fff8ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="うんこトーク">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💩</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
@@ -256,6 +261,20 @@ nav.tabs button.on{color:var(--ink)}
 .note{padding:8px 0;border-top:1.5px dashed var(--line)}.note:first-of-type{border-top:0}
 .ask{margin:16px 0 12px;padding:16px;border:3px solid var(--ink);border-radius:18px;background:#fff6d6;box-shadow:4px 4px 0 var(--ink)}.ask textarea{width:100%;box-sizing:border-box;border:2px solid var(--ink);border-radius:12px;padding:10px;font:inherit;margin:4px 0 8px}.fold summary{cursor:pointer;font-weight:800}
 .think{margin:8px 0 4px;padding:8px 10px;border-radius:10px;background:#eef6ff;border:2px solid #b9dcff;font-size:14px;line-height:1.5}
+/* ===== スマホ向けの調整（iPhone・Android） ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,.opt,.chip,label,a,[data-d],[data-s]{touch-action:manipulation}
+button,.opt,.chip{-webkit-user-select:none;user-select:none}
+.opt{font-size:14px;padding:8px 3px;line-height:1.35;text-wrap:balance;letter-spacing:-.02em}
+#snd{min-width:40px;min-height:36px;font-size:18px!important}
+#go{position:sticky;bottom:calc(78px + env(safe-area-inset-bottom));z-index:4}
+.app{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.fov,.depart,.camv{padding-top:env(safe-area-inset-top)}
+.fov .dskip,.depart .dskip{min-height:44px;min-width:88px}
+input,textarea,select{font-size:max(16px,1em)} /* iPhoneで入力時に画面が勝手に拡大されないように */
+.dexc{overflow-wrap:anywhere}
+.map svg{touch-action:manipulation}
+@media (max-width:360px){h1{font-size:24px}.opt{font-size:13px}}
 </style>
 </head>
 <body>
@@ -652,7 +671,7 @@ $('#cam').onchange=e=>{
 };
 
 /* ===== 画面切替 ===== */
-const show=id=>{document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
+const show=id=>{if(id!=='v3')hush();document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===id||(id.match(/v[2-5]/)&&b.dataset.go==='v1')));
   scrollTo(0,0);if(id==='v6')renderDex();if(id==='v7')battleMenu();if(id==='v9')renderTrip()};
 document.querySelector('nav.tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.go)};
@@ -782,11 +801,11 @@ $('#go').onclick=()=>{
   research.push({t:new Date().toISOString(),photo:!!photo,auto:photo?photo.auto:'',autoShape:photo&&photo.shape||'',warn:photo&&photo.warn||'',color:sel.color,shape:sel.shape,mood:sel.mood,kit,kitPhoto:kit&&!!kitGenes,genes:kit&&kitGenes?kitGenes.join('/'):''});store.set('unko-research',research);
   pal={type:SHAPE2TYPE[sel.shape],...sel,genes:kit?(kitGenes||readKit()):null,kitPhoto:kit&&!!kitGenes};
   show('v2');setChara($('#eggC'),PT());
-  const photoHtml=`<div class="meter"><span>📷 写真から読めたこと</span><div>かたち：<b style="float:none">${nameOf(SHAPES,sel.shape)}</b>　いろ：<b style="float:none">${nameOf(COLORS,sel.color)}</b></div></div>`;
+  const photoHtml=`<div class="meter"><span>${photo?'📷 写真から読めたこと':'✍️ えらんだこと'}</span><div>かたち：<b style="float:none">${nameOf(SHAPES,sel.shape)}</b>　いろ：<b style="float:none">${nameOf(COLORS,sel.color)}</b></div></div>`;
   $('#meters').innerHTML=photoHtml+(kit?`<div class="lbl" style="margin:6px 0 0">🧬 ${pal.kitPhoto?'キットの写真から読んだ':'6種類の'}菌のバランス${pal.kitPhoto?'':'（デモ値）'}</div>`+GENERA.map((x,i)=>`<div class="meter"><span>${x.n}</span><b>${pal.genes[i]}%</b><div class="bar"><i data-w="${pal.genes[i]}" style="background:${x.c}"></i></div></div>`).join(''):'');
   $('#scanNote').textContent=(kit?'':'🧬 DNAキットを使うと、見た目ではわからない中身（6種類の菌のバランス）が相棒の「遺伝子」になるよ。')+'※体調の目安とキャラづくり用です。医療の診断ではありません。';
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#meters .bar i').forEach(i=>i.style.width=i.dataset.w+'%')));
-  const TX=kit?['写真から形と色を読み取り中…','キットの色の変化を読み取り中…','菌のバランスから性格をつくっています…']:['写真から形と色を読み取り中…','性格をつくっています…'];let k=0;
+  const rd=photo?'写真から形と色を読み取り中…':'えらんだ形と色をたしかめ中…';const TX=kit?[rd,'キットの色の変化を読み取り中…','菌のバランスから性格をつくっています…']:[rd,'性格をつくっています…'];let k=0;
   $('#scanTxt').textContent=TX[0];
   const t=setInterval(()=>{$('#scanTxt').textContent=TX[++k%TX.length]},kit?900:700);
   setTimeout(()=>{clearInterval(t);scanning=false;$('#go').disabled=false;born()},kit?3000:1600);
@@ -799,7 +818,7 @@ function born(){
   $('#ptype').textContent=t.name;
   $('#plv').textContent=`図鑑 ${countOf(t.id)}体目 → この子で${countOf(t.id)+1}体目`;
   $('#pdesc').textContent=t.desc;
-  $('#pstats').innerHTML=`<div class="small">📷 かたち：${nameOf(SHAPES,sel.shape)}／いろ：${nameOf(COLORS,sel.color)}／気分：${nameOf(MOODS,sel.mood)}</div>`;
+  $('#pstats').innerHTML=`<div class="small">${photo?'📷':'✍️'} かたち：${nameOf(SHAPES,sel.shape)}／いろ：${nameOf(COLORS,sel.color)}／気分：${nameOf(MOODS,sel.mood)}</div>`;
   if(pal.genes){
     const twin=dex.filter(d=>d.type===t.id&&d.genes).slice(-1)[0];
     $('#pgenes').innerHTML=`<div class="lbl" style="margin:10px 0 0">🧬 この子の遺伝子（菌のバランス）</div>${genesBar(pal.genes)}<div class="legend">${GENERA.map((x,i)=>`<span style="--c:${x.c}">${x.n} ${pal.genes[i]}%</span>`).join('')}</div>
@@ -816,21 +835,32 @@ function born(){
 }
 /* ===== 声（ブラウザの読み上げ機能。キャラごとに高さ・速さ・声を変える） ===== */
 const VOICE={
- challenger:{p:1.3,r:1.25,v:0,hi:'すぽーん！ よっしゃ、まっすぐ行くぜ！'},
- smile:{p:1.7,r:1.1,v:2,hi:'すぽーん！ やっほー、きみの応援団だよ！'},
- dreamer:{p:1.5,r:0.8,v:7,hi:'すぽーん… ふわぁ、いい夢みてたの。'},
- grumpy:{p:0.7,r:1.0,v:5,hi:'すぽーん。…べ、べつに会いたかったわけじゃないし。'},
- calm:{p:0.9,r:0.7,v:4,hi:'すぽーん。…のんびり、よろしくね。'},
- mystery:{p:1.1,r:0.9,v:6,hi:'すぽーん！ さて、ぼくは何者でしょう？'}};
+ challenger:{p:1.3,r:1.25,v:0,hi:'すぽーん！ よっしゃ、まっすぐ行くぜ！',bye:'よっしゃ、いってくるぜ！ またな！',go:'いってきまーす！ 全速力だぜ！'},
+ smile:{p:1.7,r:1.1,v:2,hi:'すぽーん！ やっほー、きみの応援団だよ！',bye:'きょうもたのしかった！ ばいばーい！',go:'いってきまーす！ おみやげ話、まっててね！'},
+ dreamer:{p:1.5,r:0.8,v:7,hi:'すぽーん… ふわぁ、いい夢みてたの。',bye:'ふわぁ… またいい夢で、あおうね。',go:'ふわぁ… ゆめの国へ、いってきます。'},
+ grumpy:{p:0.7,r:1.0,v:5,hi:'すぽーん。…べ、べつに会いたかったわけじゃないし。',bye:'…べ、べつにさみしくないし。…またな。',go:'…ちょっと行ってくる。べつに心配しなくていいし。'},
+ calm:{p:0.9,r:0.7,v:4,hi:'すぽーん。…のんびり、よろしくね。',bye:'のんびり、ながれていくね。…またね。',go:'のんびり、いってきます。'},
+ mystery:{p:1.1,r:0.9,v:6,hi:'すぽーん！ さて、ぼくは何者でしょう？',bye:'この先には、なにがあるのかな？ またね！',go:'なぞの旅へ、いってきまーす！'}};
 let jaVoices=[];const loadVoices=()=>{try{jaVoices=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang))}catch(e){}};
 if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+/* iPhoneは「最初の読み上げ」を指でタップした瞬間に始めないと鳴らないので、最初のタッチで無音の読み上げをして準備しておく */
+let voiceReady=false;
+const unlockVoice=()=>{if(voiceReady||!('speechSynthesis' in window))return;voiceReady=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}loadVoices()};
+document.addEventListener('touchend',unlockVoice,{capture:true,passive:true});document.addEventListener('click',unlockVoice,true); /* iPhoneは touchend / click だけが「ユーザーの操作」とみなされる */
+const vOf=typeId=>VOICE[typeId]||VOICE.calm;
 function say(text,typeId){
-  if(!sndOn||!('speechSynthesis' in window))return;
-  try{const c=VOICE[typeId]||VOICE.calm,u=new SpeechSynthesisUtterance(text);
+  if(!sndOn||!text||!('speechSynthesis' in window))return;
+  try{const c=vOf(typeId),u=new SpeechSynthesisUtterance(text);
     u.lang='ja-JP';u.pitch=c.p;u.rate=c.r;u.volume=1;
+    if(!jaVoices.length)loadVoices();
     if(jaVoices.length)u.voice=jaVoices[c.v%jaVoices.length];
-    speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+    if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel(); /* Androidは cancel 直後の speak が消えることがあるので、話している時だけ止める */
+    if(speechSynthesis.paused)speechSynthesis.resume();
+    speechSynthesis.speak(u)}catch(e){}
 }
+/* ほかの画面に移ったら読み上げを止める */
+function hush(){try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
 /* ===== ふんばって少しずつ出す ===== */
 let stages=[],stageN=0;
 const FUNN=['ふんっ！','んんん〜っ！','ぬおおっ！','ふんぬっ！','もうひと息っ！'];
@@ -914,8 +944,8 @@ function ruleReply(text){
     return `そっか〜。でもボクは、キミが前に「${gm.a}」って教えてくれたの覚えてるよ。そういうキミもいるんだよね。その「自分なんて」は、いつ貼られたラベルだと思う？`}
   if(topic&&!topic.label&&!RULES.some(r=>r.k.test(text))){
     const r=topic.moya?SOFTR[turn%SOFTR.length]:REACT[(turn+text.length)%REACT.length];
-    const f=FOLLOW[topic.c]||GENERIC;const q=pick(f);used.add(q);
-    return turn>=2?r+'教えてくれてありがとう！':r+q}
+    const f=topic.fu||FOLLOW[topic.c]||GENERIC;const q=pick(f);used.add(q);
+    return turn>=2?r+(/ありがとう/.test(r)?'':'教えてくれてありがとう！'):r+q}
   for(const r of RULES){if(r.k.test(text)){if(!label)label=r.label;const a=pick(r.r),q=pick(r.q);used.add(a);used.add(q);return a+q}}
   const a=SOFT[turn%SOFT.length],q=pick(GENERIC);used.add(q);return a+q;
 }
@@ -937,7 +967,7 @@ const OPENQ=[
  {c:'好きなもの',fav:1,q:'好きなにおいってある？',me:'ボクにそれ聞く？…まあ、せっけんのにおいは好きだよ（笑）',ex:['雨のにおい','パン屋さん','洗濯したての服']},
  {c:'もしも',q:'もし明日、なんでもひとつ上手になれるとしたら何がいい？',me:'ボクは泳ぎ！いつも流されてばっかりだから',ex:['歌','絵','料理']},
  {c:'もしも',q:'もし動物になれるなら、どの動物になって何をしたい？',me:'ボクはフンコロガシになって、なかまに会いに行きたい！',ex:['ねこになって昼寝','鳥になって空を飛ぶ','イルカになって泳ぐ']},
- {c:'もしも',q:'10年後のキミが、今のキミに手紙を書くとしたら、最初の一文は何かな？',me:'10年後のボクはもう流れてるかも（笑）でもきっと「よく出てきたね」って書くよ',ex:['大丈夫だよ','がんばってるね','それでいいよ']},
+ {c:'もしも',fu:['その手紙、つづきにはなんて書いてありそう？','その一文、いまのキミが聞いたらどんな気持ち？'],q:'10年後のキミが、今のキミに手紙を書くとしたら、最初の一文は何かな？',me:'10年後のボクはもう流れてるかも（笑）でもきっと「よく出てきたね」って書くよ',ex:['大丈夫だよ','がんばってるね','それでいいよ']},
  {c:'視点を変える',q:'今日いちばん頑張ってたのは、キミの体のどこだと思う？',me:'ボクは、キミの腸だと思う！ボクをここまで運んでくれたし',ex:['足','目','頭']},
  {c:'視点を変える',q:'最近会った人の中で「この人おもしろいな」って思ったのはだれ？どこが？',me:'ボクは、たびで会った人たちがみんなおもしろかった！',ex:['友だち','家族','先生']},
  {c:'視点を変える',q:'いつも通る道で、まだ気づいてないものってありそう？',me:'ボクはいつも同じ管を通るけど、たぶん見落としてるものだらけ！',ex:['看板','小さい花','ねこ']},
@@ -1023,15 +1053,16 @@ function crisisReply(){
   setChips([{t:'もう少し話を聞いて',a:'listen'},{t:'きょうはここまで 👋',a:'bye'}]);
 }
 /* 会話のあと：画面いっぱいのトイレで相棒がうずに乗って流れていく */
-function flushShow(msg,done){
+function flushShow(msg,done,speech){
   const o=document.createElement('div');o.className='fov';o.setAttribute('role','dialog');o.setAttribute('aria-label','相棒が流れていくよ');
   const sp=[...Array(12)].map((_,i)=>{const a=i/12*Math.PI*2,r=140+(i%3)*40;return `<i class="fsp" style="--x:${Math.round(Math.cos(a)*r)}px;--y:${Math.round(Math.sin(a)*r)}px;animation-delay:${(2.4+i%4*.08).toFixed(2)}s">💧</i>`}).join('');
   o.innerHTML=`<div class="jaa">ジャーーッ！</div><div class="fbowl"><div class="fwater"></div><div class="fch"><div class="chara"></div></div>${sp}</div><div class="fmsg">${esc(msg)}</div><button class="dskip" type="button">スキップ</button>`;
   document.body.appendChild(o);setChara(o.querySelector('.chara'),PT());
+  say(speech||vOf(pal.type).bye,pal.type);
   let end=false;const fin=()=>{if(end)return;end=true;o.classList.add('out');setTimeout(()=>{o.remove();done&&done()},400)};
   setTimeout(()=>{try{flushSound()}catch(e){}},600);
   setTimeout(()=>{o.querySelector('.fmsg').classList.add('on');burst(['💧','🫧','✨'],.6)},3300);
-  setTimeout(fin,5000);o.querySelector('.dskip').onclick=fin;
+  setTimeout(fin,5000);o.querySelector('.dskip').onclick=()=>{hush();fin()};
 }
 function byeTalk(){
   const before=lvOf(pal.type),date=new Date().toLocaleDateString('ja-JP');
@@ -1086,10 +1117,10 @@ $('#send').onsubmit=async e=>{
   if(crisis){setChips([{t:'きょうはここまで 👋',a:'bye'}]);return}
   if(topic&&topic.label||label){
     const ending=/流れたく|流されたく/.test(reply);
-    if(ending||turn>=4){
+    if(ending||turn>=(aiOn?4:2)){ /* AIなし（ルール応答）のときは2往復で区切る。入力しか手段がない状態にしない */
       if(!ending){await wait(700);bubble('ねえ、そろそろぼく、流れたくなってきたかも。きみはどうする？')}
       setChips([{t:'いっしょに流す 🚽',a:'flush',main:true},{t:'もう少し話す',a:'more'},{t:'ほかの質問がいい 🔄',a:'next'}]);
-      if(turn>=4)turn=1;
+      if(!ending)turn=0;
     }
   }else if(turn>=2){endChips()}
 };
@@ -1105,7 +1136,7 @@ $('#labelInp').oninput=e=>$('#flushW').textContent=e.target.value||'　';
 const GIFTS=['まだ途中のひと','ためしてみるひと','何度でも出なおすひと','においで覚えられるひと','あしたも出てくるひと','形がまだないひと','寄り道がうまいひと'];
 $('#flush').onclick=()=>{
   label=$('#labelInp').value.trim()||'自分なんて';
-  $('#toilet').classList.add('flush');$('#flush').hidden=true;flushShow(`「${label}」といっしょに流れていくよ〜`,()=>$('#result').scrollIntoView({behavior:'smooth',block:'start'}));
+  $('#toilet').classList.add('flush');$('#flush').hidden=true;flushShow(`「${label}」といっしょに流れていくよ〜`,()=>$('#result').scrollIntoView({behavior:'smooth',block:'start'}),`「${label}」は、ボクがもっていくね。${vOf(pal.type).bye}`);
   const date=new Date().toLocaleDateString('ja-JP');
   const before=lvOf(pal.type);
   const gift=GIFTS[(dex.length+label.length)%GIFTS.length];
@@ -1513,7 +1544,10 @@ function renderTrip(){
   $('#dTab').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.k===dsel.k)return;dsel.k=b.dataset.k;dsel.id=null;dq='';save();renderTrip()};
   $('#dReg').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;if(jp)dsel.jr=b.dataset.r;else dsel.wr=b.dataset.r;dq='';save();renderTrip()};
   const pickD=e=>{const b=e.target.closest('[data-d]');if(!b)return;dsel.id=b.dataset.d;const d=destOf(dsel);if(jp)dsel.jr=d.reg;else dsel.wr=d.reg;save();renderTrip();$('.dsel').scrollIntoView({behavior:'smooth',block:'center'})};
-  $('#dList').onclick=pickD;$('#dMap').onclick=pickD;
+  $('#dList').onclick=pickD;
+  $('#dMap').onclick=e=>{if(e.target.closest('[data-d]'))return pickD(e);let best=null,bd=1e9;
+    $('#dMap').querySelectorAll('[data-d]').forEach(c=>{const r=c.getBoundingClientRect(),dx=r.left+r.width/2-e.clientX,dy=r.top+r.height/2-e.clientY,dd=dx*dx+dy*dy;if(dd<bd){bd=dd;best=c}});
+    if(best&&bd<30*30)pickD({target:best})};
   if($('#dQ'))$('#dQ').oninput=e=>{dq=e.target.value;const pos=e.target.selectionStart;renderTrip();const i=$('#dQ');i.focus();i.setSelectionRange(pos,pos)};
   $('#tDur').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;tsel.dur=+b.dataset.i;$('#tDur').querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b))};
   $('#tGo').onclick=()=>{if(!sel)return;const start=Date.now(),dest={k:dsel.k,id:sel.id},P=placeQs(dest,start);
@@ -1525,13 +1559,13 @@ function playDepart(d,tid,done){
   const ov=document.createElement('div');ov.className='depart';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','出発');document.body.append(ov);
   const me=`<div class="dme">${chara(TL(tid))}</div>`;
   const S=[
-   ['d1',`<div class="toi">🚽</div>${me}<b>いってきまーす！ ジャーッ！</b>`,1700,()=>{try{flushSound()}catch(e){}}],
+   ['d1',`<div class="toi">🚽</div>${me}<b>いってきまーす！ ジャーッ！</b>`,1700,()=>{say(vOf(tid).go,tid);try{flushSound()}catch(e){}}],
    ['d2',`<i class="drop" style="left:12%;animation-delay:.1s">💧</i><i class="drop" style="left:48%;animation-delay:.5s">💧</i><i class="drop" style="left:80%;animation-delay:.3s">💧</i>${me}<b>下水道をすすんでいくよ…</b>`,1900],
    ['d3',['🐠','🐟','🐡','🦈','🐙','🐢','🪼'].map((f,i)=>`<i class="fish" style="top:${8+i*12}%;animation-delay:${(i*.23).toFixed(2)}s;animation-duration:${(2.2+i%3*.5).toFixed(1)}s">${f}</i>`).join('')+`<i class="bub" style="left:30%">○</i><i class="bub" style="left:62%;animation-delay:.6s">○</i>${me}<b>水族館みたいな水の中を通過中！</b>`,2200],
    ['d4',`<div class="flag">${d.e}</div>${me}<b>${esc(d.n)}に到着！</b>`,1700,()=>burst(['🎉','✈️','💩','✨'])]];
   let i=0,tm=null,fin=false;
   const end=()=>{if(fin)return;fin=true;clearTimeout(tm);ov.classList.add('out');setTimeout(()=>{ov.remove();done()},300)};
-  const step=()=>{if(i>=S.length)return end();const [c,h,ms,fx]=S[i++];ov.className='depart '+c;ov.innerHTML=`<div class="sc">${h}</div><button type="button" class="dskip">スキップ ▶</button>`;ov.querySelector('.dskip').onclick=end;if(fx)fx();tm=setTimeout(step,matchMedia('(prefers-reduced-motion: reduce)').matches?700:ms)};
+  const step=()=>{if(i>=S.length)return end();const [c,h,ms,fx]=S[i++];ov.className='depart '+c;ov.innerHTML=`<div class="sc">${h}</div><button type="button" class="dskip">スキップ ▶</button>`;ov.querySelector('.dskip').onclick=()=>{hush();end()};if(fx)fx();tm=setTimeout(step,matchMedia('(prefers-reduced-motion: reduce)').matches?700:ms)};
   step();
 }
 const LETTER=[['${n}に到着！','✈️','📸'],['こんなの知ってた？','💡','😲'],['びっくりな事実を発見！','📝','✨'],['もうすぐ帰るね！','🎒','💞']];
