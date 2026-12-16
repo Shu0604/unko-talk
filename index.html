@@ -420,6 +420,10 @@ function JR(re){if(LANG!=='en')return re;const t=I18N['RE:'+re.source];if(t==nul
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mem={};const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?(mem[k]??d):JSON.parse(v)}catch(e){return mem[k]??d}},set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* 話題カテゴリは保存したときの言語のまま残る。日本語⇄英語を切り替えても前の答えを同じカテゴリとして扱えるよう、両方の名前で照らし合わせる */
+const CAT_EN={'小さないいこと':'Small good things','好きなもの':'Things I like','もしも':'What if','視点を変える':'Change your view','考えなおす':'Rethink','自分なんて':'Someone like me...','ちょっとモヤッと':'A little off','旅の問い':'Travel question','言葉じゃなくていい':'No words needed','ひらめき':'Bright ideas','おしゃべり':'Chat'};
+const catIs=(c,ja)=>c===ja||c===CAT_EN[ja];
+const catJ=c=>{for(const k in CAT_EN)if(c===k||c===CAT_EN[k])return J(k);return c};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)};
 
 /* ===== キャラ画像：差し替えはここだけ =====
@@ -1060,8 +1064,8 @@ function saveAns(a,extra={}){if(!topic)return;answers.push({d:dkey(),c:topic.c,q
 const NEG=JR(/無理|できない|向いてない|苦手|失敗|怖|こわ|どうせ|なんて|だから|だし|しなきゃ|べき|嫌|きらい|つらい|しんどい|最悪|むかつく|うざ|ムカ|イライラ|疲れ|つかれ|悲し|かなし|さみし|寂し|ダメ|だめ/);
 const EMPTY=JR(/^(うーん|うん|ない|なし|とくにない|特にない|わからない|わかんない|思いつかない|ひみつ|べつに|別に|まだない|\.+|…+)[。！!？?ー〜]*$/);
 const okMem=x=>{const a=String(x.a||'').replace(JR(/^[🎨\s]+/u),'').trim();return a.length>=2&&!x.crisis&&!x.label&&!CRISIS.test(a)&&!JIBUN.test(a)&&!NEG.test(a)&&!EMPTY.test(a)&&!RULES.some(r=>r.k.test(a))&&!JR(/思いつかない|わからない|まだない/).test(a)};
-function goodMem(){const g=answers.filter(x=>(x.c===J('小さないいこと')||x.c===J('好きなもの')||x.c===J('もしも')||x.c===J('視点を変える')||x.c===J('考えなおす'))&&okMem(x));return g[g.length-1]||null}
-function memLine(){const m=answers.filter(x=>!x.crisis&&x.c!==J('自分なんて')).slice(-5);return m.length?J`\nユーザーが前に答えてくれたこと：${m.map(x=>J`「${x.q}」→「${x.a}」`).join(J('、'))}。自然に思い出して触れてよい。`:''}
+function goodMem(){const g=answers.filter(x=>(catIs(x.c,'小さないいこと')||catIs(x.c,'好きなもの')||catIs(x.c,'もしも')||catIs(x.c,'視点を変える')||catIs(x.c,'考えなおす'))&&okMem(x));return g[g.length-1]||null}
+function memLine(){const m=answers.filter(x=>!x.crisis&&!catIs(x.c,'自分なんて')).slice(-5);return m.length?J`\nユーザーが前に答えてくれたこと：${m.map(x=>J`「${x.q}」→「${x.a}」`).join(J('、'))}。自然に思い出して触れてよい。`:''}
 function bubbleHTML(html){const m=bubble('');m.querySelector('.b').innerHTML=html;return m}
 function pickQ(exclude){
   const last=store.get('unko-qlast',[]);
@@ -1192,7 +1196,7 @@ $('#send').onsubmit=async e=>{
 
 /* ===== 流す ===== */
 function goFlush(){
-  if(!label&&topic&&topic.moya){const m=answers.filter(x=>x.c===J('ちょっとモヤッと')).pop();if(m)label=m.a.slice(0,20)}
+  if(!label&&topic&&topic.moya){const m=answers.filter(x=>catIs(x.c,'ちょっとモヤッと')).pop();if(m)label=m.a.slice(0,20)}
   label=label||guessLabel();
   $('#labelInp').value=label;$('#flushW').textContent=label;setChara($('#flushC'),PT());
   $('#toilet').classList.remove('flush');$('#result').innerHTML='';$('#flush').hidden=false;show('v5');
@@ -1784,12 +1788,12 @@ function renderMem(){
   const col={};answers.forEach(x=>{if(x.col)col[x.d]=x.col});Object.assign(col,store.get('unko-moodcal',{}));for(const k in col)if(!col[k])delete col[k];
   let cells=J('日月火水木金土').split('').map(w=>`<b>${w}</b>`).join('')+'<i class="e"></i>'.repeat(first);
   for(let d=1;d<=days;d++){const k=`${y}-${m+1}-${d}`,c=col[k];cells+=J`<button type="button" class="cd${d===now.getDate()?' today':''}${k===calPick?' sel':''}" data-k="${k}"${c?` style="background:${c};border-color:var(--ink)"`:''} aria-label="${m+1}月${d}日の気分の色">${d}</button>`}
-  const fav=[...new Set(answers.filter(x=>x.c===J('好きなもの')&&!x.crisis).map(x=>x.a))].slice(-12);
-  const good=answers.filter(x=>x.c===J('小さないいこと')&&!x.crisis).slice(-4).reverse();
+  const fav=[...new Set(answers.filter(x=>catIs(x.c,'好きなもの')&&!x.crisis).map(x=>x.a))].slice(-12);
+  const good=answers.filter(x=>catIs(x.c,'小さないいこと')&&!x.crisis).slice(-4).reverse();
   box.innerHTML=J`<div class="card mem"><div class="lbl">🎨 きぶんカレンダー（${m+1}月）</div><div class="cal">${cells}</div>${calPick?J`<div class="calpal"><div class="small"><b>${calPick.split('-')[1]}月${calPick.split('-')[2]}日</b>は何色の気分？</div><div class="pal">${PICK.color.list.map(([n,c])=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="${n}"><span>${n}</span></button>`).join('')}<button type="button" data-c="" class="clr">けす</button></div></div>`:''}<div class="small">日付をおすと、その日の気分の色をぬれるよ。「今日の気分を色にすると？」に答えても、ぬられるよ。</div></div>
   <div class="card mem"><div class="lbl">🧸 相棒の部屋（キミの好きなもの）</div>${fav.length?J`<div class="room">${fav.map(f=>`<button type="button" class="fv" aria-label="${esc(f)}"><span class="fe">${favEmoji(f)}</span><span class="fn">${esc(f)}</span></button>`).join('')}</div><div class="small">タップすると名前が見えるよ</div>`:J('<div class="small">「好きなもの」の質問に答えると、ここに飾られていくよ。</div>')}</div>
   ${good.length?J`<div class="card mem"><div class="lbl">✨ 小さないいことメモ</div>${good.map(g=>J`<div class="small">${esc(g.d.replace(/^\d+-/,'').replace('-','/'))}　${esc(g.a)}</div>`).join('')}</div>`:''}`;
-  const tq=answers.filter(x=>x.c===J('旅の問い')).slice(-6).reverse();
+  const tq=answers.filter(x=>catIs(x.c,'旅の問い')).slice(-6).reverse();
   if(tq.length)box.insertAdjacentHTML('beforeend',J`<div class="card mem"><div class="lbl">🤔 旅の問いへの、キミのこたえ</div>${tq.map(x=>`<div class="note"><div class="small">${esc(x.q)}</div><b>${esc(x.a)}</b></div>`).join('')}</div>`);
   const learned=[];trips.slice().reverse().forEach(t=>(t.qs||[]).forEach((q,i)=>{if(q&&q.g==='why'&&t.ans&&t.ans[i]&&!learned.some(x=>x.q===q.q))learned.push({...q,place:t.name})}));
   if(learned.length)box.insertAdjacentHTML('beforeend',J`<div class="card mem"><div class="lbl">📚 旅で知った「あたりまえ」ノート</div><div class="small">もっと知りたくなったら、リンクから調べてみてね。</div>${learned.slice(0,30).map(q=>J`<div class="note"><b>${q.e} ${esc(q.place||'')}：${esc(q.r)}</b><div class="small">${esc(q.ex||q.a)}</div>${q.jp?J`<div class="small">🇯🇵 ${esc(q.jp)}</div>`:''}${moreLinks(q)}</div>`).join('')}</div>`);
@@ -1814,7 +1818,7 @@ function renderDex(){
   const fl=dex.filter(d=>d.label);
   fw.innerHTML=J`<div class="card mem" style="margin:0 0 14px"><div class="lbl" style="margin-top:0">🚽 これまでに流した言葉　<span class="tag" style="font-size:15px">${fl.length}こ</span></div>${fl.length?`<div class="flist">${fl.slice().reverse().map(d=>J`<div class="fl"><s>${esc(d.label)}</s><span>→ 「${esc(d.gift)}」</span><small>${esc(d.date)}・${esc(d.nick)}</small></div>`).join('')}</div>`:J('<div class="small">相棒と話したあと、手放したい言葉を流すと、ここにたまっていくよ。</div>')}</div>`;
   renderMem();
-  $('#dexLog').innerHTML=dex.length?J`<b>きろく</b><br>${dex.slice(-8).reverse().map(d=>J`${esc(d.date)}　${esc(d.nick)}（${esc(T(d.type).name)}）— ${d.label?`<s>${esc(d.label)}</s>`:J`💬${esc(d.talk||J('おしゃべり'))}`} → 「${esc(d.gift)}」${d.genes?genesBar(d.genes,1):''}`).join('<br>')}`:J('まだ誰もいないよ。きろくから相棒を生もう！');
+  $('#dexLog').innerHTML=dex.length?J`<b>きろく</b><br>${dex.slice(-8).reverse().map(d=>J`${esc(d.date)}　${esc(d.nick)}（${esc(T(d.type).name)}）— ${d.label?`<s>${esc(d.label)}</s>`:J`💬${esc(catJ(d.talk||'おしゃべり'))}`} → 「${esc(d.gift)}」${d.genes?genesBar(d.genes,1):''}`).join('<br>')}`:J('まだ誰もいないよ。きろくから相棒を生もう！');
 }
 if(/demo/.test(location.search+location.hash))$('#demo').hidden=false; /* 発表デモ用ボタンは URL に ?demo をつけた時だけ出す */
 $('#demo').onclick=()=>{
